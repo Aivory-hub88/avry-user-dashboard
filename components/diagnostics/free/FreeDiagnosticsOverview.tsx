@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import GrainHeader from '@/components/ui/GrainHeader'
 import PoweredByAether from '@/components/ui/PoweredByAether'
+import HeroPromptNote from '@/components/diagnostics/HeroPromptNote'
 import { LockIcon } from '@/components/upgrade/UpgradeModal'
 import { useLocaleContext } from '@/hooks/useLocale'
 import { requestUpgrade } from '@/lib/planAccess'
@@ -93,6 +94,8 @@ export default function FreeDiagnosticsOverview() {
           <h1 className={styles.pageTitle}>{c.title}</h1>
           <p className={styles.pageDescription}>{c.description}</p>
         </header>
+
+        <HeroPromptNote />
 
         <GrainHeader world="harbour" className="rounded-[22px] p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
           <div className="relative z-10 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">

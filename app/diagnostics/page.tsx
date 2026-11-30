@@ -9,6 +9,7 @@ import { useRouterContext } from '@/contexts/RouterContext'
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole'
 import GrainHeader from '@/components/ui/GrainHeader'
 import PoweredByAether from '@/components/ui/PoweredByAether'
+import HeroPromptNote from '@/components/diagnostics/HeroPromptNote'
 import FreeDiagnosticsOverview from '@/components/diagnostics/free/FreeDiagnosticsOverview'
 import { useIsFreeAccount } from '@/hooks/usePlanAccess'
 import styles from './diagnostics.module.css'
@@ -93,6 +94,8 @@ function DeepDiagnosticsPage() {
             Take our comprehensive deep dive analysis to generate a full business operations report.
           </p>
         </header>
+
+        <HeroPromptNote />
 
         {/* Deep Diagnostic: one grainy-gradient hero card with the status and the next action */}
         <GrainHeader world="harbour" className="rounded-[22px] p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
