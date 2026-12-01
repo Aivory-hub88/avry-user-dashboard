@@ -8,7 +8,8 @@
 import { pickDirectThread } from "@/lib/agentThreads"
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { ChevronRight, ChevronLeft, Lock, Plus, Trash2, LayoutGrid, Search } from "lucide-react"
+import { ChevronRight, ChevronLeft, Lock, Plus, Trash2, LayoutGrid, Search, ChevronDown, ChevronUp } from "lucide-react"
+import { useAgentStackFold } from "@/hooks/useAgentStackFold"
 import { asset } from "@/lib/asset"
 import { isExternalDeployment, type AgentDeployment } from "@/lib/agentChat"
 import type { ActiveAgentRun } from "@/lib/agentRuns"
@@ -83,6 +84,7 @@ export default function AgentColumn({
   collapsed = false,
   onToggleCollapse,
 }: AgentColumnProps) {
+  const stack = useAgentStackFold()
   const [expanded, setExpanded] = useState<string>(agentTarget ?? "null")
   const [query, setQuery] = useState("")
   const [arrived, setArrived] = useState<Set<string>>(new Set())
@@ -173,6 +175,16 @@ export default function AgentColumn({
     threads.some((t) => (t.title || "").toLowerCase().includes(q))
 
   if (collapsed) {
+    // Folded keeps what you may need at a glance: the Console, the open agent and
+    // anyone working right now. Everyone else sits behind one stack button.
+    const keeps = (row: (typeof ROWS)[number]) =>
+      row.type === null ||
+      (!missionControlActive && !inRoom && row.type === agentTarget) ||
+      row.type === streamingAgentType ||
+      !!activeRunsByAgentType[row.type]
+    const shown = stack.folded ? ROWS.filter(keeps) : ROWS
+    const hidden = stack.folded ? ROWS.filter((row) => !keeps(row)) : []
+    const hiddenPending = hidden.reduce((n, row) => n + (notificationsByAgent[row.key]?.length ?? 0), 0)
     return (
       <div className="flex h-full w-full flex-col items-center bg-surface-1 pt-4">
         <button
@@ -194,7 +206,7 @@ export default function AgentColumn({
           <LayoutGrid className="h-[16px] w-[16px]" />
         </button>
         <div className="flex flex-1 flex-col items-center gap-[6px] overflow-y-auto pb-4">
-          {ROWS.map((row) => {
+          {shown.map((row) => {
             const isActiveAgent = !missionControlActive && !inRoom && row.type === agentTarget
             const pending = notificationsByAgent[row.key]?.length ?? 0
             const isConsole = row.type === null
@@ -239,6 +251,44 @@ export default function AgentColumn({
               </button>
             )
           })}
+          {stack.folded && hidden.length > 0 ? (
+            <button
+              type="button"
+              onClick={stack.toggle}
+              aria-expanded={false}
+              aria-label={`Show ${hidden.length} more agents`}
+              title={`Show ${hidden.length} more agents`}
+              className="notification-card-in relative mt-1 flex shrink-0 flex-col items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-[5px] pb-1 pt-[5px] transition-[background-color,transform] duration-150 ease-out hover:bg-white/[0.08] active:scale-[0.97]"
+            >
+              <span aria-hidden="true" className="flex flex-col items-center">
+                {hidden.slice(0, 3).map((row, i) => (
+                  <span key={row.key} className={`rounded-full ring-2 ring-surface-1 ${i > 0 ? "-mt-4" : ""}`} style={{ zIndex: 3 - i }}>
+                    <AgentAvatar type={row.type} size={26} />
+                  </span>
+                ))}
+              </span>
+              <span className="flex items-center text-[10px] font-semibold leading-none text-white/60">
+                +{hidden.length}
+                <ChevronDown className="h-[11px] w-[11px]" />
+              </span>
+              {hiddenPending > 0 && (
+                <span className="absolute -right-1.5 -top-1 z-10 rounded-full bg-[#FF3B30] px-[4px] text-[9px] font-bold leading-[14px] text-white">
+                  {formatBadgeCount(hiddenPending)}
+                </span>
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={stack.toggle}
+              aria-expanded={true}
+              aria-label="Fold agent list"
+              title="Fold agent list"
+              className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/55 transition-[background-color,transform] duration-150 ease-out hover:bg-white/[0.08] hover:text-white active:scale-[0.97]"
+            >
+              <ChevronUp className="h-[14px] w-[14px]" />
+            </button>
+          )}
         </div>
       </div>
     )
