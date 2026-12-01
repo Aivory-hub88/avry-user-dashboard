@@ -63,7 +63,7 @@
   padding: 3px 9px;
   border-radius: 20px;
   background: var(--bg-elevated);
-  color: #dddac5;
+  color: #9cc7d6;
   border: 1px solid #52525b;
   letter-spacing: 0.6px;
   text-transform: uppercase;
@@ -71,7 +71,7 @@
 
 .updatedAt {
   font-size: 12px;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 /* ── Timeline bar ────────────────────────────────────────────── */
@@ -127,7 +127,7 @@
 }
 
 .timelineNode.active {
-  border-color: #dddac5;
+  border-color: #9cc7d6;
   background: var(--bg-elevated);
   box-shadow: 0 0 0 5px rgba(255,255,255,0.06), 0 0 16px rgba(0,0,0,0.2);
 }
@@ -135,7 +135,7 @@
 .timelineNodeNum {
   font-size: 12px;
   font-weight: 700;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 .timelineLabel {
@@ -157,7 +157,7 @@
 
 .timelineTime {
   font-size: 11px;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 /* ── Phase cards ─────────────────────────────────────────────── */
@@ -220,7 +220,7 @@
   flex-shrink: 0;
   background: var(--bg-elevated);
   border: 1px solid #52525b;
-  color: #dddac5;
+  color: #9cc7d6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,7 +247,7 @@
 
 .phaseTimeframe {
   font-size: 0.8rem;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 .phaseHeaderRight {
@@ -263,7 +263,7 @@
   padding: 2px 8px;
   border-radius: 20px;
   background: var(--bg-elevated);
-  color: #dddac5;
+  color: #9cc7d6;
   border: 1px solid #52525b;
   letter-spacing: 0.3px;
   text-transform: uppercase;
@@ -271,12 +271,12 @@
 
 .progressCount {
   font-size: 11px;
-  color: #dddac5;
+  color: #9cc7d6;
   font-variant-numeric: tabular-nums;
 }
 
 .chevron {
-  color: #dddac5;
+  color: #9cc7d6;
   flex-shrink: 0;
   transition: transform 0.2s;
 }
@@ -310,7 +310,7 @@
 
 .phaseDescription {
   font-size: 0.9rem;
-  color: #dddac5;
+  color: #9cc7d6;
   line-height: 1.65;
   margin: 14px 0 0;
 }
@@ -363,8 +363,8 @@
 }
 
 .milestoneCheck.checked {
-  background: #dddac5;
-  border-color: #dddac5;
+  background: #9cc7d6;
+  border-color: #9cc7d6;
 }
 
 .milestoneText {
@@ -381,13 +381,13 @@
 }
 
 .milestoneTitle.done {
-  color: #dddac5;
+  color: #9cc7d6;
   text-decoration: line-through;
 }
 
 .milestoneDesc {
   font-size: 0.8rem;
-  color: #dddac5;
+  color: #9cc7d6;
   line-height: 1.5;
 }
 
@@ -404,7 +404,7 @@
   padding: 3px 10px;
   border-radius: 20px;
   background: var(--bg-elevated);
-  color: #dddac5;
+  color: #9cc7d6;
   border: 1px solid #52525b;
   cursor: pointer;
   font-family: inherit;
@@ -475,7 +475,7 @@
 
 .btnGhost:hover:not(:disabled) {
   border-color: #52525b;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 .btnGhost:disabled {
@@ -499,7 +499,7 @@
 .btnComplete:hover,
 .btnComplete.active {
   border-color: #52525b;
-  color: #dddac5;
+  color: #9cc7d6;
   background: var(--bg-elevated);
 }
 
@@ -510,7 +510,7 @@
   border-radius: 8px;
   border: 1px solid #52525b;
   background: var(--bg-elevated);
-  color: #dddac5;
+  color: #9cc7d6;
   cursor: pointer;
   font-family: inherit;
   transition: all 0.15s;
@@ -565,7 +565,7 @@
 
 .actionHint {
   font-size: 13px;
-  color: #dddac5;
+  color: #9cc7d6;
   flex: 1;
   min-width: 180px;
 }
@@ -601,7 +601,7 @@
   width: 36px;
   height: 36px;
   border: 2.5px solid rgba(255,255,255,0.06);
-  border-top-color: #dddac5;
+  border-top-color: #9cc7d6;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -673,7 +673,7 @@
 
 .proTipText {
   font-size: 0.8125rem;
-  color: #dddac5;
+  color: #9cc7d6;
   line-height: 1.5;
 }
 
@@ -697,7 +697,7 @@
 
 .btnProTip:hover {
   border-color: #52525b;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 /* ── Roadmap title ───────────────────────────────────────────── */

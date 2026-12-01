@@ -98,7 +98,7 @@
 .rowVersion {
   font-size: 12px;
   font-weight: 700;
-  color: #dddac5;
+  color: #9cc7d6;
 }
 
 .rowReason {
@@ -132,4 +132,18 @@
 .restoreBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Frosted glass pop-ups, see styles/globals.css */
+.modal {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(32, 32, 36, 0.66) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.7) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  backdrop-filter: blur(36px) saturate(150%);
+}
+.overlay {
+  background: rgba(0, 0, 0, 0.4) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }

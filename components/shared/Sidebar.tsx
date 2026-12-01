@@ -386,7 +386,7 @@ export default function Sidebar() {
 
       {/* Bottom Section */}
       <div className="mt-auto shrink-0 pt-4 border-t border-white/5">
-        <UserProfile />
+        <UserProfile collapsed={collapsed} />
         <div className="px-2">
           <LanguagePill collapsed={collapsed} />
           <Link

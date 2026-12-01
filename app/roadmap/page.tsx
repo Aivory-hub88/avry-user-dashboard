@@ -29,7 +29,7 @@ const T = {
   purpleBorder: '#52525b',
   text:         '#f0ede9',
   // Derived from `text` at reduced opacity (was a separate hardcoded
-  // cream hex, #dddac5, which read as visibly yellow/off-white next to
+  // cream hex, #9cc7d6, which read as visibly yellow/off-white next to
   // real white — same hue family as `text` removes the colour cast).
   textSub:      'rgba(240,237,233,0.72)',
   textMuted:    'rgba(240,237,233,0.72)',
@@ -443,7 +443,7 @@ function MilestoneRow({ m, checked, onToggle, onWorkflow }: {
           {m.linkedWorkflowIds?.map(id => (
             <button key={id} onClick={() => onWorkflow(id)} style={{
               fontSize: 11, padding: '2px 9px', borderRadius: 20,
-              background: 'var(--bg-elevated)', color: '#dddac5',
+              background: 'var(--bg-elevated)', color: '#9cc7d6',
               border: '1px solid rgba(255,255,255,0.07)', cursor: 'pointer', fontFamily: 'inherit',
             }}>{id}</button>
           ))}
@@ -932,7 +932,7 @@ function EmptyState({ generating, error, onGenerate, router }: {
     <div style={{
       background: [
         'radial-gradient(ellipse 80% 100% at 15% 0%, rgb(from var(--color-accent) r g b / 0.06) 0%, transparent 55%)',
-        'radial-gradient(ellipse 70% 90% at 90% 100%, rgba(221,218,197,0.04) 0%, transparent 55%)',
+        'radial-gradient(ellipse 70% 90% at 90% 100%, rgba(156, 199, 214,0.04) 0%, transparent 55%)',
         `linear-gradient(160deg, ${T.cardSolid} 0%, #1e1d1a 100%)`,
       ].join(', '),
       border: '1px solid rgba(255,255,255,0.06)', borderRadius: 18,
