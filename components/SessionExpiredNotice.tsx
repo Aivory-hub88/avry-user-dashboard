@@ -92,7 +92,7 @@ export default function SessionExpiredNotice({ autoNavigate = false }: { autoNav
 
   return (
     <div
-      className="session-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-md"
+      className="glass-scrim session-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-md"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="session-expired-title"
@@ -101,7 +101,7 @@ export default function SessionExpiredNotice({ autoNavigate = false }: { autoNav
       <div
         ref={(el) => el?.focus({ preventScroll: true })}
         tabIndex={-1}
-        className="session-card-in w-full outline-none max-w-[360px] rounded-3xl border border-white/[0.08] bg-[#151517] p-7 text-center shadow-[0_24px_80px_-12px_rgba(0,0,0,0.7)]">
+        className="glass-panel session-card-in w-full outline-none max-w-[360px] rounded-3xl border border-white/[0.08] bg-[#151517] p-7 text-center shadow-[0_24px_80px_-12px_rgba(0,0,0,0.7)]">
         <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/[0.08]">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-white/80" aria-hidden>
             <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />

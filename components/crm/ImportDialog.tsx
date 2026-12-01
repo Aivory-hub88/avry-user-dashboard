@@ -61,8 +61,8 @@ export default function ImportDialog({ companies, contacts, onClose, onImported 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/55" onClick={() => step.kind !== "running" && onClose()} aria-hidden />
-      <div role="dialog" aria-modal="true" aria-label="Import contacts" className="relative flex max-h-[88vh] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-2xl">
+      <div className="glass-scrim absolute inset-0 bg-black/55" onClick={() => step.kind !== "running" && onClose()} aria-hidden />
+      <div role="dialog" aria-modal="true" aria-label="Import contacts" className="glass-panel relative flex max-h-[88vh] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-2xl">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="text-[15px] font-medium text-white/90">Import contacts and companies</span>
           {step.kind !== "running" && (

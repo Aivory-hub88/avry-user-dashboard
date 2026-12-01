@@ -93,7 +93,7 @@ export default function TaskFilters(p: TaskFiltersProps) {
         {count > 0 && <span className="min-w-[16px] rounded-full bg-amber-400 px-1 text-center text-[10px] font-semibold leading-4 text-black tabular-nums">{count}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Task filters" className="absolute right-0 top-10 z-40 w-[min(320px,calc(100vw-2rem))] rounded-xl border border-line bg-[#1f1f1d] p-3 shadow-2xl">
+        <div role="dialog" aria-label="Task filters" className="glass-pop absolute right-0 top-10 z-40 w-[min(320px,calc(100vw-2rem))] rounded-xl border border-line bg-[#1f1f1d] p-3 shadow-2xl">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-white/40">Filters</span>
             <button type="button" onClick={p.onClear} disabled={count === 0} className="text-[11px] text-white/45 hover:text-white/80 disabled:opacity-30 disabled:hover:text-white/45">

@@ -238,7 +238,7 @@ export default function RoomPanel({
                   )}
                 </div>
                 {menuFor === p.id && actions.length > 0 && (
-                  <div role="menu" className="absolute right-0 top-7 z-10 min-w-[150px] rounded-xl border border-line bg-[#1b1b1e] p-1 shadow-xl">
+                  <div role="menu" className="glass-pop absolute right-0 top-7 z-10 min-w-[150px] rounded-xl border border-line bg-[#1b1b1e] p-1 shadow-xl">
                     {actions.map((a) => (
                       <button
                         key={a}

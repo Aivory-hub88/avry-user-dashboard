@@ -39,7 +39,7 @@ export default function ModeSelector() {
       </button>
 
       {open && (
-        <div className="absolute top-full mt-1.5 left-0 z-50 min-w-[180px] bg-[#1E1E1B] border border-white/[0.08] rounded-lg py-1 shadow-xl">
+        <div className="glass-pop absolute top-full mt-1.5 left-0 z-50 min-w-[180px] bg-[#1E1E1B] border border-white/[0.08] rounded-lg py-1 shadow-xl">
           {MODES.map((mode) => {
             const Icon = MODE_ICONS[mode]
             const isSelected = mode === activeMode

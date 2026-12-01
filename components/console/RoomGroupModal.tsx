@@ -71,7 +71,7 @@ export default function RoomGroupModal({ candidates, group = null, onClose, onCr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
+      className="glass-scrim fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -80,7 +80,7 @@ export default function RoomGroupModal({ candidates, group = null, onClose, onCr
         role="dialog"
         aria-modal="true"
         aria-label={editing ? "Group info" : "New group"}
-        className="flex max-h-[85vh] w-full max-w-[440px] flex-col rounded-2xl border border-white/10 bg-[#161618] shadow-2xl"
+        className="glass-panel flex max-h-[85vh] w-full max-w-[440px] flex-col rounded-2xl border border-white/10 bg-[#161618] shadow-2xl"
       >
         <div className="border-b border-white/[0.06] px-5 py-4">
           <div className="text-[15px] font-medium text-white/90">{editing ? "Group info" : "New group"}</div>

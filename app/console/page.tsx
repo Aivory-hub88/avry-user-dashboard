@@ -1083,12 +1083,11 @@ export default function ConsolePage() {
 
       {connectorsOpen && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
           onClick={() => setConnectorsOpen(false)}
         >
           <div 
-            className="relative w-full max-w-[680px] rounded-2xl border border-white/10 p-8 shadow-2xl"
-            style={{ background: "var(--bg-input)" }}
+            className="relative w-full max-w-[680px] rounded-[28px] border border-white/15 bg-[radial-gradient(520px_340px_at_100%_0%,rgba(95,135,149,0.22),transparent_70%),radial-gradient(460px_340px_at_0%_100%,rgba(196,86,42,0.14),transparent_70%),linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.045))] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_30px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-2xl backdrop-saturate-150"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -1099,11 +1098,11 @@ export default function ConsolePage() {
             </button>
 
             <div className="mb-2 text-2xl font-semibold leading-tight text-white/95">{t('connectorsTitle')}</div>
-            <div className="mb-6 text-sm text-white/50">
+            <div className="mb-6 text-sm text-white/65">
               {t('connectorsSubtitle')}
             </div>
 
-            <div className="grid grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-2">
+            <div className="grid max-h-[420px] grid-cols-3 gap-3 overflow-y-auto scrollbar-invisible">
               {APP_CATALOG.map((app) => {
                 const connection = connectedIntegrations.find(c => c.appId === app.id)
                 const isConnected = !!connection
@@ -1114,14 +1113,14 @@ export default function ConsolePage() {
                       setConnectorsOpen(false)
                       router.push("/integrations")
                     }}
-                    className="group relative flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-surface-1 p-4 transition hover:border-white/20 hover:bg-surface-2"
+                    className="group relative flex flex-col items-center gap-3 rounded-[18px] border border-white/10 bg-white/[0.06] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-white/25 hover:bg-white/[0.12] active:scale-[0.98]"
                   >
                     {isConnected && (
                       <div className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20">
                         <div className="h-2 w-2 rounded-full bg-emerald-400"></div>
                       </div>
                     )}
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-white/10 bg-white/[0.08]">
                       {app.iconPath ? (
                         <Image
                           src={asset(app.iconPath)}
@@ -1136,7 +1135,7 @@ export default function ConsolePage() {
                     </div>
                     <div className="text-center">
                       <div className="text-sm font-medium text-white/90">{app.name}</div>
-                      <div className="mt-1 text-xs text-white/40 line-clamp-2">
+                      <div className="mt-1 line-clamp-2 text-xs text-white/60">
                         {app.description}
                       </div>
                     </div>
@@ -1151,7 +1150,7 @@ export default function ConsolePage() {
                   setConnectorsOpen(false)
                   router.push("/integrations")
                 }}
-                className="rounded-[20px] bg-[var(--bg-main)] px-5 py-2.5 text-sm font-medium text-[#f7f7f7] border border-zinc-600 transition hover:bg-white/10"
+                className="rounded-full border border-white/20 bg-white/[0.10] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,transform] duration-150 ease-out hover:bg-white/[0.18] active:scale-[0.97]"
               >
                 {t('manageIntegrations')}
               </button>

@@ -100,6 +100,7 @@ export default function CreditUsageRing() {
             style={{ bottom: anchor.bottom, right: anchor.right }}
           >
             <CreditUsageMeter
+              className="glass-pop"
               credits={credits}
               onTopUp={() => {
                 setOpen(false)
