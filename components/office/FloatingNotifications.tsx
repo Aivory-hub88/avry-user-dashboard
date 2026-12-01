@@ -60,10 +60,13 @@ export function useIncomingNotifications(
     if (settled && collapsed && fresh.length > 0) setQueue((q) => [...fresh, ...q])
   }, [signature, settled, collapsed])
 
-  // Opening the rail shows everything, so nothing stays floating.
-  useEffect(() => {
+  // Opening the rail shows everything, so nothing stays floating. Adjusted during
+  // render rather than in an effect, so no stale card is painted first.
+  const [wasCollapsed, setWasCollapsed] = useState(collapsed)
+  if (wasCollapsed !== collapsed) {
+    setWasCollapsed(collapsed)
     if (!collapsed) setQueue([])
-  }, [collapsed])
+  }
 
   const dismiss = useCallback((key: string) => setQueue((q) => q.filter((k) => k !== key)), [])
 
