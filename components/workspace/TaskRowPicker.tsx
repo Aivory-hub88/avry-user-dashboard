@@ -97,7 +97,7 @@ export function TaskRowPicker({ candidates, onPick, children, className = "", ti
             ref={popRef}
             role="dialog"
             aria-label={label}
-            className="fixed z-[60] w-[280px] rounded-xl border border-line bg-[#1f1f1d] p-2 shadow-2xl"
+            className="glass-pop fixed z-[60] w-[280px] rounded-xl border border-line bg-[#1f1f1d] p-2 shadow-2xl"
             style={{ top: pos.top, left: pos.left }}
           >
             <label className="mb-1.5 flex items-center gap-1.5 rounded-lg bg-white/[0.05] px-2 py-1.5">

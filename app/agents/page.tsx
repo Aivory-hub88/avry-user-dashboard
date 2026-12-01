@@ -669,6 +669,7 @@ function CreditsPill() {
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-[min(400px,calc(100vw-32px))] shadow-2xl shadow-black/40">
           <CreditUsageMeter
+            className="glass-pop"
             credits={credits}
             onTopUp={() => {
               setOpen(false);

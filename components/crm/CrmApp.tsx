@@ -278,7 +278,7 @@ export default function CrmApp() {
               {checklistOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setChecklistOpen(false)} aria-hidden />
-                  <div className="absolute right-0 top-9 z-40 w-[300px] rounded-2xl border border-line bg-surface-1 p-4 shadow-2xl">
+                  <div className="glass-pop absolute right-0 top-9 z-40 w-[300px] rounded-2xl border border-line bg-surface-1 p-4 shadow-2xl">
                     <SetupChecklist items={checklist} onItem={onChecklistItem} onHide={hideChecklist} />
                   </div>
                 </>
@@ -301,7 +301,7 @@ export default function CrmApp() {
               {addMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setAddMenuOpen(false)} aria-hidden />
-                  <div role="menu" className="absolute right-0 top-9 z-40 w-[280px] rounded-2xl border border-line bg-surface-1 p-1.5 shadow-2xl">
+                  <div role="menu" className="glass-pop absolute right-0 top-9 z-40 w-[280px] rounded-2xl border border-line bg-surface-1 p-1.5 shadow-2xl">
                     <MenuItem
                       icon={<Upload className="h-4 w-4" />}
                       title="Import from CSV"
@@ -493,8 +493,8 @@ function Drawer({ title, onClose, children }: { title: string; onClose: () => vo
   }, [onClose])
   return (
     <div className="fixed inset-0 z-40">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
-      <aside role="dialog" aria-modal="true" aria-label={title} className="absolute right-0 top-0 flex h-full w-full max-w-[640px] flex-col border-l border-line bg-surface-1 shadow-2xl">
+      <div className="glass-scrim absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
+      <aside role="dialog" aria-modal="true" aria-label={title} className="glass-panel absolute right-0 top-0 flex h-full w-full max-w-[640px] flex-col border-l border-line bg-surface-1 shadow-2xl">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="text-[15px] font-medium text-white/90">{title}</span>
           <button onClick={onClose} aria-label="Close" className="text-white/45 hover:text-white/85">

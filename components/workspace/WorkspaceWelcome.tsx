@@ -203,8 +203,8 @@ export function WorkspaceGuide({ steps, onClose, onTour }: { steps: OnboardingSt
   }, [onClose])
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/55" onClick={onClose} aria-hidden />
-      <div role="dialog" aria-modal="true" aria-label="How Workspace works" className="relative flex max-h-[88vh] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-2xl">
+      <div className="glass-scrim absolute inset-0 bg-black/55" onClick={onClose} aria-hidden />
+      <div role="dialog" aria-modal="true" aria-label="How Workspace works" className="glass-panel relative flex max-h-[88vh] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-2xl">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="text-[15px] font-medium text-white/90">How Workspace works</span>
           <button type="button" onClick={onClose} aria-label="Close" className="text-white/45 hover:text-white/85">

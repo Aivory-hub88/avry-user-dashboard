@@ -118,7 +118,7 @@ export function CommentComposer({
   return (
     <div className="relative mt-3 flex items-end gap-2">
       {menu && hits.length > 0 && (
-        <div role="listbox" aria-label="Mention someone" className="absolute bottom-full left-0 z-30 mb-2 w-[260px] rounded-xl border border-line bg-[#1f1f1d] p-1.5 shadow-2xl">
+        <div role="listbox" aria-label="Mention someone" className="glass-pop absolute bottom-full left-0 z-30 mb-2 w-[260px] rounded-xl border border-line bg-[#1f1f1d] p-1.5 shadow-2xl">
           {hits.map((c, i) => (
             <button
               key={personKey(c.ref)}

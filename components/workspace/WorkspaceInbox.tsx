@@ -154,7 +154,7 @@ export default function WorkspaceInbox() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-50 w-[320px] rounded-xl border border-line bg-[#1f1f1d] p-1.5 shadow-2xl">
+        <div className="glass-pop absolute right-0 top-10 z-50 w-[320px] rounded-xl border border-line bg-[#1f1f1d] p-1.5 shadow-2xl">
           <div className="flex items-center justify-between px-2 py-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-white/40">Inbox</span>
             {unread > 0 && (

@@ -123,7 +123,7 @@ export default function WorkspaceTour({ onClose }: { onClose: () => void }) {
       ) : (
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/55" />
       )}
-      <div className="absolute rounded-2xl border border-white/10 bg-[#202024] p-4 shadow-2xl transition-[top,left,bottom] duration-200 ease-out" style={cardStyle}>
+      <div className="glass-pop absolute rounded-2xl border border-white/10 bg-[#202024] p-4 shadow-2xl transition-[top,left,bottom] duration-200 ease-out" style={cardStyle}>
         <div className="text-[11px] text-white/45">
           {i + 1} of {STEPS.length}
         </div>

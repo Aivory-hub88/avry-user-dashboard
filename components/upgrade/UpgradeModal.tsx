@@ -48,7 +48,7 @@ export default function UpgradeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+      className="glass-scrim fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setRequest(null)
       }}
@@ -57,7 +57,7 @@ export default function UpgradeModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="upgrade-title"
-        className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-[var(--bg-elevated)] p-6 shadow-2xl"
+        className="glass-panel w-full max-w-[420px] rounded-2xl border border-white/10 bg-[var(--bg-elevated)] p-6 shadow-2xl"
       >
         <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs text-zinc-300">
           <LockIcon /> Paid feature

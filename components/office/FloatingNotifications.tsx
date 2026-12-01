@@ -155,7 +155,7 @@ function FloatingCard({
 
   return (
     <div
-      className="relative rounded-[16px] bg-surface-2 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+      className="glass-pop relative rounded-[16px] bg-surface-2 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
     >

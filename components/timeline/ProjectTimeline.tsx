@@ -294,7 +294,7 @@ function ItemPopover({ pop, selfId, roomTitle, crossRoom, onClose }: { pop: Popo
       <div
         role="dialog"
         aria-label={item.title}
-        className="timeline-pop fixed z-50 rounded-2xl border border-white/10 bg-[#202024] p-4 shadow-[0_18px_48px_rgba(0,0,0,.5)]"
+        className="glass-pop timeline-pop fixed z-50 rounded-2xl border border-white/10 bg-[#202024] p-4 shadow-[0_18px_48px_rgba(0,0,0,.5)]"
         style={
           {
             width: W,

@@ -106,11 +106,11 @@ export function MemoryModal({ agentType, agentTitle, open, onClose }: MemoryModa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="glass-scrim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[80vh] w-full max-w-[560px] flex-col rounded-2xl border border-white/10 p-6 shadow-2xl"
+        className="glass-panel relative flex max-h-[80vh] w-full max-w-[560px] flex-col rounded-2xl border border-white/10 p-6 shadow-2xl"
         style={{ background: "var(--bg-elevated)" }}
         onClick={(e) => e.stopPropagation()}
       >

@@ -348,3 +348,11 @@
 }
 @keyframes streamBlink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .streamCaret { animation: none; } }
+
+/* Frosted glass pop-up, see styles/globals.css */
+.ddPanel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(34, 34, 38, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+}

@@ -174,9 +174,9 @@ export function SettingsModal({ user }: SettingsModalProps) {
   ]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="w-[90vw] max-w-[1100px] h-[85vh] max-h-[800px] bg-[#1e1e1e] rounded-2xl border border-white/10 flex overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 relative"
+        className="glass-panel w-[90vw] max-w-[1100px] h-[85vh] max-h-[800px] bg-[#1e1e1e] rounded-2xl border border-white/10 flex overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 relative"
         onClick={(e) => e.stopPropagation()}
       >
         

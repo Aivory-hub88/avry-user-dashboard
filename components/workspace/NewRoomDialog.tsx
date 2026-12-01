@@ -50,7 +50,7 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="new-room-title">
+    <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="new-room-title">
       <div className="absolute inset-0" onClick={() => !busy && onClose()} aria-hidden />
       <form
         noValidate
@@ -58,7 +58,7 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
           e.preventDefault()
           void submit()
         }}
-        className="relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#151517] p-6 shadow-2xl"
+        className="glass-panel relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#151517] p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

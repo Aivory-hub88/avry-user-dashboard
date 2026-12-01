@@ -2875,8 +2875,8 @@ export default function WorkspaceDatabase({
 
       {/* Row detail drawer — AppFlowy-style: click a row/card to edit description & thread comments */}
       {selectedRow && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-black/40 backdrop-blur-[2px]" onClick={() => setSelectedId(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-[420px] flex-col border-l border-line bg-[#1a1a18] shadow-2xl">
+        <div className="glass-scrim fixed inset-0 z-40 flex justify-end bg-black/40 backdrop-blur-[2px]" onClick={() => setSelectedId(null)}>
+          <div onClick={(e) => e.stopPropagation()} className="glass-panel flex h-full w-full max-w-[420px] flex-col border-l border-line bg-[#1a1a18] shadow-2xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="text-[12px] font-medium uppercase tracking-wider text-white/40">Row detail</span>
               <span className="flex items-center gap-1.5">
@@ -3276,12 +3276,12 @@ export default function WorkspaceDatabase({
 
       {/* Deleting a parent: its sub-tasks go with it, or stay as top-level tasks. */}
       {pendingTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" onClick={() => setPendingDelete(null)}>
+          <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" onClick={() => setPendingDelete(null)}>
             <div
               role="alertdialog"
               aria-label="Delete task with sub-tasks"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[400px] rounded-2xl border border-line bg-[#1a1a18] p-5 shadow-2xl"
+              className="glass-panel w-full max-w-[400px] rounded-2xl border border-line bg-[#1a1a18] p-5 shadow-2xl"
             >
               <div className="text-[14px] font-medium text-white/85">Delete “{pendingTarget.title || "Untitled"}”?</div>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/50">
@@ -3304,8 +3304,8 @@ export default function WorkspaceDatabase({
 
       {/* Template gallery — starters plus saved customs. Save customs from any row's drawer. */}
       {showGallery && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" onClick={() => setShowGallery(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="max-h-[80vh] w-full max-w-[560px] overflow-y-auto rounded-2xl border border-line bg-[#1a1a18] p-5 shadow-2xl">
+        <div className="glass-scrim fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" onClick={() => setShowGallery(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="glass-panel max-h-[80vh] w-full max-w-[560px] overflow-y-auto rounded-2xl border border-line bg-[#1a1a18] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-[14px] font-medium text-white/85">Template gallery</span>
               <button onClick={() => setShowGallery(false)} className="rounded-full bg-white/[0.06] px-3 py-1 text-[12px] text-white/60 hover:bg-white/[0.10]">Close</button>

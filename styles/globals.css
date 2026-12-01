@@ -1290,3 +1290,47 @@ body {
   .session-backdrop-in,
   .session-card-in { animation: none; }
 }
+
+/* Frosted glass for pop-ups. !important because each panel still carries the
+   solid background it had, some of them inline. The scrim must not blur: a
+   blurred parent stops the panel from seeing the page behind it. */
+.glass-scrim {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.glass-panel,
+.glass-pop,
+.upload-menu,
+.console-dropdown,
+.blueprint-modal {
+  background-image: radial-gradient(520px 340px at 100% 0%, rgba(95, 135, 149, 0.2), transparent 70%),
+    radial-gradient(460px 340px at 0% 100%, rgba(196, 86, 42, 0.11), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.7) !important;
+}
+.glass-panel {
+  background-color: rgba(30, 30, 34, 0.64) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  backdrop-filter: blur(40px) saturate(150%);
+}
+.glass-pop,
+.upload-menu,
+.console-dropdown,
+.blueprint-modal {
+  background-color: rgba(34, 34, 38, 0.82) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-pop,
+  .upload-menu,
+  .console-dropdown,
+  .blueprint-modal {
+    background-color: #242428 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
