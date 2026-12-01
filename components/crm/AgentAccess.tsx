@@ -118,8 +118,8 @@ export default function AgentAccess({ onError }: { onError: (m: string | null) =
         </form>
 
         {fresh && (
-          <div className="mt-4 rounded-xl border border-[#b7cba6]/30 bg-[#b7cba6]/[0.06] p-4">
-            <div className="text-[12px] font-medium text-[#b7cba6]">Copy this token now. It won&apos;t be shown again.</div>
+          <div className="mt-4 rounded-xl border border-[#9cc7d6]/30 bg-[#9cc7d6]/[0.06] p-4">
+            <div className="text-[12px] font-medium text-[#9cc7d6]">Copy this token now. It won&apos;t be shown again.</div>
             <div className="mt-2 flex items-center gap-2">
               <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-black/30 px-3 py-2 text-[12px] text-white/85">{fresh.token}</code>
               <Button onClick={() => copy("token", fresh.token)}>{copied === "token" ? "Copied" : "Copy"}</Button>

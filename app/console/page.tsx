@@ -666,6 +666,7 @@ export default function ConsolePage() {
           inRoom={inRoom}
           roomMembers={mentionCandidates}
           elsewhere={elsewhereWaiting}
+          feed={notificationsByAgent}
           onOpenAgent={openAgentFromMissionControl}
         />
       }
@@ -737,7 +738,7 @@ export default function ConsolePage() {
                 {inRoom && roomTeam && mentionCandidates.length > 1 && !isStreaming && (
                   // A fresh group: one tap has the members say hi and introduce
                   // themselves in their own words, each seeing the earlier ones.
-                  <div className="mb-2 flex w-full justify-center">
+                  <div className="mb-3 mt-1 flex w-full justify-center">
                     <button
                       type="button"
                       onClick={() => {
@@ -745,9 +746,16 @@ export default function ConsolePage() {
                         saveRoomSticky(types)
                         void handleSendRoom(t('introMessage'), [], types, null, 'rollcall')
                       }}
-                      className="rounded-full border border-[#b7cba6]/40 bg-[#b7cba6]/10 px-3.5 py-1.5 text-[12px] font-medium text-[#b7cba6] transition-colors hover:bg-[#b7cba6]/20"
+                      className="group flex h-9 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] pl-1.5 pr-3.5 text-[12.5px] font-medium text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_20px_-12px_rgba(0,0,0,0.8)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-white/20 hover:bg-white/[0.07] hover:text-white active:scale-[0.97]"
                     >
+                      <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_80%_85%,#c4562a_0%,transparent_62%),radial-gradient(circle_at_20%_15%,#6b909b_0%,#2b4a55_64%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M10 3c.9 5.200 2.800 7.100 8 8-5.200.9-7.100 2.800-8 8-.9-5.200-2.8-7.100-8-8 5.200-.9 7.100-2.8 8-8z" />
+                          <path d="M18.500 14c.4 2.4 1.3 3.300 3.500 3.700-2.2.4-3.1 1.300-3.5 3.800-.4-2.5-1.3-3.4-3.5-3.8 2.2-.4 3.1-1.3 3.5-3.7z" opacity=".6" />
+                        </svg>
+                      </span>
                       {t('introChip')}
+                      <span aria-hidden="true" className="text-white/40 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-white/80">→</span>
                     </button>
                   </div>
                 )}

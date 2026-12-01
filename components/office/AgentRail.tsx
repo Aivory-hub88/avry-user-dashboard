@@ -51,6 +51,7 @@ import type { Notification } from "@/types/notifications"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { stopTask } from "@/components/office/MissionTimeline"
 import { NotificationCard } from "@/components/office/NotificationCard"
+import { FloatingNotifications, useIncomingNotifications } from "@/components/office/FloatingNotifications"
 import { MemoryModal } from "@/components/office/MemoryModal"
 import { useWorkspaceAwareness } from "@/hooks/useWorkspaceAwareness"
 import { CHANNEL_ICON, relativeTime, formatBadgeCount } from "@/lib/officeRows"
@@ -65,8 +66,8 @@ const CHANNEL_LABEL: Record<string, string> = {
 function Bar({ tone = "idle", children }: { tone?: "idle" | "warn"; children: React.ReactNode }) {
   return (
     <div
-      className={`w-full rounded-lg px-3.5 py-2.5 text-[12.5px] font-light leading-[1.55] ${
-        tone === "warn" ? "bg-amber/10 text-white/70" : "bg-white/[0.035] text-white/80"
+      className={`w-full rounded-[16px] border bg-white/[0.035] px-3.5 py-3 text-[12.5px] font-light leading-[1.55] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] ${
+        tone === "warn" ? "border-amber/25 text-white/75" : "border-white/[0.06] text-white/80"
       }`}
     >
       {children}
@@ -113,7 +114,7 @@ function RoomCard({ members }: { members: MentionCandidate[] }) {
   )
 }
 
-import type { ElsewhereWaiting } from "@/lib/elsewhereNotifications"
+import { summarizeElsewhere, type ElsewhereWaiting } from "@/lib/elsewhereNotifications"
 export type { ElsewhereWaiting }
 
 /**
@@ -206,6 +207,8 @@ interface AgentRailProps {
   onToggleCollapse?: () => void
   /** What other agents have for you (never this rail's own agent). */
   elsewhere?: ElsewhereWaiting[]
+  /** Every agent's items, so a new one can float in while the rail is collapsed. */
+  feed?: Record<string, Notification[]>
   /** Switches the Console to that agent's most recent thread. */
   onOpenAgent?: (agentType: string) => void
   /** Approve / deny a parked approval straight from its card — a convenience
@@ -231,10 +234,12 @@ export default function AgentRail({
   roomMembers = [],
   collapsed = false,
   onToggleCollapse,
-  elsewhere = [],
+  elsewhere: elsewhereProp = [],
   onOpenAgent,
   onResolveApproval,
+  feed = {},
 }: AgentRailProps) {
+  const incoming = useIncomingNotifications(feed, agentTarget, collapsed)
   const [memoryOpen, setMemoryOpen] = useState(false)
   const [deciding, setDeciding] = useState<{ id: string; decision: "approve" | "deny" } | null>(null)
   const [decideError, setDecideError] = useState<{ id: string; message: string } | null>(null)
@@ -261,7 +266,23 @@ export default function AgentRail({
     ? PREBUILT_AGENTS.find((a) => a.type === agentTarget)?.name ?? agentTarget
     : "Notifications"
 
-  const approvalItems = notifications.filter((n): n is Extract<Notification, { kind: "approval" }> => n.kind === "approval")
+  // Approvals can be decided from any agent's session: the decision carries the
+  // approval's own agent and gateway, so every pending one is listed here. The
+  // "elsewhere" summary then covers only what is left.
+  const nameOf = (type: string) => PREBUILT_AGENTS.find((a) => a.type === type)?.name ?? type
+  const current = agentTarget ?? "null"
+  const otherApprovals = Object.entries(feed)
+    .filter(([type]) => type !== current)
+    .flatMap(([, items]) => items.filter((n) => n.kind === "approval"))
+  const approvalItems = [...notifications, ...otherApprovals].filter((n): n is Extract<Notification, { kind: "approval" }> => n.kind === "approval")
+  const total = notifications.length + otherApprovals.length
+  const elsewhere = Object.keys(feed).length
+    ? summarizeElsewhere(
+        Object.fromEntries(Object.entries(feed).map(([type, items]) => [type, items.filter((n) => n.kind !== "approval")])),
+        agentTarget,
+        nameOf,
+      )
+    : elsewhereProp
   const activityItems = notifications.filter((n): n is Extract<Notification, { kind: "activity" }> => n.kind === "activity")
   const statusItems = notifications.filter((n): n is Extract<Notification, { kind: "status" }> => n.kind === "status")
   const connectionItems = notifications.filter((n): n is Extract<Notification, { kind: "connection" }> => n.kind === "connection")
@@ -279,6 +300,7 @@ export default function AgentRail({
   // conversation has moved on — same endpoint, same outcome.
 
   if (collapsed) {
+    const waiting = total + elsewhere.reduce((n, i) => n + i.count, 0)
     return (
       <div className="flex h-full w-full flex-col items-center bg-surface-1 pt-4">
         <button
@@ -289,12 +311,30 @@ export default function AgentRail({
         >
           <ChevronLeft className="h-[14px] w-[14px]" />
         </button>
-        <AgentAvatar type={agentTarget} size={30} />
-        {notifications.length > 0 && (
-          <span className="mt-2 rounded-full bg-amber/13 px-[6px] py-[2px] text-[11px] font-bold text-amber">
-            {formatBadgeCount(notifications.length)}
-          </span>
-        )}
+        {/* iOS-style counter: this agent's items plus what others have for you. */}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={waiting > 0 ? `${waiting} notifications, expand panel` : "Expand panel"}
+          className="relative rounded-full transition-transform duration-150 ease-out active:scale-[0.97]"
+        >
+          <AgentAvatar type={agentTarget} size={30} />
+          {waiting > 0 && (
+            <span className="absolute -right-[7px] -top-[6px] grid h-[17px] min-w-[17px] place-items-center rounded-full border-2 border-surface-1 bg-[#FF3B30] px-[3px] text-[10px] font-bold leading-none tabular-nums text-white">
+              {formatBadgeCount(waiting)}
+            </span>
+          )}
+        </button>
+        <FloatingNotifications
+          cards={incoming.cards}
+          currentAgent={agentTarget}
+          nameOf={nameOf}
+          onDismiss={incoming.dismiss}
+          onExpand={onToggleCollapse}
+          onOpenThread={onOpenThread}
+          onOpenAgent={onOpenAgent}
+          onResolveApproval={onResolveApproval}
+        />
       </div>
     )
   }
@@ -338,7 +378,7 @@ export default function AgentRail({
             listPendingApprovalsByAgent. So the placeholder only wins when
             there's genuinely nothing to show; a real notification here still
             gets the full list below instead of being hidden behind it. */}
-        {agentTarget === null && notifications.length === 0 ? (
+        {agentTarget === null && total === 0 ? (
           // Room gets the card, not the grey strip — same reason as below:
           // the strip is invisible-in-plain-sight, the card isn't.
           inRoom ? (
@@ -354,8 +394,8 @@ export default function AgentRail({
             <section className="flex flex-col gap-[8px]">
               <div className="flex items-baseline gap-[7px] px-0.5">
                 <span className="text-[12px] font-semibold leading-none text-white/65">Notifications</span>
-                <span className={`text-[11px] ${notifications.length > 0 ? "text-amber" : "text-white/50"}`}>
-                  {notifications.length}
+                <span className={`text-[11px] ${total > 0 ? "text-amber" : "text-white/50"}`}>
+                  {total}
                 </span>
               </div>
 
@@ -388,11 +428,11 @@ export default function AgentRail({
                   }
                 />
               )}
-              {!approvalsError && notifications.length === 0 && !noExternalChannel && (
+              {!approvalsError && total === 0 && !noExternalChannel && (
                 <div className="px-0.5 text-[12.5px] font-light text-white/70">Nothing new right now.</div>
               )}
 
-              {approvalItems.map(({ approval: a }) => {
+              {approvalItems.map(({ approval: a, agentType: owner }) => {
                 // A real approval is always about a specific tool/service —
                 // Gmail, Slack, whatever's being called. Show that service's
                 // own brand icon (the same /integrations/*.svg set the rest
@@ -451,7 +491,7 @@ export default function AgentRail({
                         <IoCheckmarkCircle className="h-[16px] w-[16px]" />
                       )
                     }
-                    title={describeTool(a.tool_name)}
+                    title={owner === current || owner === "null" ? describeTool(a.tool_name) : `${nameOf(owner)} · ${describeTool(a.tool_name)}`}
                     subtitle={subtitle}
                     actions={
                       <div className="flex flex-col gap-1.5">

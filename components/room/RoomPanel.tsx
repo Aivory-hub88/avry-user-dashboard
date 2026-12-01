@@ -48,7 +48,7 @@ const PRIORITY_LABEL: Record<string, string> = { Low: "Low", Med: "Medium", High
 function agentStatus(type: string, tasks: SpaceAgentTask[]): { label: string; tone: string } {
   const mine = tasks.filter((t) => t.agentType === type)
   if (mine.some((t) => t.status === "blocked")) return { label: "Needs approval", tone: "text-[#FFB454]" }
-  if (mine.some((t) => t.status === "todo" || t.status === "in_progress")) return { label: "Working", tone: "text-[#b7cba6]" }
+  if (mine.some((t) => t.status === "todo" || t.status === "in_progress")) return { label: "Working", tone: "text-[#9cc7d6]" }
   return { label: "Idle", tone: "text-white/30" }
 }
 

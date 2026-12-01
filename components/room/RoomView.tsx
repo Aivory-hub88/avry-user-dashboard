@@ -527,7 +527,7 @@ export default function RoomView({
                                 type="button"
                                 disabled={busyTask === row.task.id}
                                 onClick={() => decide(row.task, "approve")}
-                                className="rounded-full bg-[#b7cba6] px-3 py-1 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
+                                className="rounded-full bg-[#9cc7d6] px-3 py-1 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
                               >
                                 Approve
                               </button>
