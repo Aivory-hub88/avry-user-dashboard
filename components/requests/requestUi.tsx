@@ -21,7 +21,7 @@ const STATUS_TONE: Record<RequestStatus, string> = {
   draft: "bg-white/[0.06] text-white/55",
   submitted: "bg-sky-500/15 text-sky-300",
   changes_requested: "bg-amber-500/15 text-amber-300",
-  approved: "bg-[#b7cba6]/15 text-[#b7cba6]",
+  approved: "bg-[#9cc7d6]/15 text-[#9cc7d6]",
   rejected: "bg-red-500/10 text-red-300",
   withdrawn: "bg-white/[0.04] text-white/35",
 }

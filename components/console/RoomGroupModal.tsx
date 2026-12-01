@@ -128,7 +128,7 @@ export default function RoomGroupModal({ candidates, group = null, onClose, onCr
                   <span
                     aria-hidden="true"
                     className={`flex h-5 w-5 items-center justify-center rounded-full border text-[11px] ${
-                      on ? "border-[#b7cba6] bg-[#b7cba6] text-black" : "border-white/25 text-transparent"
+                      on ? "border-[#9cc7d6] bg-[#9cc7d6] text-black" : "border-white/25 text-transparent"
                     }`}
                   >
                     ✓
@@ -171,7 +171,7 @@ export default function RoomGroupModal({ candidates, group = null, onClose, onCr
               type="button"
               disabled={!canSubmit}
               onClick={() => void run(() => (group ? onSave(group.id, trimmed, picked) : onCreate(trimmed, picked)))}
-              className="rounded-full bg-[#b7cba6] px-4 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
+              className="rounded-full bg-[#9cc7d6] px-4 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
             >
               {busy ? "Saving…" : editing ? "Save" : "Create group"}
             </button>

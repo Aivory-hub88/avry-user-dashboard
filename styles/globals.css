@@ -29,23 +29,23 @@
 @theme {
   /* Brand tokens: keep the existing visual palette while giving each legacy
      interface family a stable, semantic source for future rebrands. */
-  --color-accent: #b7cba6;
-  --color-accent-report: #afd199;
-  --color-accent-workflow: #b2cca2;
-  --color-accent-soft: #c9dab8;
-  --color-accent-text: #dbe5d3;
-  --color-accent-hover-start: #d3e2c4;
-  --color-accent-hover-end: #c2d5af;
-  --color-accent-report-hover: #d0e0af;
-  --color-accent-roadmap-hover: #c6d8b5;
+  --color-accent: #9cc7d6;
+  --color-accent-report: #8fc0d1;
+  --color-accent-workflow: #98c3d2;
+  --color-accent-soft: #b9d8e3;
+  --color-accent-text: #d5e9f0;
+  --color-accent-hover-start: #c3e0ea;
+  --color-accent-hover-end: #aed3e0;
+  --color-accent-report-hover: #b3d8e6;
+  --color-accent-roadmap-hover: #b9d8e3;
   --color-accent-dim: rgb(from var(--color-accent) r g b / 0.12);
-  --color-amber: #d9ab6e;
-  --color-amber-warn: #e8b96a;
-  --color-amber-light: #e8c088;
-  --color-amber-light-hover: #f0cd9c;
-  --color-accent-btn-hover: #00d489;
-  --color-accent-link-hover: #00f5b0;
-  --color-accent-badge-hover: #2dd4a0;
+  --color-amber: #e59a76;
+  --color-amber-warn: #eea079;
+  --color-amber-light: #f2b595;
+  --color-amber-light-hover: #f7c9b0;
+  --color-accent-btn-hover: #b5d9e6;
+  --color-accent-link-hover: #c3e4f0;
+  --color-accent-badge-hover: #aed6e5;
   /* LobeHub-style single tokens — one border, three surfaces, three radii.
      Semua panel console harus pakai ini, bukan border-white/[0.045..0.12]
      acak atau radius 8/9/10/12/14/16/20/24/28 sebar. */

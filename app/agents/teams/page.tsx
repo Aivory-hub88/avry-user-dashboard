@@ -55,7 +55,7 @@ function AgentChips({
             onClick={() => onToggle(a.type)}
             className={`rounded-full border px-3 py-1 text-[12px] transition-colors disabled:opacity-50 ${
               on
-                ? 'border-[#b7cba6]/60 bg-[#b7cba6]/15 text-white'
+                ? 'border-[#9cc7d6]/60 bg-[#9cc7d6]/15 text-white'
                 : 'border-line text-white/55 hover:bg-white/[0.06] hover:text-white/80'
             }`}
           >
@@ -310,7 +310,7 @@ export default function AgentTeamsPage() {
             type="button"
             disabled={!name.trim() || picked.length === 0 || creating}
             onClick={() => void create()}
-            className="mt-4 rounded-full bg-[#b7cba6] px-4 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
+            className="mt-4 rounded-full bg-[#9cc7d6] px-4 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
           >
             {creating ? 'Creating…' : 'Create team'}
           </button>
