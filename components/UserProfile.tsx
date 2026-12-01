@@ -14,7 +14,7 @@ import { SettingsModal, User } from '@/components/settings/SettingsModal'
 import { useSettingsModal } from '@/contexts/SettingsModalContext'
 
 // User interface moved to SettingsModal
-export function UserProfile() {
+export function UserProfile({ collapsed = false }: { collapsed?: boolean }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const { openSettingsModal } = useSettingsModal()
@@ -80,24 +80,25 @@ export function UserProfile() {
 
   return (
     <>
-      <div className="border-t border-white/5 p-2">
+      <div className={`border-t border-white/5 ${collapsed ? "py-2" : "p-2"}`}>
         <button
           onClick={() => openSettingsModal()}
           aria-label="Open account settings"
-          className="group flex w-full items-center gap-3 rounded-2xl border border-transparent px-2.5 py-2 text-left transition-all duration-200 hover:border-white/10 hover:bg-white/[0.05] active:scale-[0.99]"
+          title={collapsed ? displayUsername : undefined}
+          className={`group flex items-center gap-3 rounded-2xl border border-transparent text-left ${collapsed ? "mx-auto h-10 w-10 justify-center" : "w-full px-2.5 py-2"} transition-all duration-200 hover:border-white/10 hover:bg-white/[0.05] active:scale-[0.99]`}
         >
           <div className="shrink-0">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-white/20 to-white/[0.04] text-white/70 ring-1 ring-white/15">
               <UserIcon size={16} strokeWidth={2} />
             </div>
           </div>
-          <div className="min-w-0 flex-1">
+          <div className={collapsed ? "hidden" : "min-w-0 flex-1"}>
             <p className="truncate text-[13px] font-semibold leading-tight text-white">{displayUsername}</p>
             <span className="mt-1 inline-block rounded-full bg-white/[0.08] px-2 py-px text-[9.5px] font-semibold uppercase tracking-[0.08em] text-white/60">
               {displayTier}
             </span>
           </div>
-          <ChevronsUpDown size={15} strokeWidth={2} className="shrink-0 text-white/30 transition-colors group-hover:text-white/70" />
+          {!collapsed && <ChevronsUpDown size={15} strokeWidth={2} className="shrink-0 text-white/30 transition-colors group-hover:text-white/70" />}
         </button>
       </div>
 

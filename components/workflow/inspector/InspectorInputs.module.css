@@ -20,8 +20,8 @@
 
 /* Slider */
 .sliderHeader { display: flex; justify-content: space-between; align-items: center; }
-.sliderValue { font-size: 11px; color: #dddac5; font-weight: 600; }
-.slider { width: 100%; accent-color: #dddac5; height: 4px; }
+.sliderValue { font-size: 11px; color: #9cc7d6; font-weight: 600; }
+.slider { width: 100%; accent-color: #9cc7d6; height: 4px; }
 
 /* Key-Value List */
 .kvList { display: flex; flex-direction: column; gap: 6px; }
@@ -41,7 +41,7 @@
 .kvRemove:hover { background: rgba(248,113,113,0.2); }
 .kvAdd {
   background: none; border: 1px dashed rgba(255,255,255,0.1); border-radius: 5px;
-  color: #dddac5; font-size: 11px; padding: 6px; cursor: pointer; font-family: inherit;
+  color: #9cc7d6; font-size: 11px; padding: 6px; cursor: pointer; font-family: inherit;
   transition: all 0.15s;
 }
 .kvAdd:hover { border-color: #52525b; background: var(--bg-elevated); }

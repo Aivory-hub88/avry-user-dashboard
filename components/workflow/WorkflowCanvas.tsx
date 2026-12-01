@@ -102,7 +102,7 @@ const pillStyle = (active: boolean): React.CSSProperties => ({
   fontWeight: 500,
   cursor: active ? 'pointer' : 'default',
   background: active ? 'var(--bg-elevated)' : 'rgba(255,255,255,0.04)',
-  color: active ? '#dddac5' : '#a1a1aa',
+  color: active ? '#9cc7d6' : '#a1a1aa',
   border: `1px solid ${active ? '#52525b' : 'rgba(255,255,255,0.06)'}`,
   transition: 'all 0.15s',
   fontFamily: 'inherit',
@@ -958,7 +958,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
           {/* Sync status */}
           {syncLabel && (
-            <span style={{ fontSize: 11, color: syncState === 'error' ? '#f87171' : syncState === 'saved' ? '#dddac5' : '#5a5a58', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 11, color: syncState === 'error' ? '#f87171' : syncState === 'saved' ? '#9cc7d6' : '#5a5a58', whiteSpace: 'nowrap' }}>
               {syncLabel}
             </span>
           )}
@@ -1018,7 +1018,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
                 disabled={copilotLoading || isEmpty}
                 style={{
                   borderRadius: 7, background: 'var(--bg-elevated)', padding: '5px 14px',
-                  fontSize: 11, fontWeight: 600, color: '#dddac5',
+                  fontSize: 11, fontWeight: 600, color: '#9cc7d6',
                   border: '1px solid #52525b', cursor: copilotLoading || isEmpty ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
                   opacity: (copilotLoading || isEmpty) ? 0.5 : 1,
                   transition: 'all 0.15s',
@@ -1033,7 +1033,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
                 disabled={syncState === 'saving' || syncState === 'loading'}
                 style={{
                   borderRadius: 7, background: 'var(--bg-elevated)', padding: '5px 14px',
-                  fontSize: 11, fontWeight: 600, color: '#dddac5',
+                  fontSize: 11, fontWeight: 600, color: '#9cc7d6',
                   border: '1px solid #52525b', cursor: 'pointer', fontFamily: 'inherit',
                   opacity: (syncState === 'saving' || syncState === 'loading') ? 0.5 : 1,
                   transition: 'all 0.15s',
@@ -1053,7 +1053,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
           flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative',
           background: [
             'radial-gradient(ellipse 70% 60% at 20% 10%, rgb(from var(--color-accent) r g b / 0.035) 0%, transparent 55%)',
-            'radial-gradient(ellipse 60% 50% at 90% 90%, rgba(221,218,197,0.03) 0%, transparent 55%)',
+            'radial-gradient(ellipse 60% 50% at 90% 90%, rgba(156, 199, 214,0.03) 0%, transparent 55%)',
           ].join(', '),
         }}>
           {/* ── Inspector toggle button — right edge ── */}
@@ -1209,7 +1209,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
                           <span style={{
                             display: 'inline-block', borderRadius: 5, padding: '2px 8px', fontSize: 10, fontWeight: 600,
                             background: exec.status === 'success' ? 'var(--bg-elevated)' : exec.status === 'error' ? 'rgba(248,113,113,0.1)' : 'rgba(251,191,36,0.1)',
-                            color: exec.status === 'success' ? '#dddac5' : exec.status === 'error' ? '#f87171' : '#fbbf24',
+                            color: exec.status === 'success' ? '#9cc7d6' : exec.status === 'error' ? '#f87171' : '#fbbf24',
                             border: `1px solid ${exec.status === 'success' ? '#52525b' : exec.status === 'error' ? 'rgba(248,113,113,0.2)' : 'rgba(251,191,36,0.2)'}`,
                           }}>
                             {exec.status}
@@ -1315,7 +1315,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
       {/* ── Aivory Node Copilot Panel ── */}
       {showAddWithCopilotPanel && copilotSourceStepId && nodes.find(n => n.id === copilotSourceStepId) && (
         <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }} onClick={() => setShowAddWithCopilotPanel(false)} />
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} onClick={() => setShowAddWithCopilotPanel(false)} />
           <div style={{ position: 'relative', zIndex: 1001 }}>
             <AddWithCopilotPanel
               workflow={rawWorkflow}

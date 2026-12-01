@@ -69,7 +69,7 @@
   font-family: inherit; transition: color 0.15s;
 }
 .tab:hover { color: #c9c6bf; }
-.tabActive { color: #dddac5; border-bottom-color: #dddac5; }
+.tabActive { color: #9cc7d6; border-bottom-color: #9cc7d6; }
 
 /* ── Body ── */
 .body {
@@ -126,8 +126,8 @@
   text-align: left;
 }
 .suggestionChip:hover:not(:disabled) {
-  color: #f2f0eb; border-color: rgba(221, 218, 197, 0.35);
-  background: rgba(221, 218, 197, 0.06);
+  color: #f2f0eb; border-color: rgba(156, 199, 214, 0.35);
+  background: rgba(156, 199, 214, 0.06);
 }
 .suggestionChip:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -142,7 +142,7 @@
   transition: border-color 0.15s;
 }
 .textarea::placeholder { color: #6f6d68; }
-.textarea:focus { outline: none; border-color: rgba(221, 218, 197, 0.4); }
+.textarea:focus { outline: none; border-color: rgba(156, 199, 214, 0.4); }
 .textarea:disabled { opacity: 0.55; }
 
 /* ── Error / notes ── */
@@ -168,7 +168,7 @@
   font-size: 11.5px; min-width: 0;
 }
 .diffKey {
-  font-weight: 600; color: #dddac5; flex-shrink: 0;
+  font-weight: 600; color: #9cc7d6; flex-shrink: 0;
   min-width: 88px; font-size: 11px;
 }
 .diffFrom { color: #7d7b76; text-decoration: line-through; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -185,9 +185,9 @@
 .stepNum {
   display: flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
-  font-size: 10px; font-weight: 700; color: #dddac5;
-  background: rgba(221, 218, 197, 0.08);
-  border: 1px solid rgba(221, 218, 197, 0.18);
+  font-size: 10px; font-weight: 700; color: #9cc7d6;
+  background: rgba(156, 199, 214, 0.08);
+  border: 1px solid rgba(156, 199, 214, 0.18);
 }
 .stepText { display: flex; flex-direction: column; min-width: 0; }
 .stepApp { font-size: 12px; font-weight: 600; color: #f2f0eb; }
@@ -200,11 +200,11 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   padding: 8px 16px; border-radius: 9px;
   font-size: 12px; font-weight: 700; font-family: inherit;
-  color: #18181b; background: #dddac5;
-  border: 1px solid #dddac5; cursor: pointer;
+  color: #18181b; background: #9cc7d6;
+  border: 1px solid #9cc7d6; cursor: pointer;
   transition: all 0.15s;
 }
-.primaryBtn:hover:not(:disabled) { background: #eae7d4; }
+.primaryBtn:hover:not(:disabled) { background: #b5d9e6; }
 .primaryBtn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .ghostBtn {
@@ -225,3 +225,12 @@
   animation: cpSpin 0.7s linear infinite;
 }
 @keyframes cpSpin { to { transform: rotate(360deg); } }
+
+/* Frosted glass pop-ups, see styles/globals.css */
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(32, 32, 36, 0.66) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.7) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  backdrop-filter: blur(36px) saturate(150%);
+}

@@ -29,7 +29,7 @@
 .nameInput:hover { border-color: rgba(255,255,255,0.1); }
 .nameInput:focus { border-color: #52525b; background: rgba(255,255,255,0.02); }
 .typeBadge {
-  font-size: 9px; font-weight: 600; color: #dddac5; text-transform: uppercase;
+  font-size: 9px; font-weight: 600; color: #9cc7d6; text-transform: uppercase;
   letter-spacing: 0.5px; padding: 1px 6px; border-radius: 4px;
   background: var(--bg-elevated); border: 1px solid #52525b;
   width: fit-content;
@@ -53,7 +53,7 @@
   letter-spacing: 0.3px;
 }
 .tab:hover { color: var(--text-secondary, #a8a6a2); }
-.tabActive { color: #dddac5; border-bottom-color: #52525b; }
+.tabActive { color: #9cc7d6; border-bottom-color: #52525b; }
 
 /* Body */
 .body {
@@ -73,7 +73,7 @@
 .updateBtn {
   flex: 1; padding: 9px 12px; border-radius: 7px;
   background: var(--bg-elevated); border: 1px solid #52525b;
-  color: #dddac5; font-size: 12px; font-weight: 600; cursor: pointer;
+  color: #9cc7d6; font-size: 12px; font-weight: 600; cursor: pointer;
   font-family: inherit; transition: all 0.15s;
 }
 .updateBtn:hover { background: rgba(255,255,255,0.08); }
@@ -86,3 +86,12 @@
 .testBtn:hover { background: rgba(255,255,255,0.06); color: #d4d2ce; }
 .testBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 .footerHint { font-size: 10px; color: var(--text-tertiary, #5a5a58); text-align: center; margin: 0; }
+
+/* Frosted glass pop-ups, see styles/globals.css */
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(32, 32, 36, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.7) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  backdrop-filter: blur(36px) saturate(150%);
+}
