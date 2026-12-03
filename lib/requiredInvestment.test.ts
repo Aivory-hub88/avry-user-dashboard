@@ -26,16 +26,16 @@ const LOGISTICS = {
 
 describe('aivoryPlanForTeam', () => {
   it('solo -> Operational; a team -> Business (Enterprise above 200, Business price as a floor); never Operational for a team', () => {
-    expect(aivoryPlanForTeam(null, 'Solo / Freelancer (1 person)')).toMatchObject({ plan: 'operational', planMonthlyUSD: 20, planPriceIsFloor: false, planAssumed: false })
-    expect(aivoryPlanForTeam(3, 'Micro (2–10 employees)')).toMatchObject({ plan: 'business', planMonthlyUSD: 99, planAssumed: false })
-    expect(aivoryPlanForTeam(33)).toMatchObject({ plan: 'business', planMonthlyUSD: 99 })
-    expect(aivoryPlanForTeam(300)).toMatchObject({ plan: 'enterprise', planMonthlyUSD: 99, planPriceIsFloor: true })
+    expect(aivoryPlanForTeam(null, 'Solo / Freelancer (1 person)')).toMatchObject({ plan: 'operational', planMonthlyUSD: 15, planPriceIsFloor: false, planAssumed: false })
+    expect(aivoryPlanForTeam(3, 'Micro (2–10 employees)')).toMatchObject({ plan: 'business', planMonthlyUSD: 50, planAssumed: false })
+    expect(aivoryPlanForTeam(33)).toMatchObject({ plan: 'business', planMonthlyUSD: 50 })
+    expect(aivoryPlanForTeam(300)).toMatchObject({ plan: 'enterprise', planMonthlyUSD: 50, planPriceIsFloor: true })
   })
 })
 
 describe('unknown team size (FTE question skipped or "Not sure")', () => {
   it('assumes the entry plan instead of the dearest one, and flags it', () => {
-    expect(aivoryPlanForTeam(null)).toMatchObject({ plan: 'operational', planMonthlyUSD: 20, planAssumed: true })
+    expect(aivoryPlanForTeam(null)).toMatchObject({ plan: 'operational', planMonthlyUSD: 15, planAssumed: true })
     // but a known team is never an assumption, even when the employee count is unknown
     expect(aivoryPlanForTeam(null, 'Small (11–50 employees)')).toMatchObject({ plan: 'business', planAssumed: false })
   })
@@ -82,10 +82,10 @@ describe('estimateRequiredInvestment', () => {
     expect(r.initialUSD).toBe(2400) // no package, no plan months
     expect(r.annualRecurringUSD).toBe(0)
     // Aivory stays on the object as ONE delivery option, with its own numbers
-    expect(r.packageUSD).toBe(299)
+    expect(r.packageUSD).toBe(99)
     expect(r.planMonthsYear1).toBe(11)
     expect(r.plan).toBe('business')
-    expect(r.planMonthlyUSD).toBe(99)
+    expect(r.planMonthlyUSD).toBe(50)
   })
 
   it('prices only software whose list price covers a team (or is free); everything else is listed as not priced, never guessed', () => {
