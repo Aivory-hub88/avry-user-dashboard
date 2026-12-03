@@ -118,7 +118,7 @@ describe('buildPlanComparison: Aivory as ONE delivery option', () => {
     expect(v.recommendation).toBe('We recommend the Business plan: your team is more than one person, and it covers up to 5 seats. If more than 5 people will use Aivory, the option is Enterprise (15+ seats, by contract).')
     expect(v.rows[0].who).toBe('A team of up to 5 people (5 seats)')
     expect(v.rows[0].includes).toBe('6,500 Intelligence Credits per month')
-    expect(v.rows[0].price).toMatch(/\/month \(US\$99\)$/)
+    expect(v.rows[0].price).toMatch(/\/month \(US\$50\)$/)
     expect(v.rows[1].who).toBe('15+ people, by contract')
     expect(v.rows[1].price).toMatch(/^Priced by sales \(floor /)
   })
@@ -127,7 +127,7 @@ describe('buildPlanComparison: Aivory as ONE delivery option', () => {
     const c = calcOf()
     const fx = c.fxRateUsed
     const v = buildPlanComparison(c, fmt, 'en', { companySize: MICRO, fte: 10 })!
-    expect(v.optionLine).toBe(`If you deliver it with Aivory: the Complete Transformation Package ${fmt(299 * fx)} (one-time, covers the first month), then the Business plan at ${fmt(99 * 12 * fx)} a year.`)
+    expect(v.optionLine).toBe(`If you deliver it with Aivory: the Complete Transformation Package ${fmt(299 * fx)} (one-time, covers the first month), then the Business plan at ${fmt(50 * 12 * fx)} a year.`)
     const ent = buildPlanComparison(c, fmt, 'en', { companySize: 'Large (251–1,000 employees)', fte: 300 })!
     expect(ent.optionLine).toMatch(/plus the Enterprise plan, priced by sales\.$/)
     expect(buildPlanComparison(c, fmt, 'id', { companySize: MICRO, fte: 10 })!.optionLine).toMatch(/^Jika dikerjakan dengan Aivory: Complete Transformation Package /)
@@ -148,7 +148,7 @@ describe('buildPlanComparison: Aivory as ONE delivery option', () => {
     const fx = c.fxRateUsed
     const biz = v.rows.find((r) => r.plan === 'business')!
     const ent = v.rows.find((r) => r.plan === 'enterprise')!
-    expect(biz.yearly).toBe(`${fmt(99 * 12 * fx)}/year`)
+    expect(biz.yearly).toBe(`${fmt(50 * 12 * fx)}/year`)
     expect(biz.share).toBe(sellingLine(c.totalAnnualSavingsLocal / (99 * 12 * fx), false))
     expect(biz.share).not.toMatch(/%/)
     expect(ent.yearly).toBe('Priced by sales')

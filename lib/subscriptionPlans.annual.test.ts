@@ -5,19 +5,19 @@ describe('planOffer', () => {
   it('monthly checks out the tier itself', () => {
     expect(planOffer('operational', 'monthly')).toEqual({
       productId: 'operational',
-      price: 20,
-      priceLabel: '$20/month',
+      price: 15,
+      priceLabel: '$15/month',
       billingNote: 'Billed monthly',
     })
   })
 
   it('annual is a separate product at twelve monthly prices', () => {
-    expect(planOffer('operational', 'annual')).toMatchObject({ productId: 'operational_annual', price: 240, priceLabel: '$240/year' })
+    expect(planOffer('operational', 'annual')).toMatchObject({ productId: 'operational_annual', price: 180, priceLabel: '$180/year' })
     expect(planOffer('business', 'annual')).toMatchObject({
       productId: 'business_annual',
-      price: 1188,
-      priceLabel: '$1,188/year',
-      billingNote: 'Billed annually — $99/month',
+      price: 600,
+      priceLabel: '$600/year',
+      billingNote: 'Billed annually — $50/month',
     })
   })
 
