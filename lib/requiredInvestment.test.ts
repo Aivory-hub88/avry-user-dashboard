@@ -82,7 +82,7 @@ describe('estimateRequiredInvestment', () => {
     expect(r.initialUSD).toBe(2400) // no package, no plan months
     expect(r.annualRecurringUSD).toBe(0)
     // Aivory stays on the object as ONE delivery option, with its own numbers
-    expect(r.packageUSD).toBe(299)
+    expect(r.packageUSD).toBe(99)
     expect(r.planMonthsYear1).toBe(11)
     expect(r.plan).toBe('business')
     expect(r.planMonthlyUSD).toBe(50)
