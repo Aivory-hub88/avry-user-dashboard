@@ -127,7 +127,7 @@ describe('buildPlanComparison: Aivory as ONE delivery option', () => {
     const c = calcOf()
     const fx = c.fxRateUsed
     const v = buildPlanComparison(c, fmt, 'en', { companySize: MICRO, fte: 10 })!
-    expect(v.optionLine).toBe(`If you deliver it with Aivory: the Complete Transformation Package ${fmt(299 * fx)} (one-time, covers the first month), then the Business plan at ${fmt(50 * 12 * fx)} a year.`)
+    expect(v.optionLine).toBe(`If you deliver it with Aivory: the Complete Transformation Package ${fmt(99 * fx)} (one-time, covers the first month), then the Business plan at ${fmt(50 * 12 * fx)} a year.`)
     const ent = buildPlanComparison(c, fmt, 'en', { companySize: 'Large (251–1,000 employees)', fte: 300 })!
     expect(ent.optionLine).toMatch(/plus the Enterprise plan, priced by sales\.$/)
     expect(buildPlanComparison(c, fmt, 'id', { companySize: MICRO, fte: 10 })!.optionLine).toMatch(/^Jika dikerjakan dengan Aivory: Complete Transformation Package /)

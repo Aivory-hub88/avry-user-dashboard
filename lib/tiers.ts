@@ -99,10 +99,10 @@ export const TIER_ANNUAL_PRODUCT: Readonly<Record<string, string>> = Object.free
 
 /**
  * One-time Complete Transformation Package (product `ai_fullstack`) — the
- * same $299 the settings page sells, and it includes the first month of the
+ * same $99 the settings page sells, and it includes the first month of the
  * Business plan. Used by the Deep Diagnostic's required-investment estimate.
  */
-export const FULLSTACK_PACKAGE_PRICE_USD = 299
+export const FULLSTACK_PACKAGE_PRICE_USD = 99
 export const FULLSTACK_INCLUDED_PLAN_MONTHS = 1
 
 /**

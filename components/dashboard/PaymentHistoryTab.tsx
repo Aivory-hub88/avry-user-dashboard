@@ -109,6 +109,7 @@ export default function PaymentHistoryTab() {
 
   const getProductName = (product: string) => {
     const names: Record<string, string> = {
+      ai_starter: "Starter Transformation Package",
       ai_snapshot: "AI Snapshot",
       ai_blueprint: "Transformation Blueprint",
       subscription: "Subscription",
