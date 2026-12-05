@@ -9,6 +9,11 @@ export type VoiceState = "idle" | "recording" | "transcribing"
 const MAX_RECORD_MS = 120_000
 /** Level sampling while recording (see lib/voiceActivity). */
 const METER_INTERVAL_MS = 50
+/** Keep the mic open this long after a clip: reopening it costs over a second
+ *  of silence, which swallows the start of the next sentence. */
+export const MIC_WARM_MS = 30_000
+/** Show "recording" anyway if the meter never reports a signal. */
+export const MIC_READY_FALLBACK_MS = 2_000
 
 /**
  * Mono voice capture with the browser's own cleanup on: noise suppression and
@@ -50,6 +55,7 @@ function startMeter(
   stream: MediaStream,
   stopRef: { current: (() => void) | null },
   levelRef: { current: number },
+  onSignal: () => void,
 ): { verdict: () => boolean | null } | null {
   try {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -70,6 +76,8 @@ function startMeter(
       }
       analyser.getFloatTimeDomainData(buf)
       const rms = rmsOf(buf)
+      // A mic that is still starting up delivers exact digital silence.
+      if (rms > 0) onSignal()
       levelRef.current = rms
       meter.push(rms)
       frames += 1
@@ -94,6 +102,10 @@ function startMeter(
  */
 export function useVoiceInput(onText: (text: string) => void, onError?: (message: string) => void) {
   const [state, setState] = useState<VoiceState>("idle")
+  /** True once sound is actually arriving: only then should the user speak. */
+  const [ready, setReady] = useState(false)
+  const warmRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const readyRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -116,14 +128,25 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
     !!navigator.mediaDevices?.getUserMedia &&
     typeof MediaRecorder !== "undefined"
 
+  const closeMic = useCallback(() => {
+    if (warmRef.current) clearTimeout(warmRef.current)
+    warmRef.current = null
+    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current = null
+  }, [])
+
+  /** End the clip's timers and meter; the mic itself stays warm for a while. */
   const release = useCallback(() => {
+    if (readyRef.current) clearTimeout(readyRef.current)
+    readyRef.current = null
+    setReady(false)
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = null
     meterStopRef.current?.()
     meterStopRef.current = null
-    streamRef.current?.getTracks().forEach((t) => t.stop())
-    streamRef.current = null
-  }, [])
+    if (warmRef.current) clearTimeout(warmRef.current)
+    warmRef.current = streamRef.current ? setTimeout(closeMic, MIC_WARM_MS) : null
+  }, [closeMic])
 
   const stop = useCallback(() => {
     const rec = recorderRef.current
@@ -150,14 +173,22 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
       return
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS })
-      streamRef.current = stream
+      if (warmRef.current) clearTimeout(warmRef.current)
+      warmRef.current = null
+      let stream = streamRef.current
+      if (!stream?.getTracks().every((t) => t.readyState === "live")) {
+        closeMic()
+        stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS })
+        streamRef.current = stream
+      }
       const mimeType = pickMimeType()
       const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
       recorderRef.current = rec
       chunksRef.current = []
       cancelledRef.current = cancelRequestedRef.current
-      meterRef.current = startMeter(stream, meterStopRef, levelRef)
+      const markReady = () => setReady(true)
+      meterRef.current = startMeter(stream, meterStopRef, levelRef, markReady)
+      readyRef.current = setTimeout(markReady, MIC_READY_FALLBACK_MS)
 
       rec.ondataavailable = (e) => {
         if (e.data.size > 0) chunksRef.current.push(e.data)
@@ -204,13 +235,14 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
       if (stopRequestedRef.current) stop()
     } catch (err) {
       release()
+      closeMic()
       setState("idle")
       const denied = err instanceof DOMException && err.name === "NotAllowedError"
       cbRef.current.onError?.(
         denied ? "Microphone access was blocked." : "Couldn't start the microphone.",
       )
     }
-  }, [state, supported, release, stop])
+  }, [state, supported, release, closeMic, stop])
 
   // Navigating away mid-recording: drop the clip, free the mic.
   useEffect(
@@ -219,9 +251,10 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
       const rec = recorderRef.current
       if (rec && rec.state !== "inactive") rec.stop()
       release()
+      closeMic()
     },
-    [release],
+    [release, closeMic],
   )
 
-  return { state, supported, start, stop, cancel, getLevel }
+  return { state, ready, supported, start, stop, cancel, getLevel }
 }

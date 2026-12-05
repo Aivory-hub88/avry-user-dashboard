@@ -30,7 +30,7 @@ interface MicButtonProps {
 
 /** Speech-to-prompt: click to record/stop, or hold Fn to talk. */
 export default function MicButton({ onText, onError, disabled, className = "console-icon-btn" }: MicButtonProps) {
-  const { state, supported, start, stop, cancel, getLevel } = useVoiceInput(onText, onError)
+  const { state, ready, supported, start, stop, cancel, getLevel } = useVoiceInput(onText, onError)
 
   // Latest values for the window listeners, which are bound once.
   const live = useRef({ start, stop, cancel, state, disabled, onError })
@@ -102,6 +102,7 @@ export default function MicButton({ onText, onError, disabled, className = "cons
 
   const recording = state === "recording"
   const busy = state === "transcribing"
+  const preparing = recording && !ready
 
   return (
     <button
@@ -109,11 +110,11 @@ export default function MicButton({ onText, onError, disabled, className = "cons
       className={className}
       onClick={recording ? stop : start}
       disabled={disabled || busy}
-      aria-label={recording ? "Stop recording" : busy ? "Transcribing" : "Speak your prompt"}
-      title={recording ? "Stop and transcribe" : busy ? "Transcribing…" : "Speak your prompt (hold Fn)"}
-      style={recording ? { color: "#f87171", width: "auto", gap: 8, paddingInline: 10 } : undefined}
+      aria-label={preparing ? "Preparing microphone" : recording ? "Stop recording" : busy ? "Transcribing" : "Speak your prompt"}
+      title={preparing ? "Preparing microphone, wait to speak" : recording ? "Stop and transcribe" : busy ? "Transcribing…" : "Speak your prompt (hold Fn)"}
+      style={recording && ready ? { color: "#f87171", width: "auto", gap: 8, paddingInline: 10 } : undefined}
     >
-      {busy ? (
+      {busy || preparing ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="animate-spin">
           <path d="M21 12a9 9 0 1 1-6.2-8.55" />
         </svg>
