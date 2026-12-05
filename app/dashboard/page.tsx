@@ -10,7 +10,6 @@ import LoadingState from "@/components/dashboard/LoadingState"
 import PaymentHistoryTab from "@/components/dashboard/PaymentHistoryTab"
 import CreditPurchaseTab from "@/components/dashboard/CreditPurchaseTab"
 import CreditUsageMeter, { useCreditStatus } from "@/components/credits/CreditUsageMeter"
-import WalletSettings from "@/components/dashboard/WalletSettings"
 import styles from "./dashboard.module.css"
 import { useRouterContext } from '@/contexts/RouterContext'
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole'
@@ -230,7 +229,7 @@ export default function DashboardPage() {
       )}
 
       {/* Tab Navigation */}
-      <div className="grid grid-cols-5 gap-2 mb-6" style={{ gridColumn: '1 / -1' }}>
+      <div className="grid grid-cols-4 gap-2 mb-6" style={{ gridColumn: '1 / -1' }}>
         <button
           onClick={() => setActiveTab('profile')}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -240,16 +239,6 @@ export default function DashboardPage() {
           }`}
         >
           Profile
-        </button>
-        <button
-          onClick={() => setActiveTab('wallet')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            activeTab === 'wallet'
-              ? 'bg-accent text-on-accent'
-              : 'bg-white/[0.05] text-white hover:bg-white/[0.1]'
-          }`}
-        >
-          Wallet
         </button>
         <button
           onClick={() => setActiveTab('quota')}
@@ -326,16 +315,6 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Wallet Tab */}
-      {activeTab === 'wallet' && (
-        <div className="col-span-2">
-          <div className="rounded-xl border border-white/[0.07] bg-[#2a2a27] p-8">
-            <h2 className="text-xl font-medium text-white mb-6">Wallet Settings</h2>
-            <WalletSettings />
           </div>
         </div>
       )}
