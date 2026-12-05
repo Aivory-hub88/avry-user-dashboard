@@ -398,7 +398,33 @@
     "viewLog": "View Log",
     "status": "Status",
     "duration": "Duration",
-    "timestamp": "Timestamp"
+    "timestamp": "Timestamp",
+    "refresh": "Refresh",
+    "loading": "Loading",
+    "openWorkflows": "Open Workflows",
+    "activity": "Activity",
+    "unknownWorkflow": "Workflow not available",
+    "loadError": "Activity could not be loaded",
+    "incomplete": "Runs for {count} workflow(s) could not be read, so this list is incomplete",
+    "retention": "Shows up to 20 recent runs per workflow, as long as your n8n instance keeps them",
+    "filter": {
+      "all": "All",
+      "run": "Workflow runs",
+      "approval": "Approvals"
+    },
+    "kind": {
+      "run": "Run",
+      "approval": "Approval for run"
+    },
+    "state": {
+      "success": "Succeeded",
+      "failed": "Failed",
+      "running": "Running",
+      "waiting": "Waiting",
+      "canceled": "Canceled",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
   },
   "roadmap": {
     "title": "Roadmap",

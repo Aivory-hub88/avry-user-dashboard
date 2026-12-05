@@ -1,10 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useTranslations } from "next-intl"
-import { DashboardData, getPlaceholderData } from "@/types/dashboard"
-import { DeepDiagnosticService } from "@/services/deepDiagnostic"
-import { hasCompletedDiagnostic } from "@/lib/diagnosticStatus"
+import { useLocale, useTranslations } from "next-intl"
+import { DashboardData } from "@/types/dashboard"
+import { loadOverviewData } from "@/lib/overviewData"
 import OverviewCard from "@/components/dashboard/OverviewCard"
 import LifecycleCard from "@/components/dashboard/LifecycleCard"
 import RecentActivity from "@/components/dashboard/RecentActivity"
@@ -19,17 +18,16 @@ export default function DashboardPage() {
   const isFree = useIsFreeAccount()
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [deepDiagnosticCompleted, setDeepDiagnosticCompleted] = useState(false)
   const t = useTranslations("dashboard")
+  const locale = useLocale()
 
   const { pendingContext, clearPendingContext } = useRouterContext()
   const [routingNotice, setRoutingNotice] = useState<string | null>(null)
 
-  // Declared before the effect that calls it (deferred execution, so this
-  // was never an actual runtime hazard — but this ordering also satisfies
-  // static declaration-order analysis).
+  // Declared before the effect that calls it
   const fetchDashboardData = async () => {
-    setData(getPlaceholderData())
+    setLoading(true)
+    setData(await loadOverviewData(locale))
     setLoading(false)
   }
 
@@ -53,14 +51,6 @@ export default function DashboardPage() {
     // React Compiler style rule; see other documented instances of this.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDashboardData()
-
-    // Check deep diagnostic status — presence of aivory_diagnostic_context means complete
-    const deepContext = localStorage.getItem('aivory_diagnostic_context')
-    if (deepContext) {
-      setDeepDiagnosticCompleted(true)
-    } else {
-      hasCompletedDiagnostic().then(done => { if (done) setDeepDiagnosticCompleted(true) })
-    }
   }, [])
 
   if (loading) {
@@ -72,7 +62,8 @@ export default function DashboardPage() {
   }
 
   // Diagnostics card state — deep diagnostic only (free diagnostic moved to landing page)
-  const diagnosticsStatus = deepDiagnosticCompleted ? 'completed' : data.diagnostic.status
+  const deepDiagnosticCompleted = data.diagnostic.status === 'completed'
+  const diagnosticsStatus = data.diagnostic.status
   // Free accounts land on /diagnostics, where the free analysis is (the Deep Diagnostic is paid).
   const diagnosticsHref = isFree
     ? '/diagnostics'

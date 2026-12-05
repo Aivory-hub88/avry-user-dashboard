@@ -398,7 +398,33 @@
     "viewLog": "Lihat Log",
     "status": "Status",
     "duration": "Durasi",
-    "timestamp": "Waktu"
+    "timestamp": "Waktu",
+    "refresh": "Muat ulang",
+    "loading": "Memuat",
+    "openWorkflows": "Buka Workflows",
+    "activity": "Aktivitas",
+    "unknownWorkflow": "Workflow tidak tersedia",
+    "loadError": "Aktivitas gagal dimuat",
+    "incomplete": "Riwayat {count} workflow tidak bisa dibaca, jadi daftar ini belum lengkap",
+    "retention": "Menampilkan sampai 20 run terbaru per workflow, selama masih disimpan di n8n Anda",
+    "filter": {
+      "all": "Semua",
+      "run": "Run workflow",
+      "approval": "Persetujuan"
+    },
+    "kind": {
+      "run": "Run",
+      "approval": "Persetujuan untuk run"
+    },
+    "state": {
+      "success": "Berhasil",
+      "failed": "Gagal",
+      "running": "Berjalan",
+      "waiting": "Menunggu",
+      "canceled": "Dibatalkan",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    }
   },
   "roadmap": {
     "title": "Roadmap",

@@ -58,29 +58,3 @@ export interface User {
     | 'pro'
   credits: number
 }
-
-/**
- * Returns placeholder data for initial dashboard development
- */
-export function getPlaceholderData(): DashboardData {
-  return {
-    diagnostic: {
-      status: 'not_started'
-    },
-    blueprint: {
-      status: 'none'
-    },
-    workflows: {
-      active: 0,
-      total: 0
-    },
-    recentActivity: [
-      {
-        id: '1',
-        type: 'diagnostic',
-        message: 'Welcome to Aivory! Start by running a diagnostic to assess your operational health.',
-        timestamp: '2 minutes ago'
-      }
-    ]
-  }
-}
