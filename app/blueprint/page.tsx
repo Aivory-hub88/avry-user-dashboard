@@ -1306,7 +1306,7 @@ export default function BlueprintPage() {
 
   const handleRegenerate = () => {
     localStorage.removeItem('aivory_blueprint')
-    window.location.href = '/diagnostics/deep'
+    window.location.href = asset('/diagnostics/deep')
   }
 
   const handleGenerateRoadmap = async () => {

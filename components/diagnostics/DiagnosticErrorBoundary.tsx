@@ -1,4 +1,5 @@
 import React from 'react'
+import { asset } from '@/lib/asset'
 
 interface Props {
   children: React.ReactNode
@@ -24,7 +25,7 @@ export class DiagnosticErrorBoundary extends React.Component<Props, State> {
   }
 
   handleStartOver = () => {
-    window.location.href = '/diagnostics/deep'
+    window.location.href = asset('/diagnostics/deep')
   }
 
   // Class components can't use the useLocaleContext hook, and this boundary
