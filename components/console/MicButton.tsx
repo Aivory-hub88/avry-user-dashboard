@@ -33,9 +33,9 @@ export default function MicButton({ onText, onError, disabled, className = "cons
   const { state, supported, start, stop, cancel, getLevel } = useVoiceInput(onText, onError)
 
   // Latest values for the window listeners, which are bound once.
-  const live = useRef({ start, stop, cancel, state, disabled })
+  const live = useRef({ start, stop, cancel, state, disabled, onError })
   useEffect(() => {
-    live.current = { start, stop, cancel, state, disabled }
+    live.current = { start, stop, cancel, state, disabled, onError }
   })
 
   useEffect(() => {
@@ -49,6 +49,17 @@ export default function MicButton({ onText, onError, disabled, className = "cons
       heldBy = null
       if (heldFor < MIN_HOLD_MS) live.current.cancel()
       else live.current.stop()
+    }
+    // Focus lost before the mic started is usually the system's permission
+    // dialog. The key release can go to that dialog and never reach us, so
+    // don't record: drop the hold and ask for a new one.
+    const onBlur = () => {
+      if (!heldSince) return
+      if (live.current.state !== "idle") return release()
+      heldSince = 0
+      heldBy = null
+      live.current.cancel()
+      live.current.onError?.("Recording didn't start. Allow the microphone if asked, then hold again.")
     }
     const begin = (key: HoldKey) => {
       if (heldSince) return
@@ -77,12 +88,12 @@ export default function MicButton({ onText, onError, disabled, className = "cons
     }
     window.addEventListener("keydown", onDown)
     window.addEventListener("keyup", onUp)
-    window.addEventListener("blur", release)
+    window.addEventListener("blur", onBlur)
     window.addEventListener("aivory-fn", onNativeFn)
     return () => {
       window.removeEventListener("keydown", onDown)
       window.removeEventListener("keyup", onUp)
-      window.removeEventListener("blur", release)
+      window.removeEventListener("blur", onBlur)
       window.removeEventListener("aivory-fn", onNativeFn)
     }
   }, [supported])
