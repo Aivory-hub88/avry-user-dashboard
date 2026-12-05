@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 const voice = vi.hoisted(() => ({
   state: "idle" as "idle" | "recording" | "transcribing",
   supported: true,
+  ready: true,
   start: vi.fn(),
   stop: vi.fn(),
   cancel: vi.fn(),
