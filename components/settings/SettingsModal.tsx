@@ -12,6 +12,7 @@ import { TeamsManager } from '@/components/workspace/TeamsManager'
 import { PasskeysSection } from './PasskeysSection'
 import { CREDIT_PACKS, NOT_ACTIVATED_HINT, isActivated, planLabel } from '@/lib/tiers'
 import CreditUsageMeter, { useCreditStatus } from '@/components/credits/CreditUsageMeter'
+import Link from "next/link"
 import {
   listMcpImageTokens,
   createMcpImageToken,
@@ -312,9 +313,9 @@ export function SettingsModal({ user }: SettingsModalProps) {
                       {activated && (
                         <button className="px-4 py-2 text-[13px] font-medium border border-white/10 rounded-md hover:bg-white/5 transition-colors">Manage</button>
                       )}
-                      <a href="/dashboard/subscriptions" onClick={onClose} className="px-4 py-2 text-[13px] font-medium bg-white text-black rounded-md hover:bg-white/90 transition-colors">
+                      <Link href="/dashboard/subscriptions" onClick={onClose} className="px-4 py-2 text-[13px] font-medium bg-white text-black rounded-md hover:bg-white/90 transition-colors">
                         {activated ? 'Upgrade plan' : 'Activate'}
-                      </a>
+                      </Link>
                     </div>
                   )}
                 </div>
