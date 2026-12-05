@@ -14,7 +14,7 @@ const voice = vi.hoisted(() => ({
 vi.mock("@/hooks/useVoiceInput", () => ({ useVoiceInput: () => voice }))
 vi.mock("./MicWaveform", () => ({ default: () => null }))
 
-import MicButton from "./MicButton"
+import MicButton, { RELEASE_TAIL_MS } from "./MicButton"
 
 const holdAltSpace = () =>
   act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", key: " ", altKey: true })) })
@@ -52,8 +52,28 @@ describe("MicButton hold-to-talk on window blur", () => {
     view.rerender(<MicButton onText={() => {}} onError={onError} />)
     act(() => { vi.advanceTimersByTime(1000) })
     blur()
+    act(() => { vi.advanceTimersByTime(RELEASE_TAIL_MS) })
     expect(voice.stop).toHaveBeenCalledTimes(1)
     expect(voice.cancel).not.toHaveBeenCalled()
     expect(onError).not.toHaveBeenCalled()
+  })
+
+  it("records a little past the release, and a quick re-press continues the clip", () => {
+    const view = render(<MicButton onText={() => {}} />)
+    const letGo = () => act(() => { window.dispatchEvent(new KeyboardEvent("keyup", { code: "Space", key: " " })) })
+    holdAltSpace()
+    voice.state = "recording"
+    view.rerender(<MicButton onText={() => {}} />)
+    act(() => { vi.advanceTimersByTime(1000) })
+    letGo()
+    act(() => { vi.advanceTimersByTime(RELEASE_TAIL_MS - 1) })
+    expect(voice.stop).not.toHaveBeenCalled()
+    holdAltSpace()
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(voice.stop).not.toHaveBeenCalled()
+    letGo()
+    act(() => { vi.advanceTimersByTime(RELEASE_TAIL_MS) })
+    expect(voice.stop).toHaveBeenCalledTimes(1)
+    expect(voice.start).toHaveBeenCalledTimes(1)
   })
 })
