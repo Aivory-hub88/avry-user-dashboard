@@ -3,12 +3,10 @@
 import { hasCompletedDiagnostic } from '@/lib/diagnosticStatus'
 import { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { DashboardData, getPlaceholderData } from "@/types/dashboard"
 import OverviewCard from "@/components/dashboard/OverviewCard"
 import LifecycleCard from "@/components/dashboard/LifecycleCard"
 import RecentActivity from "@/components/dashboard/RecentActivity"
 import LoadingState from "@/components/dashboard/LoadingState"
-import ErrorState from "@/components/dashboard/ErrorState"
 import PaymentHistoryTab from "@/components/dashboard/PaymentHistoryTab"
 import CreditPurchaseTab from "@/components/dashboard/CreditPurchaseTab"
 import CreditUsageMeter, { useCreditStatus } from "@/components/credits/CreditUsageMeter"
@@ -89,7 +87,6 @@ const SUBSCRIPTION_PLAN_CARDS: ReadonlyArray<{
 ]
 
 export default function DashboardPage() {
-  const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [authLoading, setAuthLoading] = useState(true)
   const [deepDiagnosticCompleted, setDeepDiagnosticCompleted] = useState(false)
@@ -127,7 +124,6 @@ export default function DashboardPage() {
     } catch (err) {
       console.error("Error in fetchDashboardData:", err)
     } finally {
-      setData(getPlaceholderData())
       setLoading(false)
     }
   }
@@ -218,10 +214,6 @@ export default function DashboardPage() {
         </div>
       </div>
     )
-  }
-
-  if (!data) {
-    return <ErrorState onRetry={fetchDashboardData} />
   }
 
   return (

@@ -1,0 +1,29 @@
+.page { width: 100%; height: 100%; overflow-y: auto; max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; color: var(--text-primary); }
+.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.title { margin: 0; font-size: 28px; font-weight: 300; }
+.description { margin: 0.5rem 0 0; font-size: 14px; color: var(--text-secondary); }
+.button, .filter { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: transparent; color: inherit; border-radius: 999px; padding: 0.45rem 1rem; font-size: 13px; cursor: pointer; text-decoration: none; }
+.button:disabled { opacity: 0.5; cursor: default; }
+.filters { display: flex; gap: 0.5rem; margin: 1.5rem 0 1rem; flex-wrap: wrap; }
+.filter[aria-pressed="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.notice { font-size: 13px; color: #d97706; }
+.empty { padding: 3rem 0; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 0.7rem 0.75rem; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); vertical-align: top; white-space: nowrap; }
+.table th { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.table td:nth-child(2) { white-space: normal; min-width: 14rem; }
+.name { display: block; }
+.meta { display: block; margin-top: 0.25rem; font-size: 12px; color: var(--text-secondary); }
+.status { font-size: 12px; font-weight: 600; }
+.status[data-status="success"], .status[data-status="approved"] { color: #059669; }
+.status[data-status="failed"], .status[data-status="rejected"] { color: #dc2626; }
+.status[data-status="waiting"], .status[data-status="running"] { color: #d97706; }
+/* Phone: each row stacks as activity, time, status, duration */
+@media (max-width: 640px) {
+  .table, .table tbody { display: block; }
+  .table thead { display: none; }
+  .table tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+  .table td { display: block; padding: 0; border: 0; font-size: 13px; }
+  .table td:nth-child(2) { order: -1; flex-basis: 100%; min-width: 0; font-size: 14px; margin-bottom: 0.35rem; }
+}

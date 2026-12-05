@@ -64,7 +64,9 @@ export default function OverviewCard({ data, deepDiagnosticCompleted }: Overview
       <div className={styles.cardHeader}>
         <div className={styles.titleBlock}>
           <h2 className={styles.title}>AI Operating System Overview</h2>
-          <p className={styles.subtitle}>Maturity: {maturity}</p>
+          {data.diagnostic.score !== undefined && (
+            <p className={styles.subtitle}>Maturity: {maturity}</p>
+          )}
         </div>
         {score > 0 && <ScoreRing score={score} />}
       </div>
