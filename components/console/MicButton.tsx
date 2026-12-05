@@ -6,6 +6,9 @@ import MicWaveform from "./MicWaveform"
 
 /** Held shorter than this = accidental tap, the clip is dropped. */
 const MIN_HOLD_MS = 350
+/** Keep recording this long after the key is let go: people release while the
+ *  last word is still coming out. */
+export const RELEASE_TAIL_MS = 500
 /**
  * Hold-to-talk: hold Fn (Globe on newer Macs), release to transcribe. A web page
  * only sees Fn if the browser and keyboard report it, so Option+Space is kept as
@@ -42,13 +45,19 @@ export default function MicButton({ onText, onError, disabled, className = "cons
     if (!supported) return
     let heldSince = 0
     let heldBy: HoldKey | null = null
+    let tail: ReturnType<typeof setTimeout> | null = null
     const release = () => {
       if (!heldSince) return
       const heldFor = Date.now() - heldSince
       heldSince = 0
       heldBy = null
       if (heldFor < MIN_HOLD_MS) live.current.cancel()
-      else live.current.stop()
+      else {
+        tail = setTimeout(() => {
+          tail = null
+          live.current.stop()
+        }, RELEASE_TAIL_MS)
+      }
     }
     // Focus lost before the mic started is usually the system's permission
     // dialog. The key release can go to that dialog and never reach us, so
@@ -63,6 +72,14 @@ export default function MicButton({ onText, onError, disabled, className = "cons
     }
     const begin = (key: HoldKey) => {
       if (heldSince) return
+      // Pressed again during the tail: carry on with the same recording.
+      if (tail) {
+        clearTimeout(tail)
+        tail = null
+        heldSince = Date.now() - MIN_HOLD_MS
+        heldBy = key
+        return
+      }
       const { state: st, disabled: off } = live.current
       if (off || st !== "idle") return
       heldSince = Date.now()
@@ -91,6 +108,7 @@ export default function MicButton({ onText, onError, disabled, className = "cons
     window.addEventListener("blur", onBlur)
     window.addEventListener("aivory-fn", onNativeFn)
     return () => {
+      if (tail) clearTimeout(tail)
       window.removeEventListener("keydown", onDown)
       window.removeEventListener("keyup", onUp)
       window.removeEventListener("blur", onBlur)
