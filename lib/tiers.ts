@@ -105,6 +105,9 @@ export const TIER_ANNUAL_PRODUCT: Readonly<Record<string, string>> = Object.free
 export const FULLSTACK_PACKAGE_PRICE_USD = 99
 export const FULLSTACK_INCLUDED_PLAN_MONTHS = 1
 
+/** The cheaper package (`ai_starter`), the lowest price that includes a Blueprint. */
+export const STARTER_PACKAGE_PRICE_USD = 79
+
 /**
  * People an account can have across the workspaces it owns, the owner
  * included. Must equal `SEAT_LIMITS` in the backend's `app/services/tiers.py`

@@ -30,6 +30,7 @@ import { unpricedCount, pricedOnlyTag } from '@/lib/pricedCostsOnly'
 import { buildProcessIncrements, formatIncrementsSummary } from '@/lib/processIncrements'
 
 import { splitBold } from '@/lib/boldMarkup'
+import { STARTER_PACKAGE_PRICE_USD } from '@/lib/tiers'
 import SectionNavRail from '@/components/result/SectionNavRail'
 import AdvisoryContactModal from '@/components/result/AdvisoryContactModal'
 import {
@@ -1754,7 +1755,7 @@ export default function FinalResultPage() {
                   <path d="M3 8h10M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              <span className={styles.blueprintPrice}>{locale === 'id' ? '$249 sekali bayar' : '$249 one-time'}</span>
+              <span className={styles.blueprintPrice}>{locale === 'id' ? `Termasuk dalam paket mulai $${STARTER_PACKAGE_PRICE_USD}` : `Included in packages from $${STARTER_PACKAGE_PRICE_USD}`}</span>
             </div>
             <button
               type="button"
