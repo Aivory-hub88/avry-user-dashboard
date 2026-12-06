@@ -14,7 +14,6 @@ import styles from "./dashboard.module.css"
 import { useRouterContext } from '@/contexts/RouterContext'
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole'
 import { AuthManager } from '@/lib/authManager'
-import { SERVICES } from '@/config/services'
 import { getMarketingUrl } from '@/lib/config'
 import { usePayment } from '@/hooks/usePayment'
 import PromoCodeField from '@/components/payment/PromoCodeField'
@@ -98,35 +97,6 @@ export default function DashboardPage() {
   const [routingNotice, setRoutingNotice] = useState<string | null>(null)
   const [showLoginModal, setShowLoginModal] = useState(false)
 
-  // Declared before the effects that call it — called only inside a
-  // useEffect body (deferred), so this was never an actual runtime hazard,
-  // but ordering it this way satisfies static declaration-order analysis
-  // too (e.g. if React Compiler is ever enabled for this app).
-  const fetchDashboardData = async () => {
-    try {
-      // Fetch real wallet data for credit tab
-      const userId = AuthManager.getUserId()
-      if (userId) {
-        try {
-          const walletResponse = await fetch(
-            `${SERVICES.PAYMENTS}/api/v1/wallet/${userId}`
-          )
-          if (walletResponse.ok) {
-            const walletData = await walletResponse.json()
-            // Store wallet data in localStorage for the CreditPurchaseTab component
-            localStorage.setItem('aivory_wallet_data', JSON.stringify(walletData))
-          }
-        } catch (err) {
-          console.error("Failed to fetch wallet data:", err)
-        }
-      }
-    } catch (err) {
-      console.error("Error in fetchDashboardData:", err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
     if (!pendingContext) return
     
@@ -147,7 +117,9 @@ export default function DashboardPage() {
   }, [pendingContext, clearPendingContext])
 
   useEffect(() => {
-    fetchDashboardData()
+    // Nothing to load before the page can render; wallet data is not read here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(false)
 
     const deepContext = localStorage.getItem('aivory_diagnostic_context')
     if (deepContext) {
@@ -155,7 +127,6 @@ export default function DashboardPage() {
       // (functionally correct in this pre-Suspense/pre-React-Query codebase) —
       // not restructuring this component's data flow to satisfy the newer
       // React Compiler style rule; see other documented instances of this.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDeepDiagnosticCompleted(true)
     } else {
       hasCompletedDiagnostic().then(done => { if (done) setDeepDiagnosticCompleted(true) })
