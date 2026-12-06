@@ -12,6 +12,7 @@
  * AVRY/vps-bridge/lib/roadmapQueue.js for the generation ladder.
  */
 import type { AiryRoadmap } from '@/types/roadmap'
+import { withoutTeamDependentFigures } from '@/lib/teamDependentFigures'
 import { asset } from '@/lib/asset'
 // The roadmap route checks the Blueprint + Roadmap purchase, so it needs the token.
 import { authedFetch } from '@/lib/deployAuth'
@@ -23,10 +24,11 @@ import { getRoiHorizonYears } from '@/lib/roiHorizon'
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function buildRoadmapPrompt(
-  diagnosticContext: Record<string, any>,
+  rawDiagnosticContext: Record<string, any>,
   blueprintContext: Record<string, any>,
   locale: 'en' | 'id',
 ): string {
+  const diagnosticContext = withoutTeamDependentFigures(rawDiagnosticContext)
   const contextParts: string[] = []
 
   if (diagnosticContext && Object.keys(diagnosticContext).length > 0) {
@@ -160,9 +162,10 @@ function deriveFallbackKpiTargets(diagnosticContext: Record<string, any>, locale
 export function buildFallbackRoadmap(
   source: string,
   blueprintId: string | undefined,
-  diagnosticContext: Record<string, any> = {},
+  rawDiagnosticContext: Record<string, any> = {},
   locale: 'en' | 'id' = 'en',
 ): AiryRoadmap {
+  const diagnosticContext = withoutTeamDependentFigures(rawDiagnosticContext)
   const kpiTargets = deriveFallbackKpiTargets(diagnosticContext, locale)
   const tr = (en: string, id: string) => locale === 'id' ? id : en
   return {

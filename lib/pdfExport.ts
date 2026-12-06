@@ -9,6 +9,7 @@
  */
 
 import jsPDF from 'jspdf'
+import { withoutTeamDependentFigures } from '@/lib/teamDependentFigures'
 import type { DiagnosticContext, ImprovementItem, OpportunityTrainingTrack } from '@/types/diagnostic'
 import { asset } from '@/lib/asset'
 import {
@@ -2433,6 +2434,7 @@ export async function exportReportToPdf(
     } catch { /* ignore */ }
   }
   if (!context) throw new Error('No diagnostic context')
+  context = withoutTeamDependentFigures(context)
 
   // Bahasa Indonesia phase 2 — prefer the Indonesian-composed arrays when the
   // stored context has them; fall back to English for older contexts (same

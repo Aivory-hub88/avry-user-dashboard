@@ -12,6 +12,8 @@ interface OpportunityCardProps {
   locale?: 'en' | 'id'
   /** This process's share of the improvement and of today's manual workload it removes. */
   increment?: ProcessIncrement | null
+  /** Hide the yearly savings line (it assumes one person while the team size is unknown). */
+  hideSavings?: boolean
 }
 
 // Must stay in sync with DOT_COLORS in OpportunityMatrix.tsx
@@ -49,6 +51,7 @@ export default function OpportunityCard({
   currencyCode,
   locale = 'en',
   increment = null,
+  hideSavings = false,
 }: OpportunityCardProps) {
   const color = DOT_COLORS[colorIndex % DOT_COLORS.length]
   const cardStyle = isHighlighted
@@ -60,7 +63,7 @@ export default function OpportunityCard({
   const estimatedSavings =
     opportunity.estimatedSavingsLocal ?? opportunity.estimatedSavingsIDR ?? null
   const savingsLine =
-    typeof estimatedSavings === 'number'
+    typeof estimatedSavings === 'number' && !hideSavings
       ? (locale === 'id'
         ? `Estimasi penghematan ${formatLocalAmount(estimatedSavings, currencyCode, 'id')}/tahun`
         : `Est. ${formatLocalAmount(estimatedSavings, currencyCode, 'en')}/yr savings`)
@@ -123,7 +126,7 @@ export default function OpportunityCard({
       {/* projectedROINote only when there is no savings line: for savings it is
           the same figure as stored text, so older reports would show it twice
           (and in the old number format). */}
-      {!savingsLine && opportunity.projectedROINote && (
+      {!savingsLine && opportunity.projectedROINote && !(hideSavings && /savings|penghematan/i.test(opportunity.projectedROINote)) && (
         <p className={styles.roiSubNote}>{opportunity.projectedROINote}</p>
       )}
 
