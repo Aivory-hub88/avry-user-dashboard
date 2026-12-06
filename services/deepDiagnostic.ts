@@ -403,7 +403,7 @@ import { detectContradictions } from '@/lib/diagnosticContradictions'
 import { buildFigureOrigins } from '@/lib/figureOrigins'
 import { buildEvidenceGaps } from '@/lib/evidenceGaps'
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
-import type { RequiredInvestment, SoftwareCostLine, UnpricedItem } from '@/types/diagnostic'
+import type { RequiredInvestment, SoftwareCostLine, UnpricedItem, TeamSizeNeeded } from '@/types/diagnostic'
 import { selectSoftwareRecommendations, selectSoftwareForContext, resolveMarket, type SoftwarePick } from '@/lib/softwareCatalog'
 import { normalizeIndustryKey } from '@/lib/industryBenchmarks'
 
@@ -2507,6 +2507,30 @@ export interface DiagnosticContextExtras {
   /** Whether a website address or a document text was provided; only used to name missing evidence. */
   hasWebsite?: boolean
   hasDocument?: boolean
+  /** Internal: building a what-if variant. Skips scenarios and side effects (localStorage, server save). */
+  scenarioOnly?: boolean
+}
+
+/** Team-size bands used to show a range when the real team size was not given. People = band midpoint. */
+const TEAM_SIZE_BANDS: { label: string; answer: string; people: number }[] = [
+  { label: '1-5', answer: '1-5 FTEs', people: 3 },
+  { label: '6-15', answer: '6-15 FTEs', people: 10 },
+  { label: '16-50', answer: '16-50 FTEs', people: 33 },
+]
+
+function buildTeamSizeNeeded(answers: DiagnosticAnswers, extras: DiagnosticContextExtras): TeamSizeNeeded {
+  return {
+    bands: TEAM_SIZE_BANDS.map(b => {
+      const k = buildDiagnosticContext({ ...answers, fte_count: b.answer }, { ...extras, scenarioOnly: true }).calculations
+      return {
+        label: b.label,
+        people: b.people,
+        // Only the labor value scales cleanly with headcount; ROI and payback also depend on an investment that is
+        // itself guessed from team size, so they are not shown as a range.
+        annualSavingsLocal: k.totalAnnualSavingsLocal ?? null,
+      }
+    }),
+  }
 }
 
 export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: DiagnosticContextExtras = {}): DiagnosticContext {
@@ -2662,7 +2686,14 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
       spreadsheet: extras.spreadsheetQuality,
     }),
     ...(extras.spreadsheetQuality ? { dataQuality: extras.spreadsheetQuality } : {}),
+    // The per-person hours were multiplied by ONE person because team size was not given: ROI, NPV and payback
+    // would be built on that guess, so the report shows a range by team-size band instead.
+    ...(!extras.scenarioOnly && quantitative.teamSizeSource === 'assumed_one'
+      ? { teamSizeNeeded: buildTeamSizeNeeded(answers, extras) }
+      : {}),
   }
+
+  if (extras.scenarioOnly) return context
 
   try {
     localStorage.setItem('aivory_diagnostic_context', JSON.stringify(context))

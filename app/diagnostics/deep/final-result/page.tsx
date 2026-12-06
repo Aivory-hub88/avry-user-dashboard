@@ -25,6 +25,7 @@ import AnswerChecks from '@/components/diagnostics/AnswerChecks'
 import FigureOrigins from '@/components/diagnostics/FigureOrigins'
 import DataQuality from '@/components/diagnostics/DataQuality'
 import EvidenceGaps from '@/components/diagnostics/EvidenceGaps'
+import TeamSizeNeeded from '@/components/result/TeamSizeNeeded'
 import { buildNetVerdict } from '@/lib/netVerdict'
 import { buildPlanComparison } from '@/lib/planComparison'
 import { hasRunningCost } from '@/lib/runningCost'
@@ -989,6 +990,9 @@ export default function FinalResultPage() {
         {/* ── Financial Case ── */}
         <div id="section-financial-case" className={styles.card}>
           <h2 className={styles.sectionLabel}>{locale === 'id' ? 'Analisis Keuangan' : 'Financial Case'}</h2>
+          {context.teamSizeNeeded ? (
+            <TeamSizeNeeded data={context.teamSizeNeeded} locale={locale === 'id' ? 'id' : 'en'} format={fmtLocal} />
+          ) : (<>
           {/* Every tile below is a forward projection of the state AFTER the
               recommended improvements are in place, set against the stated
               budget — not a reading of today's numbers. Without this line
@@ -1520,6 +1524,7 @@ export default function FinalResultPage() {
             <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Wawasan Eksekutif' : 'Executive Insight'}</span>
             {financialInsight}
           </div>
+          </>)}
         </div>
 
         {/* ── Operational Improvement Priorities ── */}
