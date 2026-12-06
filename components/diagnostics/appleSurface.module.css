@@ -1,0 +1,123 @@
+/*
+ * Shared surfaces for the Deep Diagnostic review and report pages.
+ *
+ * One idea: content sits on a few quiet glass groups, separated by hairlines, with no boxes inside boxes, no coloured
+ * edge bars and no capitalised micro-labels. Colour is kept for the single primary action and for real warnings.
+ * Every effect has a fallback for reduced motion, reduced transparency and increased contrast.
+ */
+
+/* A grouped surface, like an inset list in Settings: rows share one rounded glass panel. */
+.group {
+  position: relative;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.055);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.08),
+    0 18px 40px -24px rgb(0 0 0 / 0.7);
+  overflow: hidden;
+}
+
+.groupHead {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 20px 24px 6px;
+}
+.groupTitle { margin: 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; color: #f5f5f7; }
+.groupNote { margin: 0; padding: 0 24px 14px; font-size: 0.88rem; line-height: 1.5; color: rgb(245 245 247 / 0.6); }
+
+/* A row: label on the left, value on the right; hairline between rows, inset from the left edge. */
+.row {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 6px 24px;
+  padding: 13px 24px;
+  position: relative;
+}
+.row + .row::before {
+  content: ''; position: absolute; top: 0; left: 24px; right: 0; height: 0.5px;
+  background: rgb(255 255 255 / 0.12);
+}
+.rowLabel { margin: 0; font-size: 0.9rem; line-height: 1.4; color: rgb(245 245 247 / 0.58); }
+.rowValue { margin: 0; font-size: 0.95rem; line-height: 1.45; color: #f5f5f7; }
+
+/* A quiet text button for secondary actions. */
+.textButton {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 6px 12px; margin: -6px -12px; border-radius: 999px;
+  font: inherit; font-size: 0.9rem; font-weight: 500; color: rgb(140 180 255);
+  transition: background 150ms ease, transform 120ms ease-out;
+}
+.textButton:hover { background: rgb(255 255 255 / 0.08); }
+.textButton:active { transform: scale(0.97); }
+.textButton:focus-visible { outline: 2px solid rgb(255 255 255 / 0.75); outline-offset: 2px; }
+
+/* Liquid glass: translucent body, bright rim, specular band, sheen on hover, spring on press. */
+.glassButton {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 30px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.30), rgb(255 255 255 / 0.10));
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.6),
+    inset 0 -1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 22px rgb(255 255 255 / 0.1),
+    0 12px 28px -10px rgb(0 0 0 / 0.65),
+    0 2px 6px rgb(0 0 0 / 0.3);
+  font: inherit; font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+  transition: transform 380ms cubic-bezier(0.34, 1.5, 0.64, 1), background 200ms ease, box-shadow 200ms ease;
+}
+.glassButton::before {
+  content: ''; position: absolute; z-index: -1;
+  inset: 1px 1px 52% 1px;
+  border-radius: 999px 999px 60% 60% / 999px 999px 100% 100%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.04));
+  pointer-events: none;
+}
+.glassButton::after {
+  content: ''; position: absolute; z-index: -1;
+  top: 0; bottom: 0; left: -60%; width: 45%;
+  background: linear-gradient(105deg, transparent, rgb(255 255 255 / 0.4), transparent);
+  transform: skewX(-18deg); opacity: 0; pointer-events: none;
+}
+.glassButton:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.38), rgb(255 255 255 / 0.15));
+  transform: translateY(-1px);
+}
+.glassButton:hover:not(:disabled)::after { opacity: 1; left: 120%; transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease; }
+.glassButton:active:not(:disabled) {
+  transform: scale(0.97); transition: transform 90ms ease-out;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 22px rgb(255 255 255 / 0.14),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+.glassButton:focus-visible { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 3px; }
+.glassButton:disabled { opacity: 0.55; cursor: default; }
+
+/* The same glass at a smaller size for secondary calls to action. */
+.glassButtonSmall { composes: glassButton; padding: 9px 20px; font-size: 0.9rem; }
+
+@media (max-width: 640px) {
+  .row { grid-template-columns: 1fr; padding: 12px 20px; }
+  .row + .row::before { left: 20px; }
+  .groupHead { padding: 18px 20px 6px; }
+  .groupNote { padding: 0 20px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glassButton, .glassButton:hover:not(:disabled), .glassButton:active:not(:disabled), .textButton { transition: none; transform: none; }
+  .glassButton::after { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .group { background: #232327; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glassButton { background: #4a4a50; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .group { background: #232327; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+  .rowLabel, .groupNote { color: rgb(245 245 247 / 0.85); }
+  .glassButton { background: #4a4a50; border-color: #fff; }
+}

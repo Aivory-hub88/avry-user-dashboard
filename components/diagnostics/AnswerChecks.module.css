@@ -1,20 +1,10 @@
-.box {
-  margin: 0 0 1rem;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid rgb(255 196 77 / 0.3);
-  border-left: 3px solid rgb(255 196 77 / 0.85);
-  background: rgb(255 196 77 / 0.06);
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-.title { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; }
-.lead { margin: 0 0 10px; opacity: 0.75; font-size: 0.85rem; }
-.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.item { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; }
-.tag {
-  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-  padding: 2px 7px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.18); opacity: 0.85; white-space: nowrap;
-}
-.tagConflict { border-color: rgb(255 160 77 / 0.7); color: rgb(255 190 130); }
-.action { margin-top: 10px; background: transparent; border: 1px solid rgb(255 255 255 / 0.2); color: inherit; font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.box { composes: group from './appleSurface.module.css'; margin: 0; padding-bottom: 8px; }
+.title { composes: groupTitle from './appleSurface.module.css'; padding: 20px 24px 4px; }
+.lead { composes: groupNote from './appleSurface.module.css'; }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.item { composes: row from './appleSurface.module.css'; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 14px; font-size: 0.95rem; line-height: 1.45; }
+/* A status word in colour, not a pill. */
+.tag { font-size: 0.82rem; font-weight: 600; color: rgb(245 245 247 / 0.55); white-space: nowrap; }
+.tagConflict { color: #ffb35c; }
+.action { composes: glassButtonSmall from './appleSurface.module.css'; margin: 10px 24px 14px; }
+@media (max-width: 640px) { .item { grid-template-columns: 1fr; gap: 4px; } .action { margin-inline: 20px; } }

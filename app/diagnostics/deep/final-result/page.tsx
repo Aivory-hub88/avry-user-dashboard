@@ -1734,7 +1734,6 @@ export default function FinalResultPage() {
         {/* ── Generate Blueprint CTA ── */}
         <div className={styles.blueprintCta}>
           <div className={styles.blueprintCtaLeft}>
-            <span className={styles.blueprintCtaEyebrow}>{locale === 'id' ? 'Langkah Berikutnya' : 'Next Step'}</span>
             <h2 className={styles.blueprintCtaTitle}>{locale === 'id' ? 'Transformation Blueprint' : 'Transformation Blueprint'}</h2>
             <p className={styles.blueprintCtaText}>
               {locale === 'id'

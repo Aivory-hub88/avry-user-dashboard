@@ -24,8 +24,7 @@
 .simulationBadge {
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(96, 165, 250, 0.15);
@@ -36,8 +35,7 @@
 .realBadge {
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
@@ -119,8 +117,7 @@
 .tileLabel {
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
   color: #a3a39c;
 }
 

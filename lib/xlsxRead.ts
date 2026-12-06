@@ -76,7 +76,8 @@ export async function readXlsx(bytes: Uint8Array): Promise<string[][]> {
       else if (type === 'inlineStr') val = textOf(inner)
       else if (v !== undefined) {
         val = unescapeXml(v)
-        if (!type && style !== undefined && dates.has(+style) && isFinite(+val)) val = serialToIso(+val)
+        // Writers differ: Excel omits t for numbers, openpyxl writes t="n". Both are numbers.
+        if ((!type || type === 'n') && style !== undefined && dates.has(+style) && isFinite(+val)) val = serialToIso(+val)
       }
       const idx = ref ? colIndex(ref) : row.length
       while (row.length < idx) row.push('')

@@ -151,7 +151,7 @@ export default function SummaryPage() {
 
   return (
     <div className={styles.pageContainer}>
-      <header className={styles.pageHeader}>
+      <header className={`${styles.pageHeader} ${styles.shell}`}>
         <div className={styles.languageSwitcherRow}>
           <label htmlFor="assessment-lang-summary" className={styles.languageSwitcherLabel}>
             {locale === 'id' ? 'Bahasa' : 'Language'}
@@ -174,7 +174,7 @@ export default function SummaryPage() {
         </p>
       </header>
 
-      <main className={styles.mainContent}>
+      <main className={`${styles.mainContent} ${styles.shell}`}>
         {DEEP_DIAGNOSTIC_PHASES.map((phase, index) => {
           const data = phaseData[phase.id]
           const responses = data?.responses ?? {}
@@ -187,8 +187,10 @@ export default function SummaryPage() {
             <div key={phase.id} className={styles.phaseCard}>
               <div className={styles.phaseCardHeader}>
                 <div className={styles.phaseCardMeta}>
-                  <span className={styles.phaseNumber}>{phaseLabel}</span>
-                  <h2 className={styles.phaseTitle}>{displayPhaseTitle}</h2>
+                  <h2 className={styles.phaseTitle}>
+                    <span className={styles.srOnly}>{phaseLabel}: </span>
+                    {displayPhaseTitle}
+                  </h2>
                 </div>
                 <button
                   className={styles.editButton}
@@ -237,6 +239,10 @@ export default function SummaryPage() {
         )}
 
         <div className={styles.submitRow}>
+         <div className={styles.submitInner}>
+          <p className={styles.submitHint}>
+            {locale === 'id' ? 'Mengirim memakai satu jatah diagnostik.' : 'Submitting uses one diagnostic run.'}
+          </p>
           <button
             className={styles.submitButton}
             onClick={handleSubmit}
@@ -252,6 +258,7 @@ export default function SummaryPage() {
               locale === 'id' ? 'Kirim Diagnostik' : 'Submit Diagnostic'
             )}
           </button>
+         </div>
         </div>
       </main>
     </div>

@@ -20,8 +20,7 @@
 .label {
   font-size: 0.75rem;
   color: #a3a39c;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
 }
 
 .date { font-size: 0.8rem; color: #a1a1aa; }
