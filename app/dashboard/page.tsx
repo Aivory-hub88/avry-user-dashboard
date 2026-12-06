@@ -118,7 +118,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     // Nothing to load before the page can render; wallet data is not read here.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(false)
 
     const deepContext = localStorage.getItem('aivory_diagnostic_context')
