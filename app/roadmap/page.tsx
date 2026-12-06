@@ -1210,7 +1210,7 @@ export default function RoadmapPage() {
 
   return (
     <div className="font-manrope" style={{ height: '100%', overflowY: 'auto', color: T.text, fontFamily: font,
-      background: 'radial-gradient(900px 520px at 88% -8%, rgba(156,199,214,0.20), transparent 65%), radial-gradient(760px 520px at -8% 30%, rgba(229,154,118,0.12), transparent 65%), radial-gradient(820px 620px at 62% 108%, rgba(124,112,210,0.13), transparent 65%), var(--bg-main)' }}>
+      background: T.bg }}>
       {routingNotice !== null && (
         <ContinuedFromConsole summary={routingNotice} onDismiss={() => setRoutingNotice(null)} />
       )}

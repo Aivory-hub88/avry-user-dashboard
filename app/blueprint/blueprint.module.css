@@ -2556,11 +2556,7 @@
   --g-ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(900px 520px at 88% -8%, rgba(156,199,214,0.20), transparent 65%),
-    radial-gradient(760px 520px at -8% 28%, rgba(229,154,118,0.12), transparent 65%),
-    radial-gradient(820px 620px at 62% 108%, rgba(124,112,210,0.13), transparent 65%),
-    var(--bg-main);
+  background: var(--bg-main);
 }
 
 /* Top-level glass surfaces */
