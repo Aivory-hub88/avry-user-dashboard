@@ -1,4 +1,5 @@
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
+import type { SopProfile } from '@/lib/sopEvidence'
 /**
  * TypeScript interfaces for the Deep Diagnostic Flow feature
  */
@@ -59,6 +60,8 @@ export interface DeepDiagnosticProgress {
   /** Optional spreadsheet: only the data-quality metrics computed on the server. Rows are never kept. */
   spreadsheetQuality?: SpreadsheetQuality
   spreadsheetName?: string
+  /** Optional procedure documents (SOPs): only a small profile of each, never the text. */
+  sopProfiles?: SopProfile[]
 }
 
 // API Request payload

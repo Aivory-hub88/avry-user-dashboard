@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildEvidenceGaps, type EvidenceInputs } from './evidenceGaps'
 import { profileTable } from './spreadsheetQuality'
 import type { FigureOriginItem } from './figureOrigins'
+import { profileSop } from './sopEvidence'
 
 const o = (id: string, origin: FigureOriginItem['origin']): FigureOriginItem => ({ id, origin, en: id, id_: id })
 const base = (over: Partial<EvidenceInputs> = {}): EvidenceInputs => ({
@@ -62,5 +63,40 @@ describe('buildEvidenceGaps', () => {
     }))
     expect(all.length).toBeGreaterThan(5)
     for (const g of all) for (const t of [g.en, g.id_, g.askEn, g.askId]) expect(t.length).toBeGreaterThan(5)
+  })
+
+  describe('procedure documents (SOPs)', () => {
+    const claim = { process_documentation: '75-100%' }
+    const withSteps = profileSop('sop.docx', '1. Terima\n2. Cek\n3. Kirim')
+    const noSteps = profileSop('profil.pdf', 'Kami perusahaan distribusi.')
+
+    it('drops the SOP gap once one attached document lists its steps', () => {
+      expect(ids(base({ answers: claim, sopProfiles: [noSteps, withSteps] }))).not.toContain('sop')
+    })
+
+    it('keeps it, with a different reason, when the attached documents list no steps', () => {
+      const gap = buildEvidenceGaps(base({ answers: claim, sopProfiles: [noSteps] })).find(g => g.id === 'sop')!
+      expect(gap.en).toMatch(/does not list steps|do not list steps/)
+      expect(gap.step).toBe('_sops')
+    })
+
+    it('says so plainly when nothing was attached, and points at the SOP step', () => {
+      const gap = buildEvidenceGaps(base({ answers: claim })).find(g => g.id === 'sop')!
+      expect(gap.en).toMatch(/no procedure document was checked/)
+      expect(gap.askEn).toMatch(/several/)
+      expect(gap.step).toBe('_sops')
+    })
+  })
+
+  it('links each gap that can be fixed with an input to the step where it is given', () => {
+    const gaps = buildEvidenceGaps(base({
+      hasWebsite: false,
+      origins: [o('hourly_rate', 'model'), o('team_size', 'model'), o('manual_hours', 'self'), o('investment', 'model')],
+    }))
+    const step = Object.fromEntries(gaps.map(g => [g.id, g.step]))
+    expect(step).toMatchObject({
+      hourly_rate: 'hourly_cost', team_size: 'fte_count', manual_hours: 'manual_hours_per_person',
+      investment: 'budget_range', data: '_spreadsheet', profile: '_website',
+    })
   })
 })

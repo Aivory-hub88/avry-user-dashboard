@@ -19,6 +19,7 @@ import { normalizeWebsiteInput } from '@/lib/websiteUrl'
 import { asset } from '@/lib/asset'
 import { authedFetch } from '@/lib/deployAuth'
 import { SPREADSHEET_ACCEPT, precheckSpreadsheet, spreadsheetErrorMessage, type SpreadsheetError, type SpreadsheetQuality } from '@/lib/spreadsheetQuality'
+import { SOP_MAX_DOCS, SOP_MIN_STEPS, profileSop, type SopProfile } from '@/lib/sopEvidence'
 import { DOCUMENT_ACCEPT, documentErrorMessage, precheckDocument, type DocumentError } from '@/lib/documentContext'
 import { dropMismatchedBandAnswers, getBudgetBands, getRevenueBands } from '@/lib/currencyBands'
 import { parseCurrencyCode } from '@/lib/resultFormatters'
@@ -37,7 +38,7 @@ type PhaseMap = Record<PhaseId, PhaseData>
 
 interface Step {
   key: string
-  kind: 'company' | 'website' | 'document' | 'spreadsheet' | 'question'
+  kind: 'company' | 'website' | 'document' | 'spreadsheet' | 'sops' | 'question'
   phase: PhaseId
   q?: DeepDiagnosticQuestion
 }
@@ -55,6 +56,7 @@ const STEPS: Step[] = [
   { key: '_website', kind: 'website', phase: PHASE_ORDER[0] },
   { key: '_document', kind: 'document', phase: PHASE_ORDER[0] },
   { key: '_spreadsheet', kind: 'spreadsheet', phase: PHASE_ORDER[0] },
+  { key: '_sops', kind: 'sops', phase: PHASE_ORDER[0] },
   ...DEEP_DIAGNOSTIC_PHASES.flatMap(p =>
     p.questions.map<Step>(q => ({ key: q.id, kind: 'question', phase: p.id as PhaseId, q }))
   ),
@@ -107,6 +109,14 @@ const COPY = {
     askSpreadsheet: 'Optional: you can also attach a spreadsheet you actually work from (CSV or XLSX, up to 5 MB), such as customers, orders or inventory. I only measure its quality: how complete it is, repeated rows, mixed types and how fresh the dates are. The rows are not stored, and it does not change your score. Skip it if you prefer.',
     sheetBusy: 'Checking the spreadsheet…',
     ackSpreadsheet: 'Got it. I measured the quality of your spreadsheet.',
+    askSops: `Optional: if you have written procedures (SOPs), you can attach up to ${SOP_MAX_DOCS} documents (PDF, DOCX, TXT or MD, up to 5 MB each). I only check whether each one lists its steps and names who is responsible. The text is not stored, and it does not change your score. Skip it if you prefer.`,
+    sopBusy: 'Reading the documents…',
+    sopPick: 'Choose files',
+    sopMore: 'Add more',
+    sopContinue: 'Continue',
+    sopRemove: 'Remove',
+    sopFull: `That is the most I can read (${SOP_MAX_DOCS} documents).`,
+    ackSops: (n: number, withSteps: number) => `Got it. I read ${n} ${n === 1 ? 'document' : 'documents'}; ${withSteps} of them ${withSteps === 1 ? 'lists' : 'list'} steps one by one.`,
     ackNoTarget: "No problem. We'll explore first, so I'll skip the target-metrics question.",
     phaseDone: (n: number, a: number, t: number) => `Phase ${n} done: ${a} of ${t} answered.`,
     doneSummary: (a: number, t: number) => `All four phases complete: ${a} of ${t} questions answered.`,
@@ -169,6 +179,14 @@ const COPY = {
     askSpreadsheet: 'Opsional: Anda juga bisa melampirkan spreadsheet yang benar-benar dipakai kerja (CSV atau XLSX, maks 5 MB), misalnya data pelanggan, pesanan, atau stok. Saya hanya mengukur kualitasnya: kelengkapan, baris kembar, tipe data campur, dan kesegaran tanggal. Isi barisnya tidak disimpan, dan tidak mengubah skor. Lewati saja bila tidak perlu.',
     sheetBusy: 'Memeriksa spreadsheet…',
     ackSpreadsheet: 'Siap. Kualitas spreadsheet Anda sudah saya ukur.',
+    askSops: `Opsional: bila Anda punya prosedur tertulis (SOP), lampirkan hingga ${SOP_MAX_DOCS} dokumen (PDF, DOCX, TXT atau MD, maks 5 MB per file). Saya hanya memeriksa apakah tiap dokumen memuat langkah-langkahnya dan menyebut siapa yang bertanggung jawab. Teksnya tidak disimpan, dan tidak mengubah skor. Lewati saja bila tidak perlu.`,
+    sopBusy: 'Membaca dokumen…',
+    sopPick: 'Pilih file',
+    sopMore: 'Tambah lagi',
+    sopContinue: 'Lanjut',
+    sopRemove: 'Hapus',
+    sopFull: `Itu batas yang bisa saya baca (${SOP_MAX_DOCS} dokumen).`,
+    ackSops: (n: number, withSteps: number) => `Siap. Saya membaca ${n} dokumen; ${withSteps} di antaranya memuat langkah satu per satu.`,
     ackNoTarget: 'Tidak apa-apa. Kita eksplor dulu, jadi pertanyaan target metrik saya lewati.',
     phaseDone: (n: number, a: number, t: number) => `Fase ${n} selesai: ${a} dari ${t} terjawab.`,
     doneSummary: (a: number, t: number) => `Keempat fase selesai: ${a} dari ${t} pertanyaan terjawab.`,
@@ -232,7 +250,7 @@ function isEmpty(v: any) {
 
 /** Steps the user may skip: the website, the document, and every question that is not required. */
 function isOptionalStep(step: Step): boolean {
-  return step.kind === 'website' || step.kind === 'document' || step.kind === 'spreadsheet' || (step.kind === 'question' && !step.q!.required)
+  return step.kind === 'website' || step.kind === 'document' || step.kind === 'spreadsheet' || step.kind === 'sops' || (step.kind === 'question' && !step.q!.required)
 }
 
 function isSkipped(step: Step, phases: PhaseMap) {
@@ -254,6 +272,7 @@ export default function ChatDiagnostic() {
   const [documentName, setDocumentName] = useState('')
   const [spreadsheetQuality, setSpreadsheetQuality] = useState<SpreadsheetQuality | null>(null)
   const [spreadsheetName, setSpreadsheetName] = useState('')
+  const [sopProfiles, setSopProfiles] = useState<SopProfile[]>([])
   const [docBusy, setDocBusy] = useState(false)
   const [cursor, setCursor] = useState(0)
   const [editKey, setEditKey] = useState<string | null>(null)
@@ -273,12 +292,44 @@ export default function ChatDiagnostic() {
   const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null)
   const firstSave = useRef(true)
 
+  // Rebuild the conversation from saved progress. `step` opens one answer for editing (a link from the report).
+  const restore = (p: DeepDiagnosticProgress, step?: string) => {
+    const merged = { ...emptyPhases(), ...p.phases }
+    const code = parseCurrencyCode(merged.business_objective_kpi?.responses?.currency)
+    const cleaned = dropMismatchedBandAnswers(merged, code) as PhaseMap
+    const name = p.companyName ?? ''
+    const site = p.websiteUrl ?? ''
+    setPhases(cleaned)
+    setCompanyName(name)
+    setWebsiteUrl(site)
+    setDocumentText(p.documentText ?? '')
+    setDocumentName(p.documentName ?? '')
+    setSpreadsheetQuality(p.spreadsheetQuality ?? null)
+    setSpreadsheetName(p.spreadsheetName ?? '')
+    setSopProfiles(p.sopProfiles ?? [])
+    const firstMissing = STEPS.findIndex(st => {
+      if (isSkipped(st, cleaned)) return false
+      if (st.kind === 'company') return !name.trim()
+      if (st.kind === 'website' || st.kind === 'document' || st.kind === 'spreadsheet' || st.kind === 'sops') return false
+      return st.q!.required && isEmpty(cleaned[st.phase].responses[st.q!.id])
+    })
+    setCursor(firstMissing === -1 ? STEPS.length : firstMissing)
+    setEditKey(step && STEPS.some(st => st.key === step) ? step : null)
+    setSaved(null)
+  }
+
   // ── mount: stage saved progress behind an explicit Resume choice ──
   useEffect(() => {
     try {
       const p = DeepDiagnosticService.loadProgress()
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (p) setSaved(p)
+      // A link from the report ("?step=...") reopens that one answer on the saved progress, without the resume offer.
+      const step = new URLSearchParams(window.location.search).get('step')
+      if (p && step) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        restore(p, step)
+      } else if (p) {
+        setSaved(p)
+      }
     } catch { /* storage unavailable */ }
     setReady(true)
   }, [])
@@ -288,8 +339,9 @@ export default function ChatDiagnostic() {
     if (s.kind === 'website') return websiteUrl
     if (s.kind === 'document') return documentName
     if (s.kind === 'spreadsheet') return spreadsheetName
+    if (s.kind === 'sops') return sopProfiles.map(p => p.name).join(', ')
     return ph[s.phase].responses[s.q!.id]
-  }, [phases, companyName, websiteUrl, documentName, spreadsheetName])
+  }, [phases, companyName, websiteUrl, documentName, spreadsheetName, sopProfiles])
 
   const current: Step | undefined = STEPS[cursor]
   const activeStep: Step | undefined = editKey ? STEPS.find(s => s.key === editKey) : current
@@ -308,11 +360,12 @@ export default function ChatDiagnostic() {
           documentText,
           documentName,
           ...(spreadsheetQuality ? { spreadsheetQuality, spreadsheetName } : {}),
+          ...(sopProfiles.length ? { sopProfiles } : {}),
         })
       } catch { /* ignore */ }
     }, 500)
     return () => clearTimeout(t)
-  }, [phases, cursor, companyName, websiteUrl, documentText, documentName, spreadsheetQuality, spreadsheetName, current])
+  }, [phases, cursor, companyName, websiteUrl, documentText, documentName, spreadsheetQuality, spreadsheetName, sopProfiles, current])
 
   // ── typing indicator whenever a new question arrives ──
   useEffect(() => {
@@ -422,7 +475,7 @@ export default function ChatDiagnostic() {
   }
 
   const stepPrompt = (s: Step) =>
-    s.kind === 'company' ? c.askCompany : s.kind === 'website' ? c.askWebsite : s.kind === 'document' ? c.askDocument : s.kind === 'spreadsheet' ? c.askSpreadsheet : questionText(s.q!, L)
+    s.kind === 'company' ? c.askCompany : s.kind === 'website' ? c.askWebsite : s.kind === 'document' ? c.askDocument : s.kind === 'spreadsheet' ? c.askSpreadsheet : s.kind === 'sops' ? c.askSops : questionText(s.q!, L)
 
   const stepHelper = (s: Step) =>
     s.kind === 'question'
@@ -434,6 +487,7 @@ export default function ChatDiagnostic() {
     if (s.kind === 'website') return websiteUrl.trim() ? c.ackWebsite : null
     if (s.kind === 'document') return documentText ? c.ackDocument : null
     if (s.kind === 'spreadsheet') return spreadsheetQuality ? c.ackSpreadsheet : null
+    if (s.kind === 'sops') return sopProfiles.length ? c.ackSops(sopProfiles.length, sopProfiles.filter(p => p.steps >= SOP_MIN_STEPS).length) : null
     if (s.q!.id === 'quantified_goal' && String(getValue(s) ?? '').startsWith('No')) return c.ackNoTarget
     return null
   }
@@ -444,7 +498,7 @@ export default function ChatDiagnostic() {
     if (s.kind === 'website') {
       return String(value).trim() && !normalizeWebsiteInput(String(value)) ? c.websiteBad : ''
     }
-    if (s.kind === 'document' || s.kind === 'spreadsheet') return ''
+    if (s.kind === 'document' || s.kind === 'spreadsheet' || s.kind === 'sops') return ''
     const errs = DeepDiagnosticService.validatePhase(
       { id: s.phase, title: '', description: '', questions: [s.q!] },
       { [s.q!.id]: value }
@@ -473,6 +527,9 @@ export default function ChatDiagnostic() {
     }
     else if (s.kind === 'spreadsheet') {
       if (skip || !String(value).trim()) { setSpreadsheetQuality(null); setSpreadsheetName('') }
+    }
+    else if (s.kind === 'sops') {
+      if (skip || !String(value).trim()) setSopProfiles([])
     }
     else {
       const qid = s.q!.id
@@ -515,6 +572,7 @@ export default function ChatDiagnostic() {
     if (st.kind === 'website') return changed.kind === 'website' ? changedValue : websiteUrl
     if (st.kind === 'document') return changed.kind === 'document' ? changedValue : documentName
     if (st.kind === 'spreadsheet') return changed.kind === 'spreadsheet' ? changedValue : spreadsheetName
+    if (st.kind === 'sops') return changed.kind === 'sops' ? changedValue : sopProfiles.map(p => p.name).join(', ')
     return ph[st.phase].responses[st.q!.id]
   }
 
@@ -549,27 +607,7 @@ export default function ChatDiagnostic() {
   }, [isChoice, activeKey, typing, phases, L, choiceType, cursor, editKey])
 
   const handleResume = () => {
-    if (!saved) return
-    const merged = { ...emptyPhases(), ...saved.phases }
-    const code = parseCurrencyCode(merged.business_objective_kpi?.responses?.currency)
-    const cleaned = dropMismatchedBandAnswers(merged, code) as PhaseMap
-    const name = saved.companyName ?? ''
-    const site = saved.websiteUrl ?? ''
-    setPhases(cleaned)
-    setCompanyName(name)
-    setWebsiteUrl(site)
-    setDocumentText(saved.documentText ?? '')
-    setDocumentName(saved.documentName ?? '')
-    setSpreadsheetQuality(saved.spreadsheetQuality ?? null)
-    setSpreadsheetName(saved.spreadsheetName ?? '')
-    const firstMissing = STEPS.findIndex(st => {
-      if (isSkipped(st, cleaned)) return false
-      if (st.kind === 'company') return !name.trim()
-      if (st.kind === 'website' || st.kind === 'document' || st.kind === 'spreadsheet') return false
-      return st.q!.required && isEmpty(cleaned[st.phase].responses[st.q!.id])
-    })
-    setCursor(firstMissing === -1 ? STEPS.length : firstMissing)
-    setSaved(null)
+    if (saved) restore(saved)
   }
 
   const handleFresh = () => {
@@ -583,6 +621,7 @@ export default function ChatDiagnostic() {
     setDocumentName('')
     setSpreadsheetQuality(null)
     setSpreadsheetName('')
+    setSopProfiles([])
     setCursor(0)
     setEditKey(null)
     setSaved(null)
@@ -602,6 +641,7 @@ export default function ChatDiagnostic() {
       documentText,
       documentName,
       ...(spreadsheetQuality ? { spreadsheetQuality, spreadsheetName } : {}),
+      ...(sopProfiles.length ? { sopProfiles } : {}),
     })
     router.push('/diagnostics/deep/summary')
   }
@@ -664,6 +704,89 @@ export default function ChatDiagnostic() {
                   onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(f) }}
                 />
               </label>
+              {isEdit && (
+                <button type="button" className={styles.ghost} onClick={() => setEditKey(null)}>{c.cancel}</button>
+              )}
+              {error && <span className={styles.err} role="alert">{error}</span>}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    // Optional procedure documents (SOPs): up to SOP_MAX_DOCS, read one by one. Only a small profile of each is kept.
+    if (s.kind === 'sops') {
+      const pick = async (files: File[]) => {
+        setError('')
+        const room = SOP_MAX_DOCS - sopProfiles.length
+        if (room <= 0) { setError(c.sopFull); return }
+        const batch = files.slice(0, room)
+        setDocBusy(true)
+        const added: SopProfile[] = []
+        let problem = files.length > room ? c.sopFull : ''
+        try {
+          for (const file of batch) {
+            const pre = precheckDocument(file)
+            if (pre) { problem = documentErrorMessage(pre, L); continue }
+            try {
+              const body = new FormData()
+              body.append('file', file)
+              const res = await authedFetch(asset('/api/diagnostics/document-text'), { method: 'POST', body })
+              const data = await res.json().catch(() => ({}))
+              if (!res.ok || typeof data.text !== 'string') {
+                const code = (['TOO_LARGE', 'UNSUPPORTED', 'NO_TEXT', 'UNREADABLE'] as const).includes(data.code) ? data.code : 'FAILED'
+                problem = documentErrorMessage(code as DocumentError, L)
+                continue
+              }
+              added.push(profileSop(file.name, data.text))
+            } catch {
+              problem = documentErrorMessage('FAILED', L)
+            }
+          }
+        } finally {
+          setDocBusy(false)
+        }
+        if (added.length) {
+          const names = new Set(sopProfiles.map(p => p.name))
+          setSopProfiles([...sopProfiles, ...added.filter(a => !names.has(a.name))])
+        }
+        if (problem) setError(problem)
+      }
+      return (
+        <div className={styles.composer}>
+          {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+          <div className={styles.consoleRow}>
+            <div className={styles.consoleLeft}>
+              {sopProfiles.map(p => (
+                <button
+                  key={p.name}
+                  type="button"
+                  className={styles.ghost}
+                  title={c.sopRemove}
+                  aria-label={`${c.sopRemove} ${p.name}`}
+                  onClick={() => setSopProfiles(sopProfiles.filter(x => x.name !== p.name))}
+                >
+                  {p.name} ×
+                </button>
+              ))}
+              {sopProfiles.length < SOP_MAX_DOCS && (
+                <label className={styles.ghost} style={{ cursor: docBusy ? 'default' : 'pointer' }}>
+                  {docBusy ? c.sopBusy : sopProfiles.length ? c.sopMore : c.sopPick}
+                  <input
+                    type="file"
+                    multiple
+                    accept={DOCUMENT_ACCEPT}
+                    disabled={docBusy}
+                    style={{ display: 'none' }}
+                    onChange={e => { const f = Array.from(e.target.files ?? []); e.target.value = ''; if (f.length) void pick(f) }}
+                  />
+                </label>
+              )}
+              {sopProfiles.length > 0 && (
+                <button type="button" className={styles.primary} disabled={docBusy} onClick={() => commit(s, sopProfiles.map(p => p.name).join(', '))}>
+                  {c.sopContinue}
+                </button>
+              )}
               {isEdit && (
                 <button type="button" className={styles.ghost} onClick={() => setEditKey(null)}>{c.cancel}</button>
               )}

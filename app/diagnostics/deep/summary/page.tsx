@@ -13,6 +13,7 @@ import { maturityLevelLabel } from '@/lib/readinessNarrative'
 import { detectContradictions } from '@/lib/diagnosticContradictions'
 import AnswerChecks from '@/components/diagnostics/AnswerChecks'
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
+import type { SopProfile } from '@/lib/sopEvidence'
 import styles from './summary.module.css'
 
 const PHASE_ORDER: PhaseId[] = [
@@ -53,6 +54,7 @@ export default function SummaryPage() {
   const [websiteUrl, setWebsiteUrl] = useState('')
   const [documentText, setDocumentText] = useState('')
   const [spreadsheetQuality, setSpreadsheetQuality] = useState<SpreadsheetQuality | null>(null)
+  const [sopProfiles, setSopProfiles] = useState<SopProfile[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -72,6 +74,7 @@ export default function SummaryPage() {
     if (progress.websiteUrl?.trim()) setWebsiteUrl(progress.websiteUrl.trim())
     if (progress.documentText?.trim()) setDocumentText(progress.documentText)
     if (progress.spreadsheetQuality) setSpreadsheetQuality(progress.spreadsheetQuality)
+    if (progress.sopProfiles?.length) setSopProfiles(progress.sopProfiles)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -105,6 +108,7 @@ export default function SummaryPage() {
       flattenedAnswers['companyName'] = companyName
       const { scores } = buildDiagnosticContext(flattenedAnswers, {
         spreadsheetQuality,
+        sopProfiles,
         hasWebsite: !!normalizeWebsiteInput(websiteUrl),
         hasDocument: !!documentText.trim(),
       })

@@ -8,7 +8,7 @@ afterEach(cleanup)
 
 const items: EvidenceGap[] = [
   { id: 'hourly_rate', priority: 'high', en: 'Rate is a benchmark.', id_: 'Biaya adalah patokan.', askEn: 'Payroll cost.', askId: 'Biaya payroll.' },
-  { id: 'data', priority: 'normal', en: 'No data measured.', id_: 'Belum ada data.', askEn: 'A CSV.', askId: 'Sebuah CSV.' },
+  { id: 'data', priority: 'normal', en: 'No data measured.', id_: 'Belum ada data.', askEn: 'A CSV.', askId: 'Sebuah CSV.', step: '_spreadsheet' },
 ]
 
 describe('EvidenceGaps', () => {
@@ -29,5 +29,13 @@ describe('EvidenceGaps', () => {
     render(<EvidenceGaps items={items} locale="id" />)
     expect(screen.getByText('Bukti yang masih kurang')).toBeTruthy()
     expect(screen.getByText('Belum ada data.')).toBeTruthy()
+  })
+
+  it('links an item that has a step to that step of the diagnostic, and leaves the others without a button', () => {
+    render(<EvidenceGaps items={items} locale="en" />)
+    const links = screen.getAllByRole('link')
+    expect(links).toHaveLength(1)
+    expect(links[0].getAttribute('href')).toBe('/diagnostics/deep?step=_spreadsheet')
+    expect(links[0].textContent).toBe('Add it')
   })
 })
