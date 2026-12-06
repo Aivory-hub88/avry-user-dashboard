@@ -400,6 +400,7 @@ import { getBudgetBands, getLabourBenchmark, resolveBandMidpointUSD, isBandForCu
 import { TIER_MONTHLY_PRICE_USD, FULLSTACK_PACKAGE_PRICE_USD, FULLSTACK_INCLUDED_PLAN_MONTHS } from '@/lib/tiers'
 import { planForTeam, SOLO_COMPANY_SIZE } from '@/lib/planForTeam'
 import { detectContradictions } from '@/lib/diagnosticContradictions'
+import { buildFigureOrigins } from '@/lib/figureOrigins'
 import type { RequiredInvestment, SoftwareCostLine, UnpricedItem } from '@/types/diagnostic'
 import { selectSoftwareRecommendations, selectSoftwareForContext, resolveMarket, type SoftwarePick } from '@/lib/softwareCatalog'
 import { normalizeIndustryKey } from '@/lib/industryBenchmarks'
@@ -2638,6 +2639,7 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers): DiagnosticCo
     scoreDriversId,
     qualitative,
     contradictions: detectContradictions(answers),
+    figureOrigins: buildFigureOrigins(answers, calculations, quantitative),
   }
 
   try {

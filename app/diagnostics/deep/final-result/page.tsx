@@ -22,6 +22,7 @@ import ErrorCard from '@/components/result/ErrorCard'
 import { localizeLlmResult } from '@/lib/llmResultLocale'
 import { buildWebsiteInsightsView } from '@/lib/websiteInsightsView'
 import AnswerChecks from '@/components/diagnostics/AnswerChecks'
+import FigureOrigins from '@/components/diagnostics/FigureOrigins'
 import { buildNetVerdict } from '@/lib/netVerdict'
 import { buildPlanComparison } from '@/lib/planComparison'
 import { hasRunningCost } from '@/lib/runningCost'
@@ -799,6 +800,12 @@ export default function FinalResultPage() {
         </div>
 
         <AnswerChecks items={context.contradictions} locale={locale === 'id' ? 'id' : 'en'} variant="report" />
+
+        <FigureOrigins
+          items={context.figureOrigins}
+          locale={locale === 'id' ? 'id' : 'en'}
+          profileSource={webView && webView.state !== 'unavailable' && webView.state !== 'social_only' ? webView.source : null}
+        />
 
         {planCard && (
           <div id="section-aivory-plan" className={styles.card}>
