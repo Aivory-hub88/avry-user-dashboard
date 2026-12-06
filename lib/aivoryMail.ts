@@ -112,6 +112,38 @@ export function mailAddress(localPart: string, domain: string = MAIL_DEFAULT_DOM
   return `${normalizeLocalPart(localPart)}@${domain}`
 }
 
+// ── Password ─────────────────────────────────────────────────────────────
+
+export const PASSWORD_MIN = 8
+export const PASSWORD_MAX = 128
+
+export type PasswordProblem = 'too_short' | 'too_long' | 'mismatch' | 'same_as_name'
+
+/**
+ * The first thing wrong with the password a customer chose for a new mailbox,
+ * or `null`. Nothing is trimmed or lowercased: spaces count and case matters.
+ * "Same as the name" compares against the part before the @ ignoring case.
+ */
+export function validatePassword(password: string, confirm: string, localPart: string): PasswordProblem | null {
+  if (password.length < PASSWORD_MIN) return 'too_short'
+  if (password.length > PASSWORD_MAX) return 'too_long'
+  if (password !== confirm) return 'mismatch'
+  const name = normalizeLocalPart(localPart)
+  if (name && password.toLowerCase() === name) return 'same_as_name'
+  return null
+}
+
+const PASSWORD_MESSAGES: Record<PasswordProblem, string> = {
+  too_short: `Use at least ${PASSWORD_MIN} characters.`,
+  too_long: `Use at most ${PASSWORD_MAX} characters.`,
+  mismatch: 'The two passwords don’t match.',
+  same_as_name: 'The password can’t be the same as your address name.',
+}
+
+export function passwordMessage(problem: PasswordProblem): string {
+  return PASSWORD_MESSAGES[problem]
+}
+
 /**
  * What the backend answered to an availability check or a claim. `code` is the
  * machine-readable reason when it gave one; `message` is its own wording.
@@ -127,6 +159,7 @@ export function refusalMessage(r: MailRefusal): string {
   const code = (r.code || '').toLowerCase()
   if (code === 'reserved' || code === 'forbidden_name' || code === 'name_reserved') return PROBLEM_MESSAGES.reserved
   if (code === 'taken' || code === 'already_taken' || r.status === 409) return 'That address is already taken. Try another name.'
+  if (code === 'weak_password' || code === 'invalid_password') return `Choose a password of ${PASSWORD_MIN} to ${PASSWORD_MAX} characters.`
   if (code === 'invalid' || code === 'invalid_name') return 'That name is not allowed. Use letters, numbers, dots, dashes or underscores.'
   if (code === 'quota_exceeded') return 'All your mailboxes are in use. Add more mailboxes to claim another address.'
   if (code === 'no_plan' || r.status === 402) return 'Buy the Mail plan first, then choose your address.'

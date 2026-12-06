@@ -10,10 +10,12 @@ import {
   mailPlanPriceLabel,
   ownDomainUrl,
   parseMailStatus,
+  passwordMessage,
   quotaLabel,
   quotaPercent,
   refusalMessage,
   validateLocalPart,
+  validatePassword,
 } from './aivoryMail'
 
 describe('Mail prices come from lib/tiers', () => {
@@ -137,5 +139,48 @@ describe('status', () => {
 describe('own domain link', () => {
   it('joins without doubling slashes', () => {
     expect(ownDomainUrl('https://mail.aivory.uk/')).toBe('https://mail.aivory.uk/inbox#domains')
+  })
+})
+
+describe('validatePassword', () => {
+  it('accepts 8 to 128 characters that match', () => {
+    expect(validatePassword('abcdefgh', 'abcdefgh', 'budi')).toBeNull()
+    expect(validatePassword('a'.repeat(128), 'a'.repeat(128), 'budi')).toBeNull()
+  })
+
+  it('rejects too short and too long', () => {
+    expect(validatePassword('abcdefg', 'abcdefg', 'budi')).toBe('too_short')
+    expect(validatePassword('', '', 'budi')).toBe('too_short')
+    expect(validatePassword('a'.repeat(129), 'a'.repeat(129), 'budi')).toBe('too_long')
+  })
+
+  it('rejects a confirmation that differs, including by case or a space', () => {
+    expect(validatePassword('abcdefgh', 'abcdefgH', 'budi')).toBe('mismatch')
+    expect(validatePassword('abcdefgh', 'abcdefgh ', 'budi')).toBe('mismatch')
+  })
+
+  it('does not trim: spaces count toward length and are kept', () => {
+    expect(validatePassword('       a', '       a', 'budi')).toBeNull()
+  })
+
+  it('rejects a password equal to the address name, ignoring case', () => {
+    expect(validatePassword('budisantoso', 'budisantoso', 'Budisantoso')).toBe('same_as_name')
+    expect(validatePassword('BUDISANTOSO', 'BUDISANTOSO', 'budisantoso')).toBe('same_as_name')
+    expect(validatePassword('budisantoso1', 'budisantoso1', 'budisantoso')).toBeNull()
+  })
+
+  it('checks length before match, and match before name', () => {
+    expect(validatePassword('short', 'other', 'short')).toBe('too_short')
+    expect(validatePassword('budisantoso', 'budisantosX', 'budisantoso')).toBe('mismatch')
+  })
+
+  it('has a message for every problem', () => {
+    for (const p of ['too_short', 'too_long', 'mismatch', 'same_as_name'] as const) {
+      expect(passwordMessage(p).length).toBeGreaterThan(10)
+    }
+  })
+
+  it('explains a password the server refuses', () => {
+    expect(refusalMessage({ status: 400, code: 'weak_password' })).toMatch(/8 to 128/)
   })
 })
