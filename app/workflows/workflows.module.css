@@ -2546,3 +2546,21 @@
   .onboardingTitle { font-size: 27px; }
 }
 @media (prefers-reduced-transparency: reduce) { .onboardingContent { backdrop-filter: none; background: #26262b; } }
+
+/* Welcome screen — clean: flat background, no glow orbs, no card */
+.onboardingOverlay {
+  background-color: var(--bg-main);
+  background-image: none;
+}
+.onboardingContent {
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding: 48px 32px;
+}
+.onboardingAvatarWrap {
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+}
