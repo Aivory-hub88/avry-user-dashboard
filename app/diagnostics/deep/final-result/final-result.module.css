@@ -1247,3 +1247,80 @@
   .card, .blueprintCta { background: #232327; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
   .generateBlueprintButton { background: #4a4a50; border-color: #fff; }
 }
+
+
+/* ═══ Visual pass 2: soft glass surfaces in place of bordered boxes ═══════════ */
+.roiGrid { gap: 12px; }
+.roiGrid > *:not(:first-child),
+.roiGrid > * + *,
+.roiGrid > *:nth-child(3n + 2) { border: 0; }
+.roiGrid > * {
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+}
+@media (max-width: 1023px) { .roiGrid > *:nth-child(3n + 2), .roiGrid > *:nth-child(2n) { border: 0; } }
+
+.scenarioRow { background: none; border: 0; padding: 0; border-radius: 0; margin: 1rem 0 1.25rem; gap: 12px; }
+.scenarioLabel { font-size: 0.95rem; font-weight: 600; color: rgb(245 245 247 / 0.8); }
+.scenarioGrid { gap: 12px; }
+.scenarioCell { position: relative; padding: 18px 20px; border-radius: 20px; gap: 6px; border: 0; }
+.scenarioCellLabel { font-size: 13px; font-weight: 600; }
+.scenarioCellValue { font-size: 1.55rem; font-weight: 650; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.scenarioCellSub { font-size: 0.85rem; font-weight: 500; opacity: 0.85; }
+.scenarioCellLow {
+  background: linear-gradient(160deg, rgb(255 196 107 / 0.17), rgb(255 196 107 / 0.04) 75%);
+  border: 0; box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.2), inset 0 0 0 0.5px rgb(255 196 107 / 0.3);
+}
+.scenarioCellLow .scenarioCellLabel, .scenarioCellLow .scenarioCellValue { color: #ffc46b; }
+.scenarioCellBase {
+  background: linear-gradient(160deg, rgb(from var(--color-accent-report) r g b / 0.2), rgb(from var(--color-accent-report) r g b / 0.04) 75%);
+  border: 0; box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(from var(--color-accent-report) r g b / 0.38), 0 12px 28px -16px rgb(from var(--color-accent-report) r g b / 0.5);
+}
+.scenarioCellHigh {
+  background: linear-gradient(160deg, rgb(120 170 255 / 0.18), rgb(120 170 255 / 0.04) 75%);
+  border: 0; box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.2), inset 0 0 0 0.5px rgb(120 170 255 / 0.32);
+}
+.scenarioCellHigh .scenarioCellLabel, .scenarioCellHigh .scenarioCellValue { color: #9cc2ff; }
+
+.glossaryBox, .executiveInsight, .thresholdBlock, .netVerdict, .financialTermsNote, .confidenceBanner {
+  border: 0;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+}
+.glossaryBox { padding: 20px 24px; }
+.executiveInsight, .thresholdBlock { padding: 20px 24px; }
+.netVerdict { padding: 16px 20px; }
+.glossaryTerm { color: #f5f5f7; font-weight: 600; }
+.executiveInsightLabel { font-size: 0.85rem; font-weight: 600; letter-spacing: 0; color: var(--color-accent-report); }
+
+.verdictMoves { gap: 10px; }
+.verdictMoveRow {
+  align-items: center; gap: 18px; border: 0; border-radius: 20px; padding: 18px 22px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+}
+.verdictMoveNum {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  font-size: 0.95rem; font-weight: 650; color: #f5f5f7; line-height: 1;
+  background: linear-gradient(180deg, rgb(from var(--color-accent-report) r g b / 0.55), rgb(from var(--color-accent-report) r g b / 0.2));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 6px 14px -6px rgb(from var(--color-accent-report) r g b / 0.7);
+}
+
+.planGrid { gap: 12px; }
+.planOption {
+  padding: 22px 24px; border: 0; border-radius: 22px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+}
+.planOptionUsed {
+  border: 0;
+  background: linear-gradient(160deg, rgb(from var(--color-accent-report) r g b / 0.2), rgb(from var(--color-accent-report) r g b / 0.04) 70%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(from var(--color-accent-report) r g b / 0.4), 0 14px 32px -18px rgb(from var(--color-accent-report) r g b / 0.55);
+}
+.planBadge { font-size: 0.78rem; font-weight: 600; padding: 4px 12px; background: rgb(from var(--color-accent-report) r g b / 0.28); box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.3); }
+.planFacts dt { font-size: 0.8rem; opacity: 0.58; }
+.planFacts dd { font-size: 0.95rem; }
+
+.scenarioCellValue { white-space: nowrap; font-size: clamp(1.1rem, 2.4vw, 1.55rem); }

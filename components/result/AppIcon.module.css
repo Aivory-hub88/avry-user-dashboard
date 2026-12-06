@@ -1,0 +1,27 @@
+/* Layered app icon: a soft base, a lit upper half, a hairline rim and a drop shadow. */
+.tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 28%;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+    0 8px 18px -8px rgb(0 0 0 / 0.7),
+    0 2px 4px rgb(0 0 0 / 0.3);
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 48% 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0));
+}
+.logoTile { background: linear-gradient(160deg, #ffffff, #e6e8ee); }
+.logo { position: relative; z-index: 0; object-fit: contain; }
+.letterTile { color: #fff; }
+.letter { position: relative; z-index: 0; font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.25); }

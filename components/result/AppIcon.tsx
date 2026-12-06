@@ -1,0 +1,65 @@
+import styles from './AppIcon.module.css'
+
+/** Software name to a logo file in /public/integrations. Names without a logo get a lettered tile. */
+const LOGO: Record<string, string> = {
+  'HubSpot CRM': 'hubspot',
+  'Freshdesk': 'freshdesk',
+  'Metabase (self-host)': 'metabase',
+  'Notion': 'notion',
+  'Cal.com (self-host)': 'cal',
+  'Odoo': 'odoo',
+  'ERPNext (self-host)': 'erpnext',
+  'Microsoft Dynamics 365': 'microsoftDynamicsCrm',
+  'Pipedrive': 'pipedrive',
+  'Salesforce Sales Cloud': 'salesforce',
+  'Shopify': 'shopify',
+  'Onfleet': 'Onfleet',
+  'Stripe': 'stripe',
+  'Xero': 'xero',
+  'Zoho Desk': 'zoho',
+  'Zoho CRM': 'zoho',
+  'Zoho Books': 'zoho',
+  'Zoho Inventory': 'zoho',
+  'Asana': 'asana',
+  'Slack': 'slack',
+  'Google Workspace': 'gSuiteAdmin',
+  'Zendesk': 'zendesk',
+  'Intercom': 'intercom',
+  'Twilio (WhatsApp API)': 'twilio',
+  'Mailchimp': 'mailchimp',
+  'Airtable': 'airtable',
+}
+
+export function logoFileFor(name: string): string | null {
+  return LOGO[name] ?? null
+}
+
+function hueOf(name: string): number {
+  let h = 0
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
+  return h
+}
+
+export default function AppIcon({ name, size = 44 }: { name: string; size?: number }) {
+  const file = logoFileFor(name)
+  const letter = (name.match(/[A-Za-z0-9]/)?.[0] ?? '?').toUpperCase()
+  const hue = hueOf(name)
+  return (
+    <span
+      className={`${styles.tile} ${file ? styles.logoTile : styles.letterTile}`}
+      style={{
+        width: size,
+        height: size,
+        ...(file ? {} : { background: `linear-gradient(155deg, hsl(${hue} 70% 62%), hsl(${(hue + 40) % 360} 65% 42%))` }),
+      }}
+      aria-hidden="true"
+    >
+      {file ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/dashboard/integrations/${file}.svg`} alt="" width={size * 0.58} height={size * 0.58} className={styles.logo} loading="lazy" />
+      ) : (
+        <span className={styles.letter} style={{ fontSize: size * 0.44 }}>{letter}</span>
+      )}
+    </span>
+  )
+}

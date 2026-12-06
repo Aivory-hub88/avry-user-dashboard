@@ -19,8 +19,8 @@ export default function HeaderBar({ company, submittedAt, onDownloadPdf, isExpor
   return (
     <GrainHeader world="teal" className="w-full rounded-[18px] p-8 md:p-12 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
       <div className="relative z-10 max-w-2xl flex flex-col gap-2">
-        <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">
-          {locale === 'id' ? 'ANALISIS OPERASIONAL BISNIS' : 'BUSINESS OPERATIONS ANALYSIS'}
+        <span className="text-white/75 text-sm font-medium">
+          {locale === 'id' ? 'Analisis Operasional Bisnis' : 'Business Operations Analysis'}
         </span>
         <h1 className={`text-3xl md:text-4xl font-semibold text-white tracking-tight ${styles.companyName}`}>
           {company}
