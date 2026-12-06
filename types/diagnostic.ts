@@ -558,6 +558,8 @@ export interface DiagnosticContext {
    * Absent on reports saved before this existed.
    */
   evidenceGaps?: EvidenceGap[]
+  /** Present when team size was not given: ROI, NPV and payback are withheld and this range is shown instead. */
+  teamSizeNeeded?: TeamSizeNeeded
   /** ISO currency code selected by the user (e.g. 'IDR', 'USD') */
   currency?: string
   submittedAt: string
@@ -747,3 +749,11 @@ export type RfiAnswerKey =
   | 'internal_capability'
   | 'budget_allocated'
   | 'leadership_alignment'
+
+export interface TeamSizeNeeded {
+  bands: {
+    label: string
+    people: number
+    annualSavingsLocal: number | null
+  }[]
+}
