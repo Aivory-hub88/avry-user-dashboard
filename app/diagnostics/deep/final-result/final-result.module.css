@@ -805,7 +805,16 @@
 }
 .baLabel::before { content: ''; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
 .baText { font-size: 14px; color: #c8c8c4; line-height: 1.55; }
-/* Before is the past: quieter, hollow marker. */
+/* Before is the past: quieter, hollow marker, and a dimmer warm light from the same arrow. */
+.baBefore { isolation: isolate; }
+.baBefore::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(90% 120% at 100% 50%, rgb(255 140 120 / 0.13), transparent 65%);
+}
 .baBefore .baLabel { color: rgb(245 245 247 / 0.5); }
 .baBefore .baLabel::before { border: 1.5px solid rgb(245 245 247 / 0.45); }
 .baBefore .baText { color: rgb(245 245 247 / 0.55); }
@@ -844,6 +853,7 @@
   .beforeAfter { grid-template-columns: 1fr; }
   .baArrow { transform: translate(-50%, -50%) rotate(90deg); }
   .baAfter { border-left: 0; border-top: 0.5px solid rgb(255 255 255 / 0.12); }
+  .baBefore::before { background: radial-gradient(120% 90% at 50% 100%, rgb(255 140 120 / 0.13), transparent 65%); }
   .baAfter::before { background: radial-gradient(120% 90% at 50% 0%, rgb(from var(--color-accent-report) r g b / 0.2), transparent 65%); }
 }
 
