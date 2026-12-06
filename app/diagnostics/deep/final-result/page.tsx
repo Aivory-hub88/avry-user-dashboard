@@ -396,7 +396,8 @@ export default function FinalResultPage() {
   // Executive Summary (section 1) + Executive Insights (per-section closers)
   // + AI Enablement (section 10) — identical builders/strings to the PDF.
   const topOpportunityTitle = opportunities[0]?.title ?? null
-  const businessValueLabel = totalAnnualSavingsLocal != null ? fmtLocal(totalAnnualSavingsLocal) : null
+  // Every figure here assumes one person until the team size is known, so none is quoted then.
+  const businessValueLabel = totalAnnualSavingsLocal != null && !context.teamSizeNeeded ? fmtLocal(totalAnnualSavingsLocal) : null
   const executiveSummary = buildExecutiveSummary({
     company: context.company || 'Your organisation',
     composite: displayScores.composite,
@@ -443,7 +444,7 @@ export default function FinalResultPage() {
       ? `Nilai tenaga kerja dihitung dengan ${fmtLocal(c.assumedHourlyRateLocal)} per jam, perkiraan dari benchmark pasar (${c.rateBenchmarkLabelId ?? 'industri'}), ${rejected ? 'karena biaya per jam yang Anda isi tampak di luar kewajaran (mis. gaji bulanan, bukan per jam)' : 'karena biaya per jam tidak diisi'}. Jalankan ulang diagnostic dengan biaya per jam Anda sendiri untuk kasus yang lebih akurat.`
       : `Labor is valued at ${fmtLocal(c.assumedHourlyRateLocal)} per hour, an estimate from a market benchmark (${c.rateBenchmarkLabel ?? 'industry'}), ${rejected ? 'because the hourly cost you entered looked out of range (e.g. a monthly salary rather than an hourly figure)' : 'because no hourly cost was entered'}. Re-run the diagnostic with your own hourly cost for a more accurate case.`
   })()
-  const planCard = requiredBasis ? buildPlanComparison(calculations as any, (v) => fmtLocal(v), locale, { companySize: (qualitative as any)?.companySize || null, fte: context.quantitative?.fteCountInScope ?? null }) : null
+  const planCard = requiredBasis && !context.teamSizeNeeded ? buildPlanComparison(calculations as any, (v) => fmtLocal(v), locale, { companySize: (qualitative as any)?.companySize || null, fte: context.quantitative?.fteCountInScope ?? null }) : null
   // Reports computed since 2026-11-06 have no running cost (the Aivory plan is a recommendation), so
   // Payback / ROI / NPV share one basis; stored older reports still show their running-cost tiles.
   const runCost = hasRunningCost(calculations as any)
@@ -890,6 +891,7 @@ export default function FinalResultPage() {
                     currencyCode={currencyCode}
                     locale={locale}
                     increment={increments.byId[opp.id] ?? null}
+                    hideSavings={Boolean(context.teamSizeNeeded)}
                   />
                 ))}
               </div>

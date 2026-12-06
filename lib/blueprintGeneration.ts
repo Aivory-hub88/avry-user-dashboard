@@ -9,6 +9,7 @@
  */
 
 import type { BlueprintV1, BlueprintV1DeploymentPlan } from '@/types/blueprint'
+import { withoutTeamDependentFigures } from '@/lib/teamDependentFigures'
 import { formatLocalAmount, parseCurrencyCode } from '@/lib/resultFormatters'
 
 /**
@@ -19,7 +20,8 @@ import { formatLocalAmount, parseCurrencyCode } from '@/lib/resultFormatters'
  * of hitting provider context/output timeouts without changing the blueprint
  * contract or the ROI source-of-truth.
  */
-export function compactDiagnosticForBlueprint(diagnostic: any): Record<string, unknown> {
+export function compactDiagnosticForBlueprint(rawDiagnostic: any): Record<string, unknown> {
+  const diagnostic = withoutTeamDependentFigures(rawDiagnostic)
   const scores = diagnostic?.scores ?? {}
   const qualitative = diagnostic?.qualitative ?? {}
   const quantitative = diagnostic?.quantitative ?? {}
@@ -242,7 +244,8 @@ export function parseBlueprintContent(content: string): BlueprintV1 | null {
  * falling back to a generic default only when that projection genuinely
  * couldn't be computed (see §1.6 row 11 of DEEP-DIAGNOSTIC-EXPERIENCE-V2-PLANNING.md).
  */
-export function deriveEstimatedRoiMonths(diagnostic: any): number {
+export function deriveEstimatedRoiMonths(rawDiagnostic: any): number {
+  const diagnostic = withoutTeamDependentFigures(rawDiagnostic)
   const calc = diagnostic?.calculations
   const months = calc?.netPaybackMonths ?? calc?.paybackMonths
   if (typeof months === 'number' && isFinite(months) && months > 0) {
@@ -251,7 +254,8 @@ export function deriveEstimatedRoiMonths(diagnostic: any): number {
   return 6
 }
 
-export function buildBlueprintFromText(content: string, diagnostic: any): BlueprintV1 {
+export function buildBlueprintFromText(content: string, rawDiagnostic: any): BlueprintV1 {
+  const diagnostic = withoutTeamDependentFigures(rawDiagnostic)
   const company = typeof diagnostic?.company === 'string' && diagnostic.company.trim()
     ? diagnostic.company
     : 'Aivory Organisation'
