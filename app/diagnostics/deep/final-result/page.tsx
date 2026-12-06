@@ -24,6 +24,7 @@ import { buildWebsiteInsightsView } from '@/lib/websiteInsightsView'
 import AnswerChecks from '@/components/diagnostics/AnswerChecks'
 import FigureOrigins from '@/components/diagnostics/FigureOrigins'
 import DataQuality from '@/components/diagnostics/DataQuality'
+import EvidenceGaps from '@/components/diagnostics/EvidenceGaps'
 import { buildNetVerdict } from '@/lib/netVerdict'
 import { buildPlanComparison } from '@/lib/planComparison'
 import { hasRunningCost } from '@/lib/runningCost'
@@ -808,6 +809,7 @@ export default function FinalResultPage() {
           profileSource={webView && webView.state !== 'unavailable' && webView.state !== 'social_only' ? webView.source : null}
         />
         <DataQuality quality={context.dataQuality} locale={locale === 'id' ? 'id' : 'en'} />
+        <EvidenceGaps items={context.evidenceGaps} locale={locale === 'id' ? 'id' : 'en'} />
 
         {planCard && (
           <div id="section-aivory-plan" className={styles.card}>

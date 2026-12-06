@@ -401,6 +401,7 @@ import { TIER_MONTHLY_PRICE_USD, FULLSTACK_PACKAGE_PRICE_USD, FULLSTACK_INCLUDED
 import { planForTeam, SOLO_COMPANY_SIZE } from '@/lib/planForTeam'
 import { detectContradictions } from '@/lib/diagnosticContradictions'
 import { buildFigureOrigins } from '@/lib/figureOrigins'
+import { buildEvidenceGaps } from '@/lib/evidenceGaps'
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 import type { RequiredInvestment, SoftwareCostLine, UnpricedItem } from '@/types/diagnostic'
 import { selectSoftwareRecommendations, selectSoftwareForContext, resolveMarket, type SoftwarePick } from '@/lib/softwareCatalog'
@@ -2503,6 +2504,9 @@ function pickRfiAnswers(answers: DiagnosticAnswers): Partial<Record<RfiAnswerKey
 /** Findings that do not come from the answers (e.g. metrics of an attached spreadsheet). Never change a score. */
 export interface DiagnosticContextExtras {
   spreadsheetQuality?: SpreadsheetQuality | null
+  /** Whether a website address or a document text was provided; only used to name missing evidence. */
+  hasWebsite?: boolean
+  hasDocument?: boolean
 }
 
 export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: DiagnosticContextExtras = {}): DiagnosticContext {
@@ -2628,6 +2632,9 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
         : undefined,
   }
 
+  const contradictions = detectContradictions(answers)
+  const figureOrigins = buildFigureOrigins(answers, calculations, quantitative)
+
   const context: DiagnosticContext = {
     company: companyName,
     currency: currencyCode,
@@ -2644,8 +2651,16 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
     scoreDrivers,
     scoreDriversId,
     qualitative,
-    contradictions: detectContradictions(answers),
-    figureOrigins: buildFigureOrigins(answers, calculations, quantitative),
+    contradictions,
+    figureOrigins,
+    evidenceGaps: buildEvidenceGaps({
+      answers,
+      origins: figureOrigins,
+      contradictions,
+      hasWebsite: !!extras.hasWebsite,
+      hasDocument: !!extras.hasDocument,
+      spreadsheet: extras.spreadsheetQuality,
+    }),
     ...(extras.spreadsheetQuality ? { dataQuality: extras.spreadsheetQuality } : {}),
   }
 
