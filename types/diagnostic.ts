@@ -4,6 +4,7 @@
 
 import type { Contradiction } from '@/lib/diagnosticContradictions'
 import type { FigureOriginItem } from '@/lib/figureOrigins'
+import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 
 export interface DiagnosticField {
   id: string
@@ -546,6 +547,11 @@ export interface DiagnosticContext {
    * contexts stored before this shipped; consumers treat missing as "not shown".
    */
   figureOrigins?: FigureOriginItem[]
+  /**
+   * Data-quality metrics of a spreadsheet the user attached (lib/spreadsheetQuality.ts). Finding only: no score or
+   * figure uses it. Absent when nothing was attached, and on reports saved before this existed.
+   */
+  dataQuality?: SpreadsheetQuality
   /** ISO currency code selected by the user (e.g. 'IDR', 'USD') */
   currency?: string
   submittedAt: string

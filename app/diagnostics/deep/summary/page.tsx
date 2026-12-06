@@ -12,6 +12,7 @@ import type { DiagnosticAnswers } from '@/types/diagnostic'
 import { maturityLevelLabel } from '@/lib/readinessNarrative'
 import { detectContradictions } from '@/lib/diagnosticContradictions'
 import AnswerChecks from '@/components/diagnostics/AnswerChecks'
+import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 import styles from './summary.module.css'
 
 const PHASE_ORDER: PhaseId[] = [
@@ -51,6 +52,7 @@ export default function SummaryPage() {
   const [companyName, setCompanyName] = useState('demo_org')
   const [websiteUrl, setWebsiteUrl] = useState('')
   const [documentText, setDocumentText] = useState('')
+  const [spreadsheetQuality, setSpreadsheetQuality] = useState<SpreadsheetQuality | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -69,6 +71,7 @@ export default function SummaryPage() {
     if (progress.companyName?.trim()) setCompanyName(progress.companyName.trim())
     if (progress.websiteUrl?.trim()) setWebsiteUrl(progress.websiteUrl.trim())
     if (progress.documentText?.trim()) setDocumentText(progress.documentText)
+    if (progress.spreadsheetQuality) setSpreadsheetQuality(progress.spreadsheetQuality)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -100,7 +103,7 @@ export default function SummaryPage() {
         Object.assign(flattenedAnswers, phaseData[phaseId]?.responses ?? {})
       }
       flattenedAnswers['companyName'] = companyName
-      const { scores } = buildDiagnosticContext(flattenedAnswers)
+      const { scores } = buildDiagnosticContext(flattenedAnswers, { spreadsheetQuality })
       const phasesWithContext = {
         ...phases,
         // Read by vps-bridge lib/diagnosticQueue.js (splitReportContext);

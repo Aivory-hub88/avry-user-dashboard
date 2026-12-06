@@ -1,3 +1,4 @@
+import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 /**
  * TypeScript interfaces for the Deep Diagnostic Flow feature
  */
@@ -55,6 +56,9 @@ export interface DeepDiagnosticProgress {
   /** Optional company document: text extracted on the server, forwarded as `_document_text`. Never required. */
   documentText?: string
   documentName?: string
+  /** Optional spreadsheet: only the data-quality metrics computed on the server. Rows are never kept. */
+  spreadsheetQuality?: SpreadsheetQuality
+  spreadsheetName?: string
 }
 
 // API Request payload

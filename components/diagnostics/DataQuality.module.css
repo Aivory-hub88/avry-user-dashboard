@@ -1,0 +1,20 @@
+.box {
+  margin: 0 0 1rem;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.03);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.title { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; }
+.summary { margin: 0 0 12px; opacity: 0.75; font-size: 0.85rem; }
+.stats { margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 10px; }
+.stat { display: grid; gap: 2px; }
+.statValue { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.statLabel { font-size: 0.75rem; opacity: 0.65; }
+.flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.flag { display: flex; gap: 8px; align-items: baseline; }
+.dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(255 190 110 / 0.85); transform: translateY(-1px); }
+.ok { opacity: 0.8; }
+.note { margin: 10px 0 0; opacity: 0.6; font-size: 0.8rem; }
