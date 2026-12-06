@@ -620,7 +620,16 @@ export default function FinalResultPage() {
           {/* Top row: ScoreRing | RadarChart */}
           <div className={styles.scorecardTopRow}>
             <div className={styles.scorecardRingCol}>
-              <ScoreRing score={displayScores.composite} maturityLevel={maturityLevelLabel(displayScores.maturityLevel, locale)} locale={locale} />
+              <ScoreRing
+                score={displayScores.composite}
+                maturityLevel={maturityLevelLabel(displayScores.maturityLevel, locale)}
+                dimensions={(['strategy', 'data', 'process', 'people', 'governance', 'security'] as const).map((k) => ({
+                  key: k,
+                  label: humanizeDimensionKey(k, locale),
+                  score: displayScores[k],
+                }))}
+                locale={locale}
+              />
               {compositeVsMedian && (
                 <p className={styles.compositeBenchmarkCaption}>
                   {compositeVsMedian}
