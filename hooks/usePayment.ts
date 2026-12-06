@@ -6,14 +6,21 @@ import { SERVICES } from '@/config/services'
 import { loadSnap } from '@/lib/midtransSnap'
 import { isMailProduct } from '@/lib/aivoryMail'
 
+export type PaymentFetcher = (url: string, init?: RequestInit) => Promise<Response>
+
 /**
  * Shared Midtrans purchase flow — one-time feature unlocks (ai_diagnostic/
  * ai_blueprint/ai_fullstack) and subscription tiers (operational/business)
  * both go through this. In dev, the backend returns a
  * mock_token_ and the purchase is confirmed immediately with no real charge;
  * in prod it opens the real Midtrans Snap modal.
+ *
+ * `fetcher` is how requests to the payments service are sent. It defaults to
+ * `AuthManager.authenticatedFetch`, which every existing caller keeps using
+ * unchanged; a page may pass its own (the Mail page passes `authedFetch`).
  */
-export function usePayment() {
+export function usePayment(options: { fetcher?: PaymentFetcher } = {}) {
+  const send: PaymentFetcher = options.fetcher ?? ((url, init) => AuthManager.authenticatedFetch(url, init))
   const [paymentLoading, setPaymentLoading] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
   // Applied promo code. Only ever sent as a code: the payments service derives
@@ -32,7 +39,7 @@ export function usePayment() {
     isMock: boolean
   ) => {
     try {
-      const confirmResponse = await AuthManager.authenticatedFetch(
+      const confirmResponse = await send(
         `${SERVICES.PAYMENTS}/api/v1/payments/confirm`,
         {
           method: 'POST',
@@ -83,7 +90,7 @@ export function usePayment() {
         throw new Error('Unknown product type')
       }
 
-      const response = await AuthManager.authenticatedFetch(
+      const response = await send(
         `${SERVICES.PAYMENTS}/api/v1/payments/midtrans/create`,
         {
           method: 'POST',
