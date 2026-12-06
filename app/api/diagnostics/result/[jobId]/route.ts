@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { VPS_BRIDGE_CONFIG } from '@/lib/config'
 import { chargeRun } from '@/lib/featureUses'
+import { bridgeCallerHeadersFor } from '@/lib/bridgeCaller'
+import { getAuthUser } from '@/lib/serverAuth'
 
 export const maxDuration = 30
 
@@ -20,6 +22,13 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ jobId: string }> }
 ) {
+  // The bridge only returns a job to the user who queued it, and learns who
+  // is asking from these headers. Without a signed-in user there is nothing
+  // to ask on behalf of.
+  if (!getAuthUser(request)) {
+    return NextResponse.json({ message: 'Authentication required' }, { status: 401 })
+  }
+
   const { jobId } = await params
   if (!jobId) {
     return NextResponse.json({ message: 'jobId is required' }, { status: 400 })
@@ -29,7 +38,7 @@ export async function GET(
   try {
     response = await fetch(
       `${VPS_BRIDGE_CONFIG.baseUrl}/diagnostics/result/${encodeURIComponent(jobId)}`,
-      { method: 'GET' }
+      { method: 'GET', headers: bridgeCallerHeadersFor(request) }
     )
   } catch (fetchError: unknown) {
     console.error('[API] VPS Bridge unreachable (result poll):', (fetchError as Error)?.message)

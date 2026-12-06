@@ -13,6 +13,8 @@ import { getConfig } from '@/lib/config'
 import { createErrorResponse } from '@/types/errors'
 import { parseBlueprintContent, deriveEstimatedRoiMonths, buildBlueprintFromText, isUsableBlueprint } from '@/lib/blueprintGeneration'
 import { chargeRun } from '@/lib/featureUses'
+import { bridgeCallerHeadersFor } from '@/lib/bridgeCaller'
+import { getAuthUser } from '@/lib/serverAuth'
 
 export const maxDuration = 30
 
@@ -20,6 +22,12 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ jobId: string }> }
 ) {
+  // The bridge only returns a job to the user who queued it (see
+  // lib/bridgeCaller.ts); an anonymous poll has no one to ask for.
+  if (!getAuthUser(request)) {
+    return Response.json(createErrorResponse('AuthenticationError', 'Authentication required'), { status: 401 })
+  }
+
   const { jobId } = await params
   if (!jobId) {
     return Response.json(createErrorResponse('ValidationError', 'jobId is required'), { status: 400 })
@@ -31,6 +39,7 @@ export async function GET(
   try {
     response = await fetch(`${config.VPS_BRIDGE_URL}/blueprint/result/${encodeURIComponent(jobId)}`, {
       method: 'GET',
+      headers: bridgeCallerHeadersFor(request),
     })
   } catch (error) {
     console.error('[API] VPS Bridge unreachable (blueprint result poll):', error instanceof Error ? error.message : error)
