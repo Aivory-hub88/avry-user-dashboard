@@ -2148,14 +2148,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* Ambient light behind the glass */
-.canvasArea {
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px),
-    radial-gradient(760px 420px at 85% -10%, rgba(156,199,214,0.14), transparent 65%),
-    radial-gradient(640px 420px at 0% 100%, rgba(124,112,210,0.10), transparent 65%);
-  background-size: 24px 24px, auto, auto;
-}
 
 /* Glass bars */
 .canvasHeader,
