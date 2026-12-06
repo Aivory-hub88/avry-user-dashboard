@@ -15,6 +15,8 @@ interface PromoCodeFieldProps {
    */
   products: string[]
   disabled?: boolean
+  /** Sends the validation request. Defaults to `AuthManager.authenticatedFetch`. */
+  fetcher?: (url: string, init?: RequestInit) => Promise<Response>
 }
 
 type Status =
@@ -27,9 +29,11 @@ type Status =
  * the payments service whether the code is usable, and the amount charged is
  * decided by the service when the order is created.
  */
-export default function PromoCodeField({ value, onChange, products, disabled }: PromoCodeFieldProps) {
+export default function PromoCodeField({ value, onChange, products, disabled, fetcher }: PromoCodeFieldProps) {
   const [draft, setDraft] = useState('')
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
+
+  const send = fetcher ?? ((url: string, init?: RequestInit) => AuthManager.authenticatedFetch(url, init))
 
   const apply = async () => {
     const code = draft.trim().toUpperCase()
@@ -39,7 +43,7 @@ export default function PromoCodeField({ value, onChange, products, disabled }: 
     let lastError = 'That promo code isn’t valid.'
     try {
       for (const product of products) {
-        const res = await AuthManager.authenticatedFetch(
+        const res = await send(
           `${SERVICES.PAYMENTS}/api/v1/payments/promo/validate`,
           {
             method: 'POST',

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { AuthManager } from "@/lib/authManager"
 import { SERVICES } from "@/config/services"
 import { usePayment } from "@/hooks/usePayment"
+import { authedFetch } from "@/lib/deployAuth"
 import PromoCodeField from "@/components/payment/PromoCodeField"
 import LoadingState from "@/components/dashboard/LoadingState"
 import ErrorState from "@/components/dashboard/ErrorState"
@@ -43,7 +44,7 @@ export default function MailPage() {
   const [status, setStatus] = useState<MailStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const { handlePayment, paymentLoading, paymentError, promoCode, setPromoCode } = usePayment()
+  const { handlePayment, paymentLoading, paymentError, promoCode, setPromoCode } = usePayment({ fetcher: authedFetch })
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -140,7 +141,7 @@ export default function MailPage() {
               </div>
             </div>
             <div className="mt-4 max-w-md">
-              <PromoCodeField value={promoCode} onChange={setPromoCode} products={[MAIL_PLAN_PRODUCT]} disabled={paymentLoading} />
+              <PromoCodeField fetcher={authedFetch} value={promoCode} onChange={setPromoCode} products={[MAIL_PLAN_PRODUCT]} disabled={paymentLoading} />
             </div>
           </div>
         )}
