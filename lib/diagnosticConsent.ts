@@ -10,7 +10,7 @@
  * itself is not kept; the queued job result is removed after an hour
  * (removeOnComplete age 3600); the saved result lives in dashboard.* per user.
  */
-export const CONSENT_VERSION = '2026-12-06.2'
+export const CONSENT_VERSION = '2026-12-06.3'
 
 export type ConsentScopes = { website: boolean; document: boolean }
 
@@ -42,7 +42,7 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
     highlights: [
       { icon: 'read', heading: 'Only what you share', body: 'Your answers, plus a website or a document if you add them. Both are optional.' },
       { icon: 'send', heading: 'Written up by an AI provider', body: 'Sent to OpenRouter to write the narrative, possibly outside Indonesia. Your score comes from fixed rules, not the AI.' },
-      { icon: 'keep', heading: 'Yours to delete', body: 'Saved to your account until you ask us to delete it, at hello@aivory.id.' },
+      { icon: 'keep', heading: 'Yours to delete', body: 'Saved to your account until you ask us to delete it, at hello@aivory.uk.' },
     ],
     detailsLabel: 'Full details',
     items: [
@@ -64,7 +64,7 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       },
       {
         heading: 'Your choices',
-        body: 'You can skip the website and the document, and you can ask us to delete your diagnostic data or withdraw this consent at any time by writing to hello@aivory.id.',
+        body: 'You can skip the website and the document, and you can ask us to delete your diagnostic data or withdraw this consent at any time by writing to hello@aivory.uk.',
       },
     ],
     legal: 'By continuing, you agree that Aivory processes the information you enter in this diagnostic, as described.',
@@ -82,7 +82,7 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
     highlights: [
       { icon: 'read', heading: 'Hanya yang Anda bagikan', body: 'Jawaban Anda, ditambah website atau dokumen bila Anda menambahkannya. Keduanya opsional.' },
       { icon: 'send', heading: 'Narasi ditulis penyedia AI', body: 'Dikirim ke OpenRouter untuk menulis narasi, mungkin di luar Indonesia. Skor Anda berasal dari aturan tetap, bukan AI.' },
-      { icon: 'keep', heading: 'Anda yang menentukan', body: 'Disimpan di akun Anda sampai Anda minta dihapus lewat hello@aivory.id.' },
+      { icon: 'keep', heading: 'Anda yang menentukan', body: 'Disimpan di akun Anda sampai Anda minta dihapus lewat hello@aivory.uk.' },
     ],
     detailsLabel: 'Rincian lengkap',
     items: [
@@ -104,7 +104,7 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       },
       {
         heading: 'Pilihan Anda',
-        body: 'Anda boleh melewati website dan dokumen, dan kapan saja dapat meminta kami menghapus data diagnostik atau mencabut persetujuan ini lewat hello@aivory.id.',
+        body: 'Anda boleh melewati website dan dokumen, dan kapan saja dapat meminta kami menghapus data diagnostik atau mencabut persetujuan ini lewat hello@aivory.uk.',
       },
     ],
     legal: 'Dengan melanjutkan, Anda setuju Aivory memproses informasi yang Anda isi di diagnostik ini, sebagaimana dijelaskan.',
