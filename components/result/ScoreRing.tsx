@@ -1,122 +1,154 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useId, useState } from 'react'
 import styles from './ScoreRing.module.css'
 
+export interface RingDimension {
+  key: string
+  label: string
+  score: number
+}
+
 interface ScoreRingProps {
+  /** The one headline score, shown in the middle. */
   score: number
   maturityLevel: string
+  /** One ring per dimension, outermost first. When absent, a single ring shows the headline score. */
+  dimensions?: RingDimension[]
   isPrintMode?: boolean
   locale?: 'en' | 'id'
 }
 
-const RADIUS = 80
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const SIZE = 280
+const CENTER = SIZE / 2
+const OUTER_RADIUS = 128
+const RING_STEP = 13
+const TICK_LEN = 8
+const TICK_PITCH = 7
 
-export default function ScoreRing({ score, maturityLevel, isPrintMode, locale = 'en' }: ScoreRingProps) {
-  const [animated, setAnimated] = useState(false)
+// One hue per dimension, each paired with a lighter end so the lit part of the ring has a sweep.
+const PALETTE: [string, string][] = [
+  ['#ff5d7a', '#ffa3b3'],
+  ['#ffa23d', '#ffd69a'],
+  ['#4fd48a', '#aef2cb'],
+  ['#3fc1f5', '#a3e3ff'],
+  ['#6f97ff', '#bccdff'],
+  ['#b27cff', '#dfc8ff'],
+]
+const PRINT_GREYS = ['#2f2f2f', '#4a4a4a', '#666', '#808080', '#9a9a9a', '#b3b3b3']
 
+const clamp = (n: number) => Math.max(0, Math.min(100, n))
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+
+/** Radial ticks, a..b (indexes), around a circle of this radius, starting at 12 o'clock. */
+function ticksPath(radius: number, count: number, from: number, to: number): string {
+  let d = ''
+  for (let i = from; i < to; i++) {
+    const ang = (i / count) * Math.PI * 2 - Math.PI / 2
+    const c = Math.cos(ang), sn = Math.sin(ang)
+    const r1 = radius - TICK_LEN / 2, r2 = radius + TICK_LEN / 2
+    d += `M${(CENTER + r1 * c).toFixed(2)} ${(CENTER + r1 * sn).toFixed(2)}L${(CENTER + r2 * c).toFixed(2)} ${(CENTER + r2 * sn).toFixed(2)}`
+  }
+  return d
+}
+
+export default function ScoreRing({ score, maturityLevel, dimensions, isPrintMode, locale = 'en' }: ScoreRingProps) {
+  const uid = useId().replace(/:/g, '')
+  // 0 -> 1 sweep that fills the ticks; jumps straight to 1 for print and reduced motion.
+  const [progress, setProgress] = useState(isPrintMode ? 1 : 0)
   useEffect(() => {
-    // Trigger animation on mount
-    const timer = setTimeout(() => setAnimated(true), 50)
-    return () => clearTimeout(timer)
-  }, [])
+    if (isPrintMode) return
+    // Reduced motion: same loop, zero duration, so the first frame lands on the final state.
+    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 1300
+    let raf = 0
+    const start = performance.now() + 60
+    const tick = (now: number) => {
+      const t = duration === 0 ? 1 : Math.max(0, Math.min(1, (now - start) / duration))
+      setProgress(t)
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [isPrintMode])
 
-  const clampedScore = Math.max(0, Math.min(100, score))
-  const arcLength = animated ? (clampedScore / 100) * CIRCUMFERENCE : 0
-  const dashArray = `${arcLength} ${CIRCUMFERENCE}`
+  const composite = clamp(score)
+  const rings: RingDimension[] = dimensions && dimensions.length > 0
+    ? dimensions
+    : [{ key: 'composite', label: '', score: composite }]
+
+  const aria = locale === 'id'
+    ? `Skor: ${composite} dari 100, kematangan ${maturityLevel}`
+    : `Score: ${composite} out of 100, ${maturityLevel} maturity`
+
+  const chipWidth = Math.max(60, maturityLevel.length * 6.4 + 22)
 
   return (
     <div className={styles.container}>
-      <svg
-        viewBox="0 0 200 200"
-        width="200"
-        height="200"
-        className={styles.svg}
-        aria-label={locale === 'id' ? `Skor: ${clampedScore} dari 100, kematangan ${maturityLevel}` : `Score: ${clampedScore} out of 100, ${maturityLevel} maturity`}
-        role="img"
-      >
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width={SIZE} height={SIZE} className={styles.svg} role="img" aria-label={aria}>
         {!isPrintMode && (
           <defs>
-            {/* Gradient sweep for the value arc — deeper forest edge to a
-                brighter mint tip, giving the ring depth instead of a flat
-                single-tone stroke. */}
-            <linearGradient id="scoreArcGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#7fae6f" />
-              <stop offset="55%" stopColor="var(--color-accent)" />
-              <stop offset="100%" stopColor="#d9ecc9" />
-            </linearGradient>
-            {/* Soft glow behind the arc for a "high-tech instrument" feel */}
-            <filter id="scoreArcGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+            {rings.map((r, i) => {
+              const [a, b] = PALETTE[i % PALETTE.length]
+              const radius = OUTER_RADIUS - i * RING_STEP
+              return (
+                <linearGradient key={r.key} id={`${uid}-g${i}`} gradientUnits="userSpaceOnUse" x1={CENTER - radius} y1={CENTER - radius} x2={CENTER + radius} y2={CENTER + radius}>
+                  <stop offset="0%" stopColor={a} />
+                  <stop offset="100%" stopColor={b} />
+                </linearGradient>
+              )
+            })}
           </defs>
         )}
-        {/* Ambient radial glow behind the whole ring */}
-        {!isPrintMode && <circle className={styles.halo} cx="100" cy="100" r={RADIUS + 6} />}
-        {/* Tick marks at 0/25/50/75/100 — gauge/instrument-panel detail */}
-        {!isPrintMode && [0, 25, 50, 75, 100].map((tick) => {
-          const angle = (tick / 100) * 360 - 90
-          const rad = (angle * Math.PI) / 180
-          const inner = RADIUS - 22
-          const outer = RADIUS - 13
+        {rings.map((r, i) => {
+          const radius = OUTER_RADIUS - i * RING_STEP
+          const count = Math.round((2 * Math.PI * radius) / TICK_PITCH)
+          const lit = Math.round((clamp(r.score) / 100) * count * easeOut(progress))
+          const [color] = PALETTE[i % PALETTE.length]
           return (
-            <line
-              key={tick}
-              className={styles.tick}
-              x1={100 + inner * Math.cos(rad)}
-              y1={100 + inner * Math.sin(rad)}
-              x2={100 + outer * Math.cos(rad)}
-              y2={100 + outer * Math.sin(rad)}
-            />
+            <g key={r.key}>
+              <path className={styles.tickOff} d={ticksPath(radius, count, lit, count)} stroke={isPrintMode ? '#e2e2e2' : undefined} />
+              {lit > 0 && (
+                <path
+                  className={styles.tickOn}
+                  d={ticksPath(radius, count, 0, lit)}
+                  stroke={isPrintMode ? PRINT_GREYS[i % PRINT_GREYS.length] : `url(#${uid}-g${i})`}
+                  
+                />
+              )}
+            </g>
           )
         })}
-        {/* Track */}
-        <circle
-          className={styles.track}
-          cx="100"
-          cy="100"
-          r={RADIUS}
-          stroke={isPrintMode ? '#e0e0e0' : undefined}
-        />
-        {/* Value arc — starts at 12 o'clock */}
-        <circle
-          className={styles.arc}
-          cx="100"
-          cy="100"
-          r={RADIUS}
-          strokeDasharray={dashArray}
-          transform="rotate(-90 100 100)"
-          stroke={isPrintMode ? '#4a5c39' : 'url(#scoreArcGradient)'}
-          filter={isPrintMode ? undefined : 'url(#scoreArcGlow)'}
-        />
-        {/* Bright leading tip dot — reinforces the "gauge needle" read */}
-        {!isPrintMode && clampedScore > 0 && (() => {
-          const tipAngle = (clampedScore / 100) * 360 - 90
-          const tipRad = (tipAngle * Math.PI) / 180
-          return (
-            <circle
-              className={styles.arcTip}
-              cx={100 + RADIUS * Math.cos(tipRad)}
-              cy={100 + RADIUS * Math.sin(tipRad)}
-              r="5"
-              style={{ opacity: animated ? 1 : 0 }}
-            />
-          )
-        })()}
-        {/* Center score */}
-        <text className={styles.centerScore} x="100" y="92" fill={isPrintMode ? '#3d3d3d' : undefined}>
-          {clampedScore}
+        <text className={styles.centerScore} x={CENTER} y={CENTER - 16} fill={isPrintMode ? '#3d3d3d' : undefined}>
+          {composite}
         </text>
-        {/* Maturity label */}
-        <text className={styles.centerMaturity} x="100" y="118" fill={isPrintMode ? '#5c5c5c' : undefined}>
+        <rect
+          x={CENTER - chipWidth / 2}
+          y={CENTER + 12}
+          width={chipWidth}
+          height={22}
+          rx={11}
+          className={styles.chip}
+          fill={isPrintMode ? '#ececec' : undefined}
+        />
+        <text className={styles.centerMaturity} x={CENTER} y={CENTER + 23.5} fill={isPrintMode ? '#3d3d3d' : undefined}>
           {maturityLevel}
         </text>
       </svg>
+
+      {dimensions && dimensions.length > 0 && (
+        <ul className={styles.legend}>
+          {dimensions.map((d, i) => (
+            <li key={d.key} className={styles.legendItem}>
+              <span
+                className={styles.legendDot}
+                style={isPrintMode ? { background: PRINT_GREYS[i % PRINT_GREYS.length] } : { background: PALETTE[i % PALETTE.length][0], }}
+              />
+              <span className={styles.legendLabel}>{d.label}</span>
+              <span className={styles.legendScore}>{Math.round(clamp(d.score))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

@@ -25,8 +25,10 @@ import AnswerChecks from '@/components/diagnostics/AnswerChecks'
 import FigureOrigins from '@/components/diagnostics/FigureOrigins'
 import DataQuality from '@/components/diagnostics/DataQuality'
 import EvidenceGaps from '@/components/diagnostics/EvidenceGaps'
+import SoftwareRecommendations from '@/components/result/SoftwareRecommendations'
 import TeamSizeNeeded from '@/components/result/TeamSizeNeeded'
 import { buildNetVerdict } from '@/lib/netVerdict'
+import { Emphasis } from '@/components/result/Emphasis'
 import { buildPlanComparison } from '@/lib/planComparison'
 import { hasRunningCost } from '@/lib/runningCost'
 import { formatRoi } from '@/lib/roiDisplay'
@@ -35,9 +37,7 @@ import { unpricedCount, pricedOnlyTag } from '@/lib/pricedCostsOnly'
 import { buildProcessIncrements, formatIncrementsSummary } from '@/lib/processIncrements'
 
 import { splitBold } from '@/lib/boldMarkup'
-import { STARTER_PACKAGE_PRICE_USD } from '@/lib/tiers'
 import SectionNavRail from '@/components/result/SectionNavRail'
-import AdvisoryContactModal from '@/components/result/AdvisoryContactModal'
 import {
   formatLocalAmount,
   formatPercent,
@@ -132,7 +132,6 @@ export default function FinalResultPage() {
 
   const [isExportingPdf, setIsExportingPdf] = useState(false)
   const [isGeneratingBlueprint, setIsGeneratingBlueprint] = useState(false)
-  const [isAdvisoryModalOpen, setIsAdvisoryModalOpen] = useState(false)
   const [blueprintPercent, setBlueprintPercent] = useState(0)
   const [blueprintElapsedSec, setBlueprintElapsedSec] = useState(0)
   const blueprintTickRef = useRef<NodeJS.Timeout | null>(null)
@@ -620,7 +619,16 @@ export default function FinalResultPage() {
           {/* Top row: ScoreRing | RadarChart */}
           <div className={styles.scorecardTopRow}>
             <div className={styles.scorecardRingCol}>
-              <ScoreRing score={displayScores.composite} maturityLevel={maturityLevelLabel(displayScores.maturityLevel, locale)} locale={locale} />
+              <ScoreRing
+                score={displayScores.composite}
+                maturityLevel={maturityLevelLabel(displayScores.maturityLevel, locale)}
+                dimensions={(['strategy', 'data', 'process', 'people', 'governance', 'security'] as const).map((k) => ({
+                  key: k,
+                  label: humanizeDimensionKey(k, locale),
+                  score: displayScores[k],
+                }))}
+                locale={locale}
+              />
               {compositeVsMedian && (
                 <p className={styles.compositeBenchmarkCaption}>
                   {compositeVsMedian}
@@ -674,9 +682,9 @@ export default function FinalResultPage() {
         {/* ── Executive Operational Diagnosis — same narrative the PDF renders ── */}
         <div id="section-executive-diagnosis" className={styles.card}>
           <h2 className={styles.sectionLabel}>{locale === 'id' ? 'Diagnosis Operasional Eksekutif' : 'Executive Operational Diagnosis'}</h2>
-          <p className={styles.verdictNarrative}>{verdictNarrative}</p>
+          <p className={styles.verdictNarrative}><Emphasis text={verdictNarrative} /></p>
           {weakestConsequenceNarrative && (
-            <p className={styles.consequenceNarrative}>{weakestConsequenceNarrative}</p>
+            <p className={styles.consequenceNarrative}><Emphasis text={weakestConsequenceNarrative} /></p>
           )}
           {weakestConsequenceChain && (
             <div className={styles.consequenceChain}>
@@ -694,18 +702,18 @@ export default function FinalResultPage() {
                 <span className={styles.verdictMoveNum}>{String(i + 1).padStart(2, '0')}</span>
                 <div className={styles.verdictMoveBody}>
                   <span className={styles.verdictMoveTitle}>{move.title}</span>
-                  <p className={styles.verdictMoveText}>{move.body}</p>
+                  <p className={styles.verdictMoveText}><Emphasis text={move.body} /></p>
                 </div>
               </div>
             ))}
           </div>
           {/* C5 — single folded constraint (only when exactly 1 risk). */}
           {foldedConstraint && (
-            <p className={styles.foldedConstraint}>{foldedConstraint}</p>
+            <p className={styles.foldedConstraint}><Emphasis text={foldedConstraint} /></p>
           )}
           <div className={styles.executiveInsight}>
             <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Wawasan Eksekutif' : 'Executive Insight'}</span>
-            {diagnosisInsight}
+            <Emphasis text={String(diagnosisInsight)} />
           </div>
         </div>
 
@@ -721,7 +729,7 @@ export default function FinalResultPage() {
             <>
               {(llmView.narrative_summary || llmView.narrative) && (
                 <p className={styles.aiNarrative}>
-                  {llmView.narrative_summary || llmView.narrative}
+                  <Emphasis text={String(llmView.narrative_summary || llmView.narrative)} />
                 </p>
               )}
               <div className={styles.aiGrid}>
@@ -730,7 +738,7 @@ export default function FinalResultPage() {
                     <h3 className={styles.aiColLabel}>{locale === 'id' ? 'Kekuatan' : 'Strengths'}</h3>
                     <ul className={styles.aiList}>
                       {llmView.strengths.slice(0, 5).map((s: string, i: number) => (
-                        <li key={i}>{s}</li>
+                        <li key={i}><Emphasis text={String(s)} /></li>
                       ))}
                     </ul>
                   </div>
@@ -742,7 +750,7 @@ export default function FinalResultPage() {
                       <h3 className={styles.aiColLabel}>{locale === 'id' ? 'Kendala utama' : 'Primary constraints'}</h3>
                       <ul className={styles.aiList}>
                         {constraints.slice(0, 5).map((s: string, i: number) => (
-                          <li key={i}>{s}</li>
+                          <li key={i}><Emphasis text={String(s)} /></li>
                         ))}
                       </ul>
                     </div>
@@ -755,7 +763,7 @@ export default function FinalResultPage() {
                       <h3 className={styles.aiColLabel}>{locale === 'id' ? 'Peluang transformasi' : 'Transformation opportunities'}</h3>
                       <ul className={styles.aiList}>
                         {opps.slice(0, 5).map((s: string, i: number) => (
-                          <li key={i}>{s}</li>
+                          <li key={i}><Emphasis text={String(s)} /></li>
                         ))}
                       </ul>
                     </div>
@@ -815,9 +823,9 @@ export default function FinalResultPage() {
         {planCard && (
           <div id="section-aivory-plan" className={styles.card}>
             <h2 className={styles.sectionLabel}>{planCard.heading}</h2>
-            <p className={styles.planWhat}><strong>{planCard.recommendation}</strong></p>
-            <p className={styles.planWhat}>{planCard.optionLine}</p>
-            {planCard.valueLine && <p className={styles.planWhat}>{planCard.valueLine}</p>}
+            <p className={styles.planWhat}><Emphasis text={planCard.recommendation} /></p>
+            <p className={styles.planWhat}><Emphasis text={planCard.optionLine} /></p>
+            {planCard.valueLine && <p className={styles.planWhat}><Emphasis text={planCard.valueLine} /></p>}
             <p className={styles.planWhat}>{planCard.whatItIs}</p>
             <div className={styles.planGrid}>
               {planCard.rows.map((row) => (
@@ -831,7 +839,7 @@ export default function FinalResultPage() {
                     <div><dt>{planCard.labels.includes}</dt><dd>{row.includes}</dd></div>
                     <div><dt>{planCard.labels.price}</dt><dd>{row.price}</dd></div>
                     <div><dt>{planCard.labels.yearly}</dt><dd>{row.yearly}</dd></div>
-                    <div><dt>{planCard.labels.share}</dt><dd style={{ fontWeight: 700 }}>{row.share}</dd></div>
+                    {row.share && <div className={styles.planWhy}><dt>{planCard.labels.share}</dt><dd><Emphasis text={row.share} /></dd></div>}
                   </dl>
                 </div>
               ))}
@@ -889,7 +897,7 @@ export default function FinalResultPage() {
           )}
           <div className={styles.executiveInsight}>
             <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Wawasan Eksekutif' : 'Executive Insight'}</span>
-            {opportunitiesInsight}
+            <Emphasis text={String(opportunitiesInsight)} />
           </div>
 
           {/* ── Recommended Training Program — PDF parity ──
@@ -941,48 +949,26 @@ export default function FinalResultPage() {
             if (picks.length === 0) return null
             const rate = getRate(currencyCode)
             return (
-              <div className={styles.executiveInsight}>
-                <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Rekomendasi SDK & Software' : 'Recommended SDK & Software'}</span>
-                <p style={{ margin: '0 0 12px', opacity: 0.8, fontSize: '0.9rem' }}>
-                  {locale === 'id'
-                    ? 'Dicocokkan dengan jawaban diagnostik Anda — dipilih agar transformasi bisa dimulai dari implementasi yang paling simpel dulu, baru ditingkatkan sesuai kebutuhan.'
-                    : 'Matched to your diagnostic answers — chosen so your transformation can start with the simplest possible implementation first, then scale as needed.'}
-                </p>
-                <div style={{ display: 'grid', gap: 10 }}>
-                  {picks.map((pick) => (
-                    <div key={pick.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '12px 16px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{pick.name}</div>
-                        <div style={{ fontSize: '0.82rem', opacity: 0.75 }}>{formatPick(pick, currencyCode, rate, locale)}<span title={locale === 'id' ? 'Harga entry-tier publik, dapat berubah' : 'Public entry-tier price, subject to change'}> *</span></div>
-                      </div>
-                      <div style={{ fontSize: '0.8rem', opacity: 0.6, marginTop: 2, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <span>{locale === 'id' ? pick.category.id : pick.category.en}</span>
-                        {pick.aivoryIntegration && (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#86efac', border: '1px solid rgba(134,239,172,0.4)', borderRadius: 999, padding: '1px 8px', opacity: 1 }}>
-                            ✓ {aivoryIntegrationLabel(locale)}
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: '0.88rem', opacity: 0.85, marginTop: 6 }}>
-                        {locale === 'id' ? pick.reason.id : pick.reason.en}
-                      </div>
-                      <a
-                        href={pick.vendorUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ fontSize: '0.82rem', opacity: 0.7, display: 'inline-block', marginTop: 6 }}
-                      >
-                        {pick.vendorUrl.replace('https://', '')} ↗
-                      </a>
-                    </div>
-                  ))}
-                </div>
-                <p style={{ margin: '10px 0 0', opacity: 0.8, fontSize: '0.88rem', fontWeight: 600 }}>
-                  {locale === 'id'
+              <SoftwareRecommendations
+                title={locale === 'id' ? 'Rekomendasi SDK & Software' : 'Recommended SDK & Software'}
+                intro={locale === 'id'
+                  ? 'Dicocokkan dengan jawaban diagnostik Anda — dipilih agar transformasi bisa dimulai dari implementasi yang paling simpel dulu, baru ditingkatkan sesuai kebutuhan.'
+                  : 'Matched to your diagnostic answers — chosen so your transformation can start with the simplest possible implementation first, then scale as needed.'}
+                rows={picks.map((pick) => ({
+                  name: pick.name,
+                  category: locale === 'id' ? pick.category.id : pick.category.en,
+                  reason: locale === 'id' ? pick.reason.id : pick.reason.en,
+                  vendorUrl: pick.vendorUrl,
+                  price: formatPick(pick, currencyCode, rate, locale),
+                  connects: !!pick.aivoryIntegration,
+                }))}
+                connectsLabel={aivoryIntegrationLabel(locale)}
+                priceTitle={locale === 'id' ? 'Harga entry-tier publik, dapat berubah' : 'Public entry-tier price, subject to change'}
+                footnote={locale === 'id'
                     ? '* Harga entry-tier publik dan belum termasuk biaya implementasi. Satuannya tertera pada tiap harga: /pengguna/bln dihitung per satu pengguna (kalikan jumlah pengguna Anda), /karyawan/bln per satu karyawan, /outlet/bln per outlet, dan (paket tim) sudah mencakup satu tim; payment gateway dan API dikenakan biaya per transaksi atau per pemakaian. Harga dapat berubah sewaktu-waktu — selalu verifikasi ke vendor resmi sebelum membeli.'
-                    : '* Public entry-tier prices, implementation cost not included. The unit is stated on each price: /user/mo is per single user (multiply by your user count), /employee/mo is per employee, /outlet/mo per outlet, and (team plan) already covers a team; payment gateways and APIs charge per transaction or per use. Prices change at any time — always verify with the official vendor before purchasing.'}
-                </p>
-              </div>
+                    : '* Public entry-tier prices, implementation cost not included. The unit is stated on each price: /user/mo is per single user (multiply by your user count), /employee/mo is per employee, /outlet/mo per outlet, and (team plan) already covers a team; payment gateways and APIs charge per transaction or per use. Prices change at any time — always verify with the official vendor before purchasing.'
+                }
+              />
             )
           })()}
         </div>
@@ -1133,32 +1119,30 @@ export default function FinalResultPage() {
 
           <div className={styles.roiGrid}>
             <ROIMetricTile label={locale === 'id' ? 'Value Bisnis yang Dihasilkan' : 'Business Value Created'} value={totalAnnualSavingsLocal} formatter={fmtLocal} variant="hero" confidenceLevel={calculations.confidenceLevel} locale={locale} />
-            <ROIMetricTile label={locale === 'id' ? 'Value Tenaga Kerja yang Dipulihkan' : 'Recovered Labor Value'} value={annualLaborSavingsLocal} formatter={fmtLocal} confidenceLevel={calculations.confidenceLevel} locale={locale} />
-            <ROIMetricTile label={locale === 'id' ? 'Value Efisiensi Proses' : 'Process Efficiency Value'} value={annualProcessSavingsLocal} formatter={fmtLocal} confidenceLevel={calculations.confidenceLevel} locale={locale} />
+            <ROIMetricTile label={locale === 'id' ? 'Value Tenaga Kerja yang Dipulihkan' : 'Recovered Labor Value'} value={annualLaborSavingsLocal} formatter={fmtLocal} locale={locale} />
+            <ROIMetricTile label={locale === 'id' ? 'Value Efisiensi Proses' : 'Process Efficiency Value'} value={annualProcessSavingsLocal} formatter={fmtLocal} locale={locale} />
             <ROIMetricTile
               label={locale === 'id' ? 'Kapasitas Tim yang Dipulihkan' : 'Recovered Team Capacity'}
               subtitle={teamHoursNote ?? undefined}
               value={calculations.hoursReclaimedPerYear}
               formatter={(v) => locale === 'id' ? `${Math.round(v).toLocaleString('id-ID')} jam` : `${Math.round(v).toLocaleString('en-US')} hours`}
-              confidenceLevel={calculations.confidenceLevel}
               locale={locale}
             />
-            <ROIMetricTile label={locale === 'id' ? 'Periode Payback' : 'Payback Period'} value={calculations.paybackMonths} formatter={(v) => formatPaybackCapped(v, locale, headlineNet ? roiYears * 12 : undefined)} nullText={headlineNet ? (netPaybackNotReachedLabel(calculations as any, locale, roiYears) ?? undefined) : undefined} subtitle={requiredBasis ? investmentBasisNote : (locale === 'id' ? 'Dengan investasi = anggaran yang Anda masukkan' : 'Assumes investment = your full stated budget')} confidenceLevel={calculations.confidenceLevel} locale={locale} />
-            <ROIMetricTile label={npvLabel(roiYears, locale)} value={(calculations as any).npv3YearLocal ?? null} formatter={fmtLocal} subtitle={locale === 'id' ? 'Value kini bersih @ diskonto 10%' : 'Net present value @ 10% discount'} confidenceLevel={calculations.confidenceLevel} locale={locale} />
+            <ROIMetricTile label={locale === 'id' ? 'Periode Payback' : 'Payback Period'} value={calculations.paybackMonths} formatter={(v) => formatPaybackCapped(v, locale, headlineNet ? roiYears * 12 : undefined)} nullText={headlineNet ? (netPaybackNotReachedLabel(calculations as any, locale, roiYears) ?? undefined) : undefined} subtitle={requiredBasis ? investmentBasisNote : (locale === 'id' ? 'Dengan investasi = anggaran yang Anda masukkan' : 'Assumes investment = your full stated budget')} locale={locale} />
+            <ROIMetricTile label={npvLabel(roiYears, locale)} value={(calculations as any).npv3YearLocal ?? null} formatter={fmtLocal} subtitle={locale === 'id' ? 'Value kini bersih @ diskonto 10%' : 'Net present value @ 10% discount'} locale={locale} />
             <ROIMetricTile
               label={roiLabel(roiYears, locale)}
               value={calculations.threeYearROIPercent}
               formatter={(v) => formatRoi(v, locale, (n) => formatPercent(n, locale))}
               subtitle={requiredBasis ? investmentBasisNote : (locale === 'id' ? 'Dengan investasi = anggaran yang Anda masukkan' : 'Assumes investment = your full stated budget')}
-              confidenceLevel={calculations.confidenceLevel}
               locale={locale}
             />
             {runCost && (
               <>
-            <ROIMetricTile label={locale === 'id' ? 'Biaya Berjalan Tahunan' : 'Annual Ongoing Cost'} value={(calculations as any).annualOngoingCostLocal ?? null} formatter={fmtLocal} subtitle={requiredBasis ? (transformationModel ? (locale === 'id' ? 'Software yang direkomendasikan, mulai tahun ke-2' : 'Recommended software, from year 2') : (locale === 'id' ? `Plan Aivory ${planDisplayName}, mulai tahun ke-2` : `Aivory ${planDisplayName} plan, from year 2`)) : (locale === 'id' ? 'Estimasi lisensi, pemeliharaan & dukungan' : 'Est. licenses, maintenance & support')} confidenceLevel={calculations.confidenceLevel} locale={locale} />
-            <ROIMetricTile label={locale === 'id' ? 'Penghematan Bersih Tahunan' : 'Net Annual Savings'} value={(calculations as any).netAnnualSavingsLocal ?? null} formatter={fmtLocal} subtitle={locale === 'id' ? 'Setelah biaya berjalan' : 'After ongoing cost'} confidenceLevel={calculations.confidenceLevel} locale={locale} />
+            <ROIMetricTile label={locale === 'id' ? 'Biaya Berjalan Tahunan' : 'Annual Ongoing Cost'} value={(calculations as any).annualOngoingCostLocal ?? null} formatter={fmtLocal} subtitle={requiredBasis ? (transformationModel ? (locale === 'id' ? 'Software yang direkomendasikan, mulai tahun ke-2' : 'Recommended software, from year 2') : (locale === 'id' ? `Plan Aivory ${planDisplayName}, mulai tahun ke-2` : `Aivory ${planDisplayName} plan, from year 2`)) : (locale === 'id' ? 'Estimasi lisensi, pemeliharaan & dukungan' : 'Est. licenses, maintenance & support')} locale={locale} />
+            <ROIMetricTile label={locale === 'id' ? 'Penghematan Bersih Tahunan' : 'Net Annual Savings'} value={(calculations as any).netAnnualSavingsLocal ?? null} formatter={fmtLocal} subtitle={locale === 'id' ? 'Setelah biaya berjalan' : 'After ongoing cost'} locale={locale} />
             {!headlineNet && (
-            <ROIMetricTile label={locale === 'id' ? 'Periode Payback Bersih' : 'Net Payback Period'} value={(calculations as any).netPaybackMonths ?? null} formatter={(v) => formatPaybackCapped(v, locale, roiYears * 12)} subtitle={locale === 'id' ? 'Berdasarkan penghematan bersih' : 'On net savings'} confidenceLevel={calculations.confidenceLevel} locale={locale} nullText={netPaybackNotReachedLabel(calculations as any, locale, roiYears) ?? undefined} />
+            <ROIMetricTile label={locale === 'id' ? 'Periode Payback Bersih' : 'Net Payback Period'} value={(calculations as any).netPaybackMonths ?? null} formatter={(v) => formatPaybackCapped(v, locale, roiYears * 12)} subtitle={locale === 'id' ? 'Berdasarkan penghematan bersih' : 'On net savings'} locale={locale} nullText={netPaybackNotReachedLabel(calculations as any, locale, roiYears) ?? undefined} />
             )}
               </>
             )}
@@ -1168,7 +1152,6 @@ export default function FinalResultPage() {
                 value={totalAnnualSavingsLocal * 2}
                 formatter={fmtLocal}
                 subtitle={locale === 'id' ? `Investasi maksimal agar payback ≤ 24 bulan — di atas angka ini, kasus bisnis ${roiYears} tahun menjadi lebih tipis` : `Max investment for a ≤ 24-month payback — above this, the ${roiYears}-year case thins out`}
-                confidenceLevel={calculations.confidenceLevel}
                 locale={locale}
               />
             )}
@@ -1181,7 +1164,6 @@ export default function FinalResultPage() {
                   ? 'Penghematan yang hilang jika ditunda 90 hari'
                   : 'Savings forgone if delayed by 90 days'
               }
-              confidenceLevel={calculations.confidenceLevel}
               locale={locale}
             />
           </div>
@@ -1306,9 +1288,9 @@ export default function FinalResultPage() {
                   ))}
                 </div>
                 <span className={styles.scenarioNote}>
-                  {locale === 'id'
+                  <Emphasis text={locale === 'id'
                     ? `Kisaran mencerminkan efisiensi otomasi 50%–90%; skenario dasar menggunakan ${Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}%. NPV dan payback adalah angka utama; ROI adalah pendamping dan bisa sangat tinggi karena dihitung atas biaya yang bisa diberi harga saja.`
-                    : `Range reflects 50%–90% automation efficiency; base case uses ${Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}%. NPV and payback are the headline; ROI is the companion and can be very high because it is computed over the costs that could be priced.`}
+                    : `Range reflects 50%–90% automation efficiency; base case uses ${Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}%. NPV and payback are the headline; ROI is the companion and can be very high because it is computed over the costs that could be priced.`} />
                 </span>
                 {/* Only when a running cost exists AND the headline is not already net: otherwise there is no gross figure
                     to bridge to, and saying the scenarios are "net of running costs" would describe a cost that is not there. */}
@@ -1773,15 +1755,7 @@ export default function FinalResultPage() {
                   <path d="M3 8h10M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              <span className={styles.blueprintPrice}>{locale === 'id' ? `Termasuk dalam paket mulai $${STARTER_PACKAGE_PRICE_USD}` : `Included in packages from $${STARTER_PACKAGE_PRICE_USD}`}</span>
             </div>
-            <button
-              type="button"
-              className={styles.advisoryLink}
-              onClick={() => setIsAdvisoryModalOpen(true)}
-            >
-              {locale === 'id' ? 'Ingin penjelasan langsung? Bicara dengan tim advisory kami' : 'Prefer a guided walkthrough? Talk to our advisory team'}
-            </button>
           </div>
         </div>
 
@@ -1790,12 +1764,6 @@ export default function FinalResultPage() {
       <SectionNavRail sections={navSections} locale={locale} />
       </div>
 
-      <AdvisoryContactModal
-        open={isAdvisoryModalOpen}
-        onClose={() => setIsAdvisoryModalOpen(false)}
-        companyName={context.company}
-        locale={locale}
-      />
     </div>
   )
 }
