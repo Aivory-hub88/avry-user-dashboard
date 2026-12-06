@@ -118,6 +118,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     // Nothing to load before the page can render; wallet data is not read here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(false)
 
     const deepContext = localStorage.getItem('aivory_diagnostic_context')
@@ -126,7 +127,6 @@ export default function DashboardPage() {
       // (functionally correct in this pre-Suspense/pre-React-Query codebase) —
       // not restructuring this component's data flow to satisfy the newer
       // React Compiler style rule; see other documented instances of this.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDeepDiagnosticCompleted(true)
     } else {
       hasCompletedDiagnostic().then(done => { if (done) setDeepDiagnosticCompleted(true) })
