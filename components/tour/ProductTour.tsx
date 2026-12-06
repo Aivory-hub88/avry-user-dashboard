@@ -92,6 +92,13 @@ export default function ProductTour({ tour, onClose }: { tour: Tour; onClose: ()
       }
     : { width: cardW, left: (vw - cardW) / 2, top: vh / 3 }
 
+  // Pointer: a small notch on the card edge that faces the target, aimed at the
+  // target's centre. Not drawn when the card sits inside a very tall target or
+  // there is no target (card centred on the screen).
+  const cardLeft = typeof cardStyle.left === "number" ? cardStyle.left : 0
+  const arrowX = box ? Math.max(22, Math.min(box.left + box.width / 2 - cardLeft, cardW - 22)) : 0
+  const showArrow = !!box && !tall
+
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Tour step ${i + 1} of ${STEPS.length}: ${step.title}`}>
       <div className="absolute inset-0" onClick={finish} aria-hidden />
@@ -105,6 +112,15 @@ export default function ProductTour({ tour, onClose }: { tour: Tour; onClose: ()
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/55" />
       )}
       <div className="glass-pop absolute rounded-2xl border border-white/10 bg-[#202024] p-4 shadow-2xl transition-[top,left,bottom] duration-200 ease-out" style={cardStyle}>
+        {showArrow && (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute h-3.5 w-3.5 rotate-45 bg-[#2b2b31] transition-[left] duration-200 ease-out ${
+              below ? "-top-[7px] border-l border-t border-white/15" : "-bottom-[7px] border-b border-r border-white/15"
+            }`}
+            style={{ left: arrowX - 7 }}
+          />
+        )}
         <div className="text-[11px] text-white/45">
           {i + 1} of {STEPS.length}
         </div>
