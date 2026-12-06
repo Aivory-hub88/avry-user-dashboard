@@ -39,6 +39,24 @@ const T = {
   yellowDim:    'rgba(251,191,36,0.10)',
 };
 
+// ─── Liquid glass (Apple-style) ───────────────────────────────
+// Blur lives only on top-level surfaces; nested pieces use a translucent
+// fill + specular top edge so they never try to blur an already-blurred parent.
+const G = {
+  fill:      'linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.04))',
+  fillSoft:  'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))',
+  fillHover: 'linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08))',
+  tint:      'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 42%, transparent), color-mix(in srgb, var(--color-accent) 16%, transparent))',
+  lit:       'linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82))',
+  litHover:  'linear-gradient(180deg, #fff, rgba(232,243,248,0.9))',
+  border:    'rgba(255,255,255,0.13)',
+  borderHi:  'rgba(255,255,255,0.24)',
+  edge:      'inset 0 1px 0 rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2)',
+  drop:      '0 1px 2px rgba(0,0,0,0.25), 0 18px 40px -18px rgba(0,0,0,0.6)',
+  blur:      'blur(24px) saturate(170%)',
+  ease:      'cubic-bezier(0.22, 1, 0.36, 1)',
+} as const;
+
 // ─── localStorage keys ────────────────────────────────────────
 const LS_CHECKED_PREFIX = 'aivory_roadmap_checked_';
 const LS_KPI_ACTUALS    = 'aivory_roadmap_kpi_actuals';
@@ -221,8 +239,8 @@ function OverallProgressBar({ phases, allChecked, activeIdx, onNodeClick }: {
   return (
     <div style={{
       position: 'sticky', top: 0, zIndex: 20,
-      background: 'rgb(from var(--bg-main) r g b / 0.92)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-      borderBottom: `1px solid ${T.border}`,
+      background: 'linear-gradient(180deg, rgba(40,40,46,0.72), rgba(24,24,28,0.62))', backdropFilter: 'blur(28px) saturate(180%)',
+      borderBottom: `1px solid ${G.border}`, boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.04), 0 10px 30px -20px rgba(0,0,0,0.7)',
       padding: '12px 20px',
       display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
     }}>
@@ -234,7 +252,7 @@ function OverallProgressBar({ phases, allChecked, activeIdx, onNodeClick }: {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <div style={{
-            width: 28, height: 28, borderRadius: '50%', background: 'var(--bg-main)',
+            width: 28, height: 28, borderRadius: '50%', background: 'rgba(24,24,28,0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 10, fontWeight: 700, color: T.green,
           }}>{overallPct}%</div>
@@ -252,11 +270,12 @@ function OverallProgressBar({ phases, allChecked, activeIdx, onNodeClick }: {
         {phases.map((p, i) => (
           <button key={p.id} onClick={() => onNodeClick(i)} style={{
             fontSize: 11, fontWeight: i === activeIdx ? 700 : 500,
-            padding: '4px 12px', borderRadius: 20, cursor: 'pointer', fontFamily: 'inherit',
-            background: i === activeIdx ? T.greenDim : 'transparent',
-            color: i === activeIdx ? T.green : T.textMuted,
-            border: `1px solid ${i === activeIdx ? T.borderGreen : 'transparent'}`,
-            transition: 'all 0.15s', whiteSpace: 'nowrap',
+            padding: '5px 14px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
+            background: i === activeIdx ? G.fill : 'transparent',
+            color: i === activeIdx ? '#fff' : T.textMuted,
+            border: `1px solid ${i === activeIdx ? G.borderHi : 'transparent'}`,
+            boxShadow: i === activeIdx ? G.edge : 'none',
+            transition: `all 0.28s ${G.ease}`, whiteSpace: 'nowrap',
           }}>
             {t("phaseNumber", { number: i + 1 })}
           </button>
@@ -276,9 +295,9 @@ function OverallProgressBar({ phases, allChecked, activeIdx, onNodeClick }: {
           onChange={e => handleDateChange(e.target.value)}
           title={t("setStartDate")}
           style={{
-            fontSize: 11, padding: '4px 8px', borderRadius: 6,
-            background: 'rgba(255,255,255,0.04)', color: T.textSub,
-            border: `1px solid ${T.border}`, fontFamily: 'inherit',
+            fontSize: 11, padding: '5px 10px', borderRadius: 999,
+            background: G.fill, color: T.textSub, boxShadow: G.edge,
+            border: `1px solid ${G.border}`, fontFamily: 'inherit',
             outline: 'none', cursor: 'pointer',
             colorScheme: 'dark',
           }}
@@ -297,13 +316,13 @@ function RoadmapTimeline({ phases, activeIdx, onNodeClick }: {
   const t = useTranslations("roadmap");
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.02)',
-      backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-      border: `1px solid ${T.borderGreen}`,
-      borderRadius: 16,
-      padding: '24px 28px 20px',
+      background: G.fill,
+      backdropFilter: G.blur,
+      border: `1px solid ${G.border}`,
+      borderRadius: 26,
+      padding: '26px 30px 22px',
       overflowX: 'auto',
-      boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 32px rgba(0,0,0,0.35)',
+      boxShadow: `${G.edge}, ${G.drop}`,
     }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', position: 'relative', minWidth: 480 }}>
         {phases.map((phase, i) => {
@@ -318,10 +337,10 @@ function RoadmapTimeline({ phases, activeIdx, onNodeClick }: {
                   top: 17,
                   left: 'calc(50% + 17px)',
                   right: 'calc(-50% + 17px)',
-                  height: 2,
+                  height: 3, borderRadius: 2,
                   background: i < activeIdx
-                    ? `linear-gradient(to right, ${T.green}, #52525b)`
-                    : 'rgba(255,255,255,0.06)',
+                    ? `linear-gradient(to right, ${T.green}, rgba(255,255,255,0.2))`
+                    : 'rgba(255,255,255,0.1)',
                   zIndex: 0,
                 }} />
               )}
@@ -333,16 +352,16 @@ function RoadmapTimeline({ phases, activeIdx, onNodeClick }: {
                   width: isActive ? 38 : 34,
                   height: isActive ? 38 : 34,
                   borderRadius: '50%',
-                  background: isActive ? 'var(--bg-elevated)' : 'rgba(255,255,255,0.04)',
-                  border: `2px solid ${isActive ? T.green : 'rgba(255,255,255,0.12)'}`,
+                  background: isActive ? G.tint : G.fill,
+                  border: `1px solid ${isActive ? 'color-mix(in srgb, var(--color-accent) 70%, white)' : G.borderHi}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   position: 'relative', zIndex: 1, flexShrink: 0,
                   cursor: 'pointer', padding: 0, fontFamily: 'inherit',
-                  boxShadow: isActive ? `0 0 0 5px rgba(255,255,255,0.06), 0 0 16px rgba(0,0,0,0.2)` : 'none',
-                  transition: 'all 0.2s',
+                  boxShadow: isActive ? `${G.edge}, 0 0 0 5px color-mix(in srgb, var(--color-accent) 14%, transparent), 0 0 24px color-mix(in srgb, var(--color-accent) 35%, transparent)` : G.edge,
+                  transition: `all 0.3s ${G.ease}`,
                 }}
               >
-                <span style={{ fontSize: 12, fontWeight: 700, color: isActive ? T.green : T.textMuted }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: isActive ? '#fff' : T.textMuted }}>
                   {i + 1}
                 </span>
               </button>
@@ -389,11 +408,12 @@ function MilestoneRow({ m, checked, onToggle, onWorkflow }: {
         onClick={onToggle}
         aria-label={checked ? t("uncheckMilestone", { title: m.title }) : t("checkMilestone", { title: m.title })}
         style={{
-          width: 18, height: 18, borderRadius: 5, flexShrink: 0, marginTop: 2,
-          border: `1.5px solid ${checked ? T.green : 'rgba(255,255,255,0.18)'}`,
-          background: checked ? T.green : 'transparent',
+          width: 20, height: 20, borderRadius: '50%', flexShrink: 0, marginTop: 1,
+          border: `1px solid ${checked ? 'color-mix(in srgb, var(--color-accent) 60%, white)' : 'rgba(255,255,255,0.3)'}`,
+          background: checked ? 'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 80%, white), var(--color-accent))' : G.fillSoft,
+          boxShadow: checked ? 'inset 0 1px 0 rgba(255,255,255,0.5), 0 0 12px color-mix(in srgb, var(--color-accent) 45%, transparent)' : 'inset 0 1px 0 rgba(255,255,255,0.14)',
           cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: 0, transition: 'all 0.15s', color: '#000',
+          padding: 0, transition: `all 0.28s ${G.ease}`, color: '#000',
         }}
       >
         {checked && <IconCheck />}
@@ -464,9 +484,10 @@ function KpiCard({ kpi, actual, onActualChange }: {
 
   return (
     <div style={{
-      background: status !== 'none' ? colors.bg : 'rgba(255,255,255,0.03)',
-      border: `1px solid ${status !== 'none' ? colors.border : 'rgba(255,255,255,0.06)'}`,
-      borderRadius: 10, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 5,
+      background: status !== 'none' ? colors.bg : G.fillSoft,
+      border: `1px solid ${status !== 'none' ? colors.border : 'rgba(255,255,255,0.09)'}`,
+      boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)',
+      borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 5,
       transition: 'all 0.2s',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -496,9 +517,10 @@ function KpiCard({ kpi, actual, onActualChange }: {
             style={{
               fontSize: '0.95rem', fontWeight: 600,
               color: status === 'green' ? '#4CAF50' : status === 'yellow' ? T.yellow : status === 'red' ? T.red : T.textSub,
-              background: 'rgba(255,255,255,0.03)',
-              border: `1px solid ${focused ? T.borderGreen : 'rgba(255,255,255,0.06)'}`,
-              borderRadius: 6, padding: '4px 8px', width: '100%',
+              background: 'rgba(0,0,0,0.22)',
+              border: `1px solid ${focused ? 'color-mix(in srgb, var(--color-accent) 60%, transparent)' : 'rgba(255,255,255,0.1)'}`,
+              boxShadow: focused ? '0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent), inset 0 1px 2px rgba(0,0,0,0.3)' : 'inset 0 1px 2px rgba(0,0,0,0.3)',
+              borderRadius: 10, padding: '5px 10px', width: '100%',
               outline: 'none', fontFamily: 'inherit', transition: 'all 0.15s',
             }}
           />
@@ -532,11 +554,11 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
 
   return (
     <div ref={phaseRef} style={{
-      background: T.card, border: `1px solid ${phaseComplete ? T.borderGreen : T.border}`,
-      borderRadius: 14, overflow: 'hidden',
-      backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-      boxShadow: '0 2px 12px rgba(0,0,0,0.3)',
-      transition: 'border-color 0.2s, box-shadow 0.2s',
+      background: G.fill, border: `1px solid ${phaseComplete ? 'color-mix(in srgb, var(--color-accent) 45%, transparent)' : G.border}`,
+      borderRadius: 26, overflow: 'hidden',
+      backdropFilter: G.blur,
+      boxShadow: `${G.edge}, ${G.drop}`,
+      transition: `border-color 0.3s ${G.ease}, box-shadow 0.3s ${G.ease}`,
     }}>
       {/* header */}
       <button
@@ -546,17 +568,18 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
         aria-expanded={open}
         style={{
           width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '18px 20px', background: hov ? T.cardHover : 'transparent',
+          padding: '20px 22px', background: hov ? 'rgba(255,255,255,0.045)' : 'transparent',
           border: 'none', cursor: 'pointer', textAlign: 'left', gap: 12,
           fontFamily: 'inherit', transition: 'background 0.15s',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span style={{
-            width: 40, height: 40, borderRadius: 11, flexShrink: 0,
-            background: phaseComplete ? 'var(--bg-elevated)' : T.greenDim,
-            border: `1px solid ${phaseComplete ? '#52525b' : T.borderGreen}`,
-            color: T.green, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            width: 42, height: 42, borderRadius: 14, flexShrink: 0,
+            background: phaseComplete ? G.tint : G.fill,
+            border: `1px solid ${phaseComplete ? 'color-mix(in srgb, var(--color-accent) 50%, transparent)' : G.border}`,
+            boxShadow: G.edge,
+            color: 'var(--color-accent-text, #d5e9f0)', display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>{icon}</span>
           <div>
             <div style={{ fontSize: '1.0625rem', fontWeight: 600, color: T.text, lineHeight: 1.3 }}>
@@ -568,8 +591,8 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
           {phaseComplete && (
             <span style={{
-              fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
-              background: T.greenDim, color: T.green, border: `1px solid ${T.borderGreen}`,
+              fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 999,
+              background: G.tint, color: '#fff', border: '1px solid color-mix(in srgb, var(--color-accent) 45%, transparent)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
               textTransform: 'uppercase', letterSpacing: '0.3px',
             }}>{t("complete")}</span>
           )}
@@ -583,17 +606,18 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
       </button>
 
       {/* progress bar */}
-      <div style={{ height: 3, background: 'rgba(255,255,255,0.04)' }}>
+      <div style={{ height: 4, background: 'rgba(255,255,255,0.07)', margin: '0 22px', borderRadius: 999, overflow: 'hidden' }}>
         <div style={{
           height: '100%', width: `${pct}%`,
-          background: `linear-gradient(to right, ${T.green}, #52525b)`,
-          transition: 'width 0.4s ease', borderRadius: '0 2px 2px 0',
+          background: `linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 70%, white), ${T.green})`,
+          boxShadow: '0 0 10px color-mix(in srgb, var(--color-accent) 60%, transparent)',
+          transition: `width 0.5s ${G.ease}`, borderRadius: 999,
         }} />
       </div>
 
       {/* body */}
       {open && (
-        <div style={{ padding: '0 20px 22px', display: 'flex', flexDirection: 'column', gap: 20, borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+        <div style={{ padding: '0 22px 24px', display: 'flex', flexDirection: 'column', gap: 20, borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: 12 }}>
           {/* Feature 3: Contextual description */}
           {contextDescription && (
             <p style={{ fontSize: '0.9rem', color: T.textSub, lineHeight: 1.65, margin: '14px 0 0' }}>
@@ -660,12 +684,15 @@ function BtnGhost({ onClick, disabled, title, children, onGrain }: {
     <button onClick={onClick} disabled={disabled} title={title}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        fontSize: 12, fontWeight: 500, padding: '7px 14px', borderRadius: 8,
-        border: onGrain ? `1px solid ${h && !disabled ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.28)'}` : `1px solid ${h && !disabled ? T.borderGreen : T.border}`,
-        background: onGrain ? (h && !disabled ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.12)') : 'transparent',
-        color: onGrain ? '#fff' : (h && !disabled ? T.green : T.textSub),
+        fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
+        border: `1px solid ${h && !disabled ? (onGrain ? 'rgba(255,255,255,0.5)' : G.borderHi) : (onGrain ? 'rgba(255,255,255,0.32)' : G.border)}`,
+        background: h && !disabled ? G.fillHover : G.fill,
+        backdropFilter: onGrain ? 'blur(16px) saturate(160%)' : undefined,
+        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
+        transform: h && !disabled ? 'translateY(-1px)' : 'none',
+        color: h && !disabled ? '#fff' : (onGrain ? '#fff' : 'rgba(255,255,255,0.86)'),
         cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
-        transition: 'all 0.15s', opacity: disabled ? 0.35 : 1, whiteSpace: 'nowrap',
+        transition: `all 0.28s ${G.ease}`, opacity: disabled ? 0.35 : 1, whiteSpace: 'nowrap',
       }}>{children}</button>
   );
 }
@@ -675,11 +702,13 @@ function BtnAivory({ onClick, children }: { onClick: () => void; children: React
   return (
     <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        fontSize: 12, fontWeight: 500, padding: '7px 14px', borderRadius: 8,
-        border: `1px solid ${h ? '#52525b' : T.purpleBorder}`,
-        background: h ? 'rgba(255,255,255,0.06)' : T.purpleDim,
-        color: T.purple, cursor: 'pointer', fontFamily: 'inherit',
-        transition: 'all 0.15s', whiteSpace: 'nowrap',
+        fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
+        border: `1px solid ${h ? 'color-mix(in srgb, var(--color-accent) 65%, transparent)' : 'color-mix(in srgb, var(--color-accent) 40%, transparent)'}`,
+        background: h ? 'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 55%, transparent), color-mix(in srgb, var(--color-accent) 24%, transparent))' : G.tint,
+        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
+        transform: h ? 'translateY(-1px)' : 'none',
+        color: '#fff', cursor: 'pointer', fontFamily: 'inherit',
+        transition: `all 0.28s ${G.ease}`, whiteSpace: 'nowrap',
       }}>{children}</button>
   );
 }
@@ -689,11 +718,13 @@ function BtnComplete({ active, onClick, children }: { active: boolean; onClick: 
   return (
     <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        fontSize: 12, fontWeight: 500, padding: '7px 14px', borderRadius: 8,
-        border: `1px solid ${active || h ? T.borderGreen : T.border}`,
-        background: active ? T.greenDim : 'transparent',
-        color: active || h ? T.green : T.textSub,
-        cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
+        fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
+        border: `1px solid ${active ? 'color-mix(in srgb, var(--color-accent) 55%, transparent)' : h ? G.borderHi : G.border}`,
+        background: active ? G.tint : h ? G.fillHover : G.fill,
+        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
+        transform: h && !active ? 'translateY(-1px)' : 'none',
+        color: active || h ? '#fff' : 'rgba(255,255,255,0.86)',
+        cursor: 'pointer', fontFamily: 'inherit', transition: `all 0.28s ${G.ease}`,
       }}>{children}</button>
   );
 }
@@ -708,13 +739,14 @@ function BtnPrimary({ onClick, disabled, loading, children, onGrain }: {
     <button onClick={onClick} disabled={disabled}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        background: onGrain ? '#fff' : disabled ? T.green : `linear-gradient(to bottom, ${h ? 'var(--color-accent-hover-start)' : 'var(--color-accent-soft)'}, ${h ? 'var(--color-accent-hover-end)' : 'var(--color-accent)'})`,
-        color: onGrain ? '#1b1038' : 'var(--color-on-accent)', border: 'none', borderRadius: 9,
-        padding: '9px 22px', fontSize: '0.8125rem', fontWeight: 600,
+        background: h && !disabled ? G.litHover : G.lit,
+        color: onGrain ? '#1b1038' : '#0b0b0d', border: '1px solid rgba(255,255,255,0.7)', borderRadius: 999,
+        transform: h && !disabled ? 'translateY(-1px)' : 'none',
+        padding: '10px 24px', fontSize: '0.8125rem', fontWeight: 600,
         fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer',
         display: 'flex', alignItems: 'center', gap: 8,
-        transition: 'all 0.15s', opacity: disabled ? 0.6 : 1,
-        boxShadow: disabled || onGrain ? 'none' : 'inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 14px rgb(from var(--color-accent) r g b / 0.25)',
+        transition: `all 0.28s ${G.ease}`, opacity: disabled ? 0.6 : 1,
+        boxShadow: `inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 ${h ? 12 : 8}px 24px -8px rgba(156,199,214,${h ? 0.7 : 0.55}), 0 1px 2px rgba(0,0,0,0.3)`,
       }}>
       {loading && (
         <span style={{
@@ -734,11 +766,13 @@ function BtnSecondary({ onClick, children }: { onClick: () => void; children: Re
     <button onClick={onClick}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        fontSize: 12, fontWeight: 500, padding: '8px 16px', borderRadius: 8,
-        border: `1px solid ${h ? 'rgb(from var(--color-accent) r g b / 0.35)' : 'rgba(255,255,255,0.08)'}`,
-        background: h ? 'rgb(from var(--color-accent) r g b / 0.08)' : 'rgba(255,255,255,0.02)',
-        color: h ? T.green : T.textSub,
-        cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
+        fontSize: 12, fontWeight: 600, padding: '9px 18px', borderRadius: 999,
+        border: `1px solid ${h ? G.borderHi : G.border}`,
+        background: h ? G.fillHover : G.fill,
+        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
+        transform: h ? 'translateY(-1px)' : 'none',
+        color: h ? '#fff' : 'rgba(255,255,255,0.86)',
+        cursor: 'pointer', fontFamily: 'inherit', transition: `all 0.28s ${G.ease}`,
       }}
     >{children}</button>
   );
@@ -930,15 +964,11 @@ function EmptyState({ generating, error, onGenerate, router }: {
   const t = useTranslations("roadmap");
   return (
     <div style={{
-      background: [
-        'radial-gradient(ellipse 80% 100% at 15% 0%, rgb(from var(--color-accent) r g b / 0.06) 0%, transparent 55%)',
-        'radial-gradient(ellipse 70% 90% at 90% 100%, rgba(156, 199, 214,0.04) 0%, transparent 55%)',
-        `linear-gradient(160deg, ${T.cardSolid} 0%, #1e1d1a 100%)`,
-      ].join(', '),
-      border: '1px solid rgba(255,255,255,0.06)', borderRadius: 18,
-      padding: '40px 32px', display: 'flex', flexDirection: 'column',
+      background: G.fill, backdropFilter: G.blur,
+      border: `1px solid ${G.border}`, borderRadius: 28,
+      padding: '44px 34px', display: 'flex', flexDirection: 'column',
       alignItems: 'center', textAlign: 'center', gap: 16,
-      boxShadow: '0 8px 28px rgba(0,0,0,0.3)',
+      boxShadow: `${G.edge}, ${G.drop}`,
     }}>
       {/* illustration */}
       <svg width="200" height="66" viewBox="0 0 200 66" fill="none" aria-hidden>
@@ -976,8 +1006,8 @@ function EmptyState({ generating, error, onGenerate, router }: {
 
       <div style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9,
-        padding: '14px 18px', background: 'rgba(255,255,255,0.02)',
-        border: '1px solid rgba(255,255,255,0.05)', borderRadius: 12,
+        padding: '14px 18px', background: G.fillSoft,
+        border: '1px solid rgba(255,255,255,0.09)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)', borderRadius: 18,
         maxWidth: 420, width: '100%',
       }}>
         <span style={{ fontSize: '0.75rem', color: T.textMuted, lineHeight: 1.5 }}>
@@ -1179,7 +1209,8 @@ export default function RoadmapPage() {
   );
 
   return (
-    <div className="font-manrope" style={{ height: '100%', overflowY: 'auto', background: T.bg, color: T.text, fontFamily: font }}>
+    <div className="font-manrope" style={{ height: '100%', overflowY: 'auto', color: T.text, fontFamily: font,
+      background: 'radial-gradient(900px 520px at 88% -8%, rgba(156,199,214,0.20), transparent 65%), radial-gradient(760px 520px at -8% 30%, rgba(229,154,118,0.12), transparent 65%), radial-gradient(820px 620px at 62% 108%, rgba(124,112,210,0.13), transparent 65%), var(--bg-main)' }}>
       {routingNotice !== null && (
         <ContinuedFromConsole summary={routingNotice} onDismiss={() => setRoutingNotice(null)} />
       )}
@@ -1224,13 +1255,13 @@ export default function RoadmapPage() {
             value={locale}
             onChange={(e) => setLocale(e.target.value as 'en' | 'id')}
             style={{
-              background: 'rgba(255,255,255,0.05)',
-              border: `1px solid ${T.border}`,
-              borderRadius: 6,
+              background: G.fill, boxShadow: G.edge,
+              border: `1px solid ${G.border}`,
+              borderRadius: 999,
               color: T.text,
               fontSize: '0.8125rem',
               fontFamily: font,
-              padding: '6px 10px',
+              padding: '7px 14px',
               cursor: 'pointer',
             }}
           >
@@ -1331,10 +1362,10 @@ export default function RoadmapPage() {
             {/* bottom action row */}
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              gap: 16, flexWrap: 'wrap', padding: '18px 20px',
-              background: T.card, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-              border: `1px solid ${T.border}`, borderRadius: 12,
-              boxShadow: '0 2px 12px rgba(0,0,0,0.25)',
+              gap: 16, flexWrap: 'wrap', padding: '18px 22px',
+              background: G.fill, backdropFilter: G.blur,
+              border: `1px solid ${G.border}`, borderRadius: 26,
+              boxShadow: `${G.edge}, ${G.drop}`,
             }}>
               <span style={{ fontSize: 13, color: T.textMuted, flex: 1, minWidth: 180 }}>
                 {t("bottomHint")}
