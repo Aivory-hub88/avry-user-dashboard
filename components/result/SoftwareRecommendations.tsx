@@ -39,7 +39,11 @@ export default function SoftwareRecommendations({
               </div>
               <p className={styles.reason}>{r.reason}</p>
               <a href={r.vendorUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
-                {r.vendorUrl.replace('https://', '')} ↗
+                <svg className={styles.linkIcon} width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6.5 9.5a3 3 0 0 0 4.24 0l2.26-2.26a3 3 0 0 0-4.24-4.24L7.5 4.26" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M9.5 6.5a3 3 0 0 0-4.24 0L3 8.76a3 3 0 0 0 4.24 4.24l1.26-1.26" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>{r.vendorUrl.replace('https://', '')}</span>
               </a>
             </div>
           </li>

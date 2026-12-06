@@ -22,8 +22,8 @@ interface ScoreRingProps {
 const SIZE = 280
 const CENTER = SIZE / 2
 const OUTER_RADIUS = 128
-const RING_STEP = 15
-const TICK_LEN = 9
+const RING_STEP = 13
+const TICK_LEN = 8
 const TICK_PITCH = 7
 
 // One hue per dimension, each paired with a lighter end so the lit part of the ring has a sweep.
@@ -57,15 +57,13 @@ export default function ScoreRing({ score, maturityLevel, dimensions, isPrintMod
   // 0 -> 1 sweep that fills the ticks; jumps straight to 1 for print and reduced motion.
   const [progress, setProgress] = useState(isPrintMode ? 1 : 0)
   useEffect(() => {
-    if (isPrintMode || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setProgress(1)
-      return
-    }
+    if (isPrintMode) return
+    // Reduced motion: same loop, zero duration, so the first frame lands on the final state.
+    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 1300
     let raf = 0
     const start = performance.now() + 60
-    const DURATION = 1300
     const tick = (now: number) => {
-      const t = Math.max(0, Math.min(1, (now - start) / DURATION))
+      const t = duration === 0 ? 1 : Math.max(0, Math.min(1, (now - start) / duration))
       setProgress(t)
       if (t < 1) raf = requestAnimationFrame(tick)
     }
@@ -82,7 +80,7 @@ export default function ScoreRing({ score, maturityLevel, dimensions, isPrintMod
     ? `Skor: ${composite} dari 100, kematangan ${maturityLevel}`
     : `Score: ${composite} out of 100, ${maturityLevel} maturity`
 
-  const chipWidth = Math.max(64, maturityLevel.length * 7.4 + 24)
+  const chipWidth = Math.max(60, maturityLevel.length * 6.4 + 22)
 
   return (
     <div className={styles.container}>
@@ -114,13 +112,13 @@ export default function ScoreRing({ score, maturityLevel, dimensions, isPrintMod
                   className={styles.tickOn}
                   d={ticksPath(radius, count, 0, lit)}
                   stroke={isPrintMode ? PRINT_GREYS[i % PRINT_GREYS.length] : `url(#${uid}-g${i})`}
-                  style={isPrintMode ? undefined : { filter: `drop-shadow(0 0 4px ${color}80)` }}
+                  
                 />
               )}
             </g>
           )
         })}
-        <text className={styles.centerScore} x={CENTER} y={CENTER - 7} fill={isPrintMode ? '#3d3d3d' : undefined}>
+        <text className={styles.centerScore} x={CENTER} y={CENTER - 16} fill={isPrintMode ? '#3d3d3d' : undefined}>
           {composite}
         </text>
         <rect
@@ -143,7 +141,7 @@ export default function ScoreRing({ score, maturityLevel, dimensions, isPrintMod
             <li key={d.key} className={styles.legendItem}>
               <span
                 className={styles.legendDot}
-                style={isPrintMode ? { background: PRINT_GREYS[i % PRINT_GREYS.length] } : { background: PALETTE[i % PALETTE.length][0], boxShadow: `0 0 8px ${PALETTE[i % PALETTE.length][0]}99` }}
+                style={isPrintMode ? { background: PRINT_GREYS[i % PRINT_GREYS.length] } : { background: PALETTE[i % PALETTE.length][0], }}
               />
               <span className={styles.legendLabel}>{d.label}</span>
               <span className={styles.legendScore}>{Math.round(clamp(d.score))}</span>

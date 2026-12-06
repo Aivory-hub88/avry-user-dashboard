@@ -27,6 +27,7 @@ import DataQuality from '@/components/diagnostics/DataQuality'
 import EvidenceGaps from '@/components/diagnostics/EvidenceGaps'
 import SoftwareRecommendations from '@/components/result/SoftwareRecommendations'
 import { buildNetVerdict } from '@/lib/netVerdict'
+import { Emphasis } from '@/components/result/Emphasis'
 import { buildPlanComparison } from '@/lib/planComparison'
 import { hasRunningCost } from '@/lib/runningCost'
 import { formatRoi } from '@/lib/roiDisplay'
@@ -35,9 +36,7 @@ import { unpricedCount, pricedOnlyTag } from '@/lib/pricedCostsOnly'
 import { buildProcessIncrements, formatIncrementsSummary } from '@/lib/processIncrements'
 
 import { splitBold } from '@/lib/boldMarkup'
-import { STARTER_PACKAGE_PRICE_USD } from '@/lib/tiers'
 import SectionNavRail from '@/components/result/SectionNavRail'
-import AdvisoryContactModal from '@/components/result/AdvisoryContactModal'
 import {
   formatLocalAmount,
   formatPercent,
@@ -132,7 +131,6 @@ export default function FinalResultPage() {
 
   const [isExportingPdf, setIsExportingPdf] = useState(false)
   const [isGeneratingBlueprint, setIsGeneratingBlueprint] = useState(false)
-  const [isAdvisoryModalOpen, setIsAdvisoryModalOpen] = useState(false)
   const [blueprintPercent, setBlueprintPercent] = useState(0)
   const [blueprintElapsedSec, setBlueprintElapsedSec] = useState(0)
   const blueprintTickRef = useRef<NodeJS.Timeout | null>(null)
@@ -683,9 +681,9 @@ export default function FinalResultPage() {
         {/* ── Executive Operational Diagnosis — same narrative the PDF renders ── */}
         <div id="section-executive-diagnosis" className={styles.card}>
           <h2 className={styles.sectionLabel}>{locale === 'id' ? 'Diagnosis Operasional Eksekutif' : 'Executive Operational Diagnosis'}</h2>
-          <p className={styles.verdictNarrative}>{verdictNarrative}</p>
+          <p className={styles.verdictNarrative}><Emphasis text={verdictNarrative} /></p>
           {weakestConsequenceNarrative && (
-            <p className={styles.consequenceNarrative}>{weakestConsequenceNarrative}</p>
+            <p className={styles.consequenceNarrative}><Emphasis text={weakestConsequenceNarrative} /></p>
           )}
           {weakestConsequenceChain && (
             <div className={styles.consequenceChain}>
@@ -703,18 +701,18 @@ export default function FinalResultPage() {
                 <span className={styles.verdictMoveNum}>{String(i + 1).padStart(2, '0')}</span>
                 <div className={styles.verdictMoveBody}>
                   <span className={styles.verdictMoveTitle}>{move.title}</span>
-                  <p className={styles.verdictMoveText}>{move.body}</p>
+                  <p className={styles.verdictMoveText}><Emphasis text={move.body} /></p>
                 </div>
               </div>
             ))}
           </div>
           {/* C5 — single folded constraint (only when exactly 1 risk). */}
           {foldedConstraint && (
-            <p className={styles.foldedConstraint}>{foldedConstraint}</p>
+            <p className={styles.foldedConstraint}><Emphasis text={foldedConstraint} /></p>
           )}
           <div className={styles.executiveInsight}>
             <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Wawasan Eksekutif' : 'Executive Insight'}</span>
-            {diagnosisInsight}
+            <Emphasis text={String(diagnosisInsight)} />
           </div>
         </div>
 
@@ -730,7 +728,7 @@ export default function FinalResultPage() {
             <>
               {(llmView.narrative_summary || llmView.narrative) && (
                 <p className={styles.aiNarrative}>
-                  {llmView.narrative_summary || llmView.narrative}
+                  <Emphasis text={String(llmView.narrative_summary || llmView.narrative)} />
                 </p>
               )}
               <div className={styles.aiGrid}>
@@ -739,7 +737,7 @@ export default function FinalResultPage() {
                     <h3 className={styles.aiColLabel}>{locale === 'id' ? 'Kekuatan' : 'Strengths'}</h3>
                     <ul className={styles.aiList}>
                       {llmView.strengths.slice(0, 5).map((s: string, i: number) => (
-                        <li key={i}>{s}</li>
+                        <li key={i}><Emphasis text={String(s)} /></li>
                       ))}
                     </ul>
                   </div>
@@ -751,7 +749,7 @@ export default function FinalResultPage() {
                       <h3 className={styles.aiColLabel}>{locale === 'id' ? 'Kendala utama' : 'Primary constraints'}</h3>
                       <ul className={styles.aiList}>
                         {constraints.slice(0, 5).map((s: string, i: number) => (
-                          <li key={i}>{s}</li>
+                          <li key={i}><Emphasis text={String(s)} /></li>
                         ))}
                       </ul>
                     </div>
@@ -764,7 +762,7 @@ export default function FinalResultPage() {
                       <h3 className={styles.aiColLabel}>{locale === 'id' ? 'Peluang transformasi' : 'Transformation opportunities'}</h3>
                       <ul className={styles.aiList}>
                         {opps.slice(0, 5).map((s: string, i: number) => (
-                          <li key={i}>{s}</li>
+                          <li key={i}><Emphasis text={String(s)} /></li>
                         ))}
                       </ul>
                     </div>
@@ -824,9 +822,9 @@ export default function FinalResultPage() {
         {planCard && (
           <div id="section-aivory-plan" className={styles.card}>
             <h2 className={styles.sectionLabel}>{planCard.heading}</h2>
-            <p className={styles.planWhat}><strong>{planCard.recommendation}</strong></p>
-            <p className={styles.planWhat}>{planCard.optionLine}</p>
-            {planCard.valueLine && <p className={styles.planWhat}>{planCard.valueLine}</p>}
+            <p className={styles.planWhat}><Emphasis text={planCard.recommendation} /></p>
+            <p className={styles.planWhat}><Emphasis text={planCard.optionLine} /></p>
+            {planCard.valueLine && <p className={styles.planWhat}><Emphasis text={planCard.valueLine} /></p>}
             <p className={styles.planWhat}>{planCard.whatItIs}</p>
             <div className={styles.planGrid}>
               {planCard.rows.map((row) => (
@@ -840,7 +838,7 @@ export default function FinalResultPage() {
                     <div><dt>{planCard.labels.includes}</dt><dd>{row.includes}</dd></div>
                     <div><dt>{planCard.labels.price}</dt><dd>{row.price}</dd></div>
                     <div><dt>{planCard.labels.yearly}</dt><dd>{row.yearly}</dd></div>
-                    <div><dt>{planCard.labels.share}</dt><dd style={{ fontWeight: 700 }}>{row.share}</dd></div>
+                    {row.share && <div className={styles.planWhy}><dt>{planCard.labels.share}</dt><dd><Emphasis text={row.share} /></dd></div>}
                   </dl>
                 </div>
               ))}
@@ -898,7 +896,7 @@ export default function FinalResultPage() {
           )}
           <div className={styles.executiveInsight}>
             <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Wawasan Eksekutif' : 'Executive Insight'}</span>
-            {opportunitiesInsight}
+            <Emphasis text={String(opportunitiesInsight)} />
           </div>
 
           {/* ── Recommended Training Program — PDF parity ──
@@ -1286,9 +1284,9 @@ export default function FinalResultPage() {
                   ))}
                 </div>
                 <span className={styles.scenarioNote}>
-                  {locale === 'id'
+                  <Emphasis text={locale === 'id'
                     ? `Kisaran mencerminkan efisiensi otomasi 50%–90%; skenario dasar menggunakan ${Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}%. NPV dan payback adalah angka utama; ROI adalah pendamping dan bisa sangat tinggi karena dihitung atas biaya yang bisa diberi harga saja.`
-                    : `Range reflects 50%–90% automation efficiency; base case uses ${Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}%. NPV and payback are the headline; ROI is the companion and can be very high because it is computed over the costs that could be priced.`}
+                    : `Range reflects 50%–90% automation efficiency; base case uses ${Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}%. NPV and payback are the headline; ROI is the companion and can be very high because it is computed over the costs that could be priced.`} />
                 </span>
                 {/* Only when a running cost exists AND the headline is not already net: otherwise there is no gross figure
                     to bridge to, and saying the scenarios are "net of running costs" would describe a cost that is not there. */}
@@ -1752,15 +1750,7 @@ export default function FinalResultPage() {
                   <path d="M3 8h10M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              <span className={styles.blueprintPrice}>{locale === 'id' ? `Termasuk dalam paket mulai $${STARTER_PACKAGE_PRICE_USD}` : `Included in packages from $${STARTER_PACKAGE_PRICE_USD}`}</span>
             </div>
-            <button
-              type="button"
-              className={styles.advisoryLink}
-              onClick={() => setIsAdvisoryModalOpen(true)}
-            >
-              {locale === 'id' ? 'Ingin penjelasan langsung? Bicara dengan tim advisory kami' : 'Prefer a guided walkthrough? Talk to our advisory team'}
-            </button>
           </div>
         </div>
 
@@ -1769,12 +1759,6 @@ export default function FinalResultPage() {
       <SectionNavRail sections={navSections} locale={locale} />
       </div>
 
-      <AdvisoryContactModal
-        open={isAdvisoryModalOpen}
-        onClose={() => setIsAdvisoryModalOpen(false)}
-        companyName={context.company}
-        locale={locale}
-      />
     </div>
   )
 }

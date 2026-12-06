@@ -1275,7 +1275,7 @@
 .scenarioCellLow .scenarioCellLabel, .scenarioCellLow .scenarioCellValue { color: #ffc46b; }
 .scenarioCellBase {
   background: linear-gradient(160deg, rgb(from var(--color-accent-report) r g b / 0.2), rgb(from var(--color-accent-report) r g b / 0.04) 75%);
-  border: 0; box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(from var(--color-accent-report) r g b / 0.38), 0 12px 28px -16px rgb(from var(--color-accent-report) r g b / 0.5);
+  border: 0; box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(from var(--color-accent-report) r g b / 0.38);
 }
 .scenarioCellHigh {
   background: linear-gradient(160deg, rgb(120 170 255 / 0.18), rgb(120 170 255 / 0.04) 75%);
@@ -1305,7 +1305,7 @@
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   font-size: 0.95rem; font-weight: 650; color: #f5f5f7; line-height: 1;
   background: linear-gradient(180deg, rgb(from var(--color-accent-report) r g b / 0.55), rgb(from var(--color-accent-report) r g b / 0.2));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 6px 14px -6px rgb(from var(--color-accent-report) r g b / 0.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
 }
 
 .planGrid { gap: 12px; }
@@ -1317,10 +1317,39 @@
 .planOptionUsed {
   border: 0;
   background: linear-gradient(160deg, rgb(from var(--color-accent-report) r g b / 0.2), rgb(from var(--color-accent-report) r g b / 0.04) 70%);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(from var(--color-accent-report) r g b / 0.4), 0 14px 32px -18px rgb(from var(--color-accent-report) r g b / 0.55);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(from var(--color-accent-report) r g b / 0.4);
 }
 .planBadge { font-size: 0.78rem; font-weight: 600; padding: 4px 12px; background: rgb(from var(--color-accent-report) r g b / 0.28); box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.3); }
 .planFacts dt { font-size: 0.8rem; opacity: 0.58; }
 .planFacts dd { font-size: 0.95rem; }
 
 .scenarioCellValue { white-space: nowrap; font-size: clamp(1.1rem, 2.4vw, 1.55rem); }
+
+/* Prose hierarchy: light connective text, heavier key figures (see components/result/Emphasis). */
+.verdictNarrative, .consequenceNarrative, .aiNarrative, .foldedConstraint, .planWhat {
+  font-weight: 400;
+  color: rgb(245 245 247 / 0.7);
+}
+.planFacts dd { font-weight: 450; color: rgb(245 245 247 / 0.86); }
+.planWhy {
+  margin-top: 6px; padding-top: 14px;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.1);
+}
+.planWhy dd { font-size: 0.95rem; line-height: 1.5; font-weight: 400; color: rgb(245 245 247 / 0.72); }
+
+.executiveInsight, .verdictMoveText, .aiList li, .scenarioNote { font-weight: 400; color: rgb(245 245 247 / 0.68); }
+.verdictMoveTitle { font-weight: 650; color: #f5f5f7; }
+
+/* Blueprint CTA: one centred column, button then its two captions on the same axis. */
+.blueprintCtaRight { align-items: stretch; width: 340px; gap: 14px; text-align: center; }
+.blueprintCtaActions { flex-direction: column; gap: 12px; }
+.blueprintCtaActions .generateBlueprintButton { width: 100%; }
+.blueprintPrice { white-space: normal; text-align: center; color: rgb(245 245 247 / 0.62); }
+.advisoryLink { white-space: normal; text-wrap: balance; text-align: center; color: rgb(245 245 247 / 0.62); line-height: 1.45; }
+.advisoryLink:hover { color: #f5f5f7; }
+@media (max-width: 768px) {
+  .blueprintCtaRight { width: 100%; }
+}
+.blueprintCtaRight { width: auto; }
+.blueprintCtaActions .generateBlueprintButton { width: auto; }
+@media (max-width: 768px) { .blueprintCtaActions .generateBlueprintButton { width: 100%; } }
