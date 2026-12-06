@@ -4,6 +4,7 @@ import { Inter_Tight, Nunito, Manrope } from "next/font/google"
 import Sidebar from "@/components/shared/Sidebar"
 import { MobileNavProvider, MobileTopBar } from "@/components/shared/MobileNav"
 import ClientShell from "@/components/ClientShell"
+import TourHost from "@/components/tour/TourHost"
 import SessionExpiredNotice from "@/components/SessionExpiredNotice"
 import LocaleWrapper from "@/components/LocaleWrapper"
 import DashboardEntryGate from "@/components/routing/dashboard-entry-gate"
@@ -69,6 +70,7 @@ export default function RootLayout({
                       </div>
                     </MobileNavProvider>
                     <ClientShell />
+                    <TourHost />
                     <UpgradeModal />
                     <SessionExpiredNotice />
                   </DashboardEntryGate>
