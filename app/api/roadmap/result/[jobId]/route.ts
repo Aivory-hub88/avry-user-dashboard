@@ -16,6 +16,7 @@ import { NextRequest } from 'next/server'
 import { SERVICES } from '@/config/services'
 import { parseRoadmapContent, buildFallbackRoadmap } from '@/lib/roadmapGeneration'
 import { requireFeatureBought } from '@/lib/featureUses'
+import { bridgeCallerHeadersFor } from '@/lib/bridgeCaller'
 
 export const maxDuration = 30
 
@@ -37,6 +38,7 @@ export async function GET(
   try {
     response = await fetch(`${SERVICES.VPS_BRIDGE}/roadmap/result/${encodeURIComponent(jobId)}`, {
       method: 'GET',
+      headers: bridgeCallerHeadersFor(request),
     })
   } catch (error) {
     console.error('[API] VPS Bridge unreachable (roadmap result poll):', error instanceof Error ? error.message : error)
