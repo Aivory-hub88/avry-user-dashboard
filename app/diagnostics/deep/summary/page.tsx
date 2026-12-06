@@ -103,7 +103,11 @@ export default function SummaryPage() {
         Object.assign(flattenedAnswers, phaseData[phaseId]?.responses ?? {})
       }
       flattenedAnswers['companyName'] = companyName
-      const { scores } = buildDiagnosticContext(flattenedAnswers, { spreadsheetQuality })
+      const { scores } = buildDiagnosticContext(flattenedAnswers, {
+        spreadsheetQuality,
+        hasWebsite: !!normalizeWebsiteInput(websiteUrl),
+        hasDocument: !!documentText.trim(),
+      })
       const phasesWithContext = {
         ...phases,
         // Read by vps-bridge lib/diagnosticQueue.js (splitReportContext);

@@ -5,6 +5,7 @@
 import type { Contradiction } from '@/lib/diagnosticContradictions'
 import type { FigureOriginItem } from '@/lib/figureOrigins'
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
+import type { EvidenceGap } from '@/lib/evidenceGaps'
 
 export interface DiagnosticField {
   id: string
@@ -552,6 +553,11 @@ export interface DiagnosticContext {
    * figure uses it. Absent when nothing was attached, and on reports saved before this existed.
    */
   dataQuality?: SpreadsheetQuality
+  /**
+   * What evidence is still missing behind the figures, and what to provide (lib/evidenceGaps.ts). Findings only.
+   * Absent on reports saved before this existed.
+   */
+  evidenceGaps?: EvidenceGap[]
   /** ISO currency code selected by the user (e.g. 'IDR', 'USD') */
   currency?: string
   submittedAt: string
