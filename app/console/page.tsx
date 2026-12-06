@@ -786,7 +786,7 @@ export default function ConsolePage() {
                     (2 rows, grows to 180px), + on the left and send on the right in
                     a toolbar row underneath. The one-row version stays in ChatInput
                     (an ongoing conversation). */}
-                <div className="px-5 pt-[14px] pb-1">
+                <div className="px-5 pt-[14px] pb-1" data-tour="console-composer">
                   <textarea
                     ref={textareaRef}
                     rows={2}

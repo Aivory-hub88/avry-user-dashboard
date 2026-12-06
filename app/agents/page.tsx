@@ -452,6 +452,7 @@ function AgentCard({ agent, deployments, onConfigure, onDisconnect }: { agent: t
 
         <div className="mt-auto pt-5 flex items-center gap-2">
           <button
+            data-tour="agent-configure"
             onClick={onConfigure}
             className="flex-1 py-2 rounded-lg bg-gradient-to-b from-white/[0.09] to-white/[0.03] hover:from-accent/25 hover:to-accent/10 text-white/95 hover:text-white text-[12.5px] font-medium transition-all border border-white/10 hover:border-accent/30 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center gap-2 group/btn"
           >
@@ -647,7 +648,7 @@ function CreditsPill() {
     ? monthlyLeft / credits.allowance < 0.15 && !(credits.extra_balance ?? 0)
     : false;
   return (
-    <div ref={wrapRef} className="relative">
+    <div ref={wrapRef} className="relative" data-tour="agents-credits">
       <button
         type="button"
         title={t('creditsTooltip')}
@@ -765,7 +766,7 @@ export default function AgentsPage() {
         {/* ADR-025 D1: one grid, ordered by department (Aira first, leaders next, shared services last).
             Departments currently hold one agent each, so a grid per department stacked every card on its own row. */}
         <p className="mb-4 text-[12px] text-[#a1a1aa]">{t('departmentsHint')}</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full" data-tour="agents-grid">
           {groupByDepartment(allAgents as Array<{ agentType?: string }>)
             .flatMap((group) => group.items)
             .map((agent, idx) => (

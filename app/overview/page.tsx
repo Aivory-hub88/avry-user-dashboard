@@ -89,7 +89,7 @@ export default function DashboardPage() {
       <h1 className={styles.pageTitle}>{t('title')}</h1>
 
       {/* Left column: overview card (tall anchor) */}
-      <div className={styles.mainContent}>
+      <div className={styles.mainContent} data-tour="ov-usage">
         <OverviewCard
           data={data}
           deepDiagnosticCompleted={deepDiagnosticCompleted}

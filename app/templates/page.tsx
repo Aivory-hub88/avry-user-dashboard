@@ -81,10 +81,12 @@ export default function TemplatesPage() {
 
           <TemplateHero />
 
-          <TemplateSearchBar
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-          />
+          <div data-tour="tpl-search">
+            <TemplateSearchBar
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+            />
+          </div>
 
           <TemplateGrid templates={filteredTemplates} />
         </div>

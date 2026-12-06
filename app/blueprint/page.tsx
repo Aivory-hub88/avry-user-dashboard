@@ -582,7 +582,7 @@ function BlueprintInsightsSection({
   }
 
   return (
-    <section className={styles.insightsSection}>
+    <section className={styles.insightsSection} data-tour="bp-insights">
       <h2 className={styles.insightsSectionTitle}>{t("insightsSectionTitle")}</h2>
 
       {/* Card 1 — Operational Health Score. Reuses the same ScoreRing component as

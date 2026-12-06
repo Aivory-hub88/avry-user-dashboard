@@ -315,7 +315,7 @@ function RoadmapTimeline({ phases, activeIdx, onNodeClick }: {
 }) {
   const t = useTranslations("roadmap");
   return (
-    <div style={{
+    <div data-tour="rm-timeline" style={{
       background: G.fill,
       backdropFilter: G.blur,
       border: `1px solid ${G.border}`,
@@ -562,6 +562,7 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
     }}>
       {/* header */}
       <button
+        data-tour="rm-phase"
         onClick={onToggle}
         onMouseEnter={() => setHov(true)}
         onMouseLeave={() => setHov(false)}

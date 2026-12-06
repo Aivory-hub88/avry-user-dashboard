@@ -1951,6 +1951,7 @@ function WorkflowsPageInner() {
                   // Active workflow — show deactivate button
                   <>
                     <button
+                      data-tour="wf-activate"
                       className={`${styles.activateDropdownBtn} btn-style-b`}
                       onClick={() => setShowActivateDropdown(v => !v)}
                       disabled={activating}
@@ -1998,6 +1999,7 @@ function WorkflowsPageInner() {
                 ) : (
                   // Preview workflow — Activate button
                   <button
+                    data-tour="wf-activate"
                     className={`${styles.activateDropdownBtn} btn-style-a`}
                     onClick={handleActivate}
                     disabled={activating}
@@ -2019,7 +2021,7 @@ function WorkflowsPageInner() {
           )}
 
           {/* Canvas flow — fills remaining space */}
-          <div className={styles.canvasBody}>
+          <div className={styles.canvasBody} data-tour="wf-canvas">
             {/* ── Aivory Copilot — toggle panel ── */}
             <CopilotTogglePanel
               currentSpec={selected ? selected : null}
