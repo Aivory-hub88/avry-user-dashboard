@@ -35,7 +35,7 @@ const STEPS = [
 
 type Box = { top: number; left: number; width: number; height: number }
 const CARD_W = 300
-const GAP = 10
+const GAP = 22
 
 export default function WorkspaceTour({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0)
@@ -111,19 +111,47 @@ export default function WorkspaceTour({ onClose }: { onClose: () => void }) {
       }
     : { width: cardW, left: (vw - cardW) / 2, top: vh / 3 }
 
+  const cardLeft = typeof cardStyle.left === "number" ? cardStyle.left : 0
+  const arrowX = box ? Math.max(22, Math.min(box.left + box.width / 2 - cardLeft, cardW - 22)) : 0
+
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Tour step ${i + 1} of ${STEPS.length}: ${step.title}`}>
+      <style>{`
+        @keyframes tour-pulse { 0% { transform: scale(1); opacity: .9 } 100% { transform: scale(1.07); opacity: 0 } }
+        @keyframes tour-nudge-up { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+        @keyframes tour-nudge-down { 0%,100% { transform: translateY(0) } 50% { transform: translateY(4px) } }
+        .tour-pulse { animation: tour-pulse 1.5s ease-out infinite }
+        .tour-nudge-up { animation: tour-nudge-up 1.1s ease-in-out infinite }
+        .tour-nudge-down { animation: tour-nudge-down 1.1s ease-in-out infinite }
+        @media (prefers-reduced-motion: reduce) { .tour-pulse, .tour-nudge-up, .tour-nudge-down { animation: none } }
+      `}</style>
       <div className="absolute inset-0" onClick={finish} aria-hidden />
       {box ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute rounded-xl ring-2 ring-white/80 transition-all duration-200 ease-out"
-          style={{ top: box.top - 4, left: box.left - 4, width: box.width + 8, height: box.height + 8, boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)" }}
-        />
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute rounded-xl transition-all duration-200 ease-out"
+            style={{ top: box.top - 4, left: box.left - 4, width: box.width + 8, height: box.height + 8, boxShadow: "0 0 0 2px #ffb84d, 0 0 18px 2px #ffb84d, 0 0 0 9999px rgba(0,0,0,0.6)" }}
+          />
+          <div
+            aria-hidden
+            className="tour-pulse pointer-events-none absolute rounded-xl border-2 transition-all duration-200 ease-out"
+            style={{ top: box.top - 4, left: box.left - 4, width: box.width + 8, height: box.height + 8, borderColor: "#ffb84d" }}
+          />
+        </>
       ) : (
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/55" />
       )}
       <div className="glass-pop absolute rounded-2xl border border-white/10 bg-[#202024] p-4 shadow-2xl transition-[top,left,bottom] duration-200 ease-out" style={cardStyle}>
+        {box && (
+          <span aria-hidden className="pointer-events-none absolute transition-[left] duration-200 ease-out" style={{ left: arrowX - 11, ...(below ? { top: -15 } : { bottom: -15 }) }}>
+            <span className={`block ${below ? "tour-nudge-up" : "tour-nudge-down"}`}>
+              <svg width="22" height="16" viewBox="0 0 22 16" style={{ filter: "drop-shadow(0 0 8px #ffb84d)", transform: below ? "none" : "rotate(180deg)" }}>
+                <path d="M11 1.5 20.5 15H1.5L11 1.5Z" fill="#ffb84d" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </span>
+        )}
         <div className="text-[11px] text-white/45">
           {i + 1} of {STEPS.length}
         </div>

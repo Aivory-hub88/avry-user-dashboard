@@ -70,12 +70,12 @@ export default function LogsPage() {
       {loading ? (
         <p className={styles.empty}>{t("loading")}</p>
       ) : failed ? null : items.length === 0 ? (
-        <div className={styles.empty}>
+        <div className={styles.empty} data-tour="logs-empty">
           <p>{t("noLogs")}</p>
           <Link href="/workflows" className={styles.button}>{t("openWorkflows")}</Link>
         </div>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={styles.tableWrap} data-tour="logs-table">
           <table className={styles.table}>
             <thead>
               <tr>

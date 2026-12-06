@@ -56,7 +56,7 @@ export default function BlueprintHeader(props: BlueprintHeaderProps) {
   } = props
 
   return (
-    <div className={styles.headerContainer}>
+    <div className={styles.headerContainer} data-tour="bp-header">
       {showSampleBanner && (
         <div className={styles.sampleBanner}>
           <span className={styles.bannerIcon}>i</span>

@@ -44,7 +44,7 @@ export default function RecentActivity({ events }: RecentActivityProps) {
   const eventList = Array.isArray(events) ? events : []
   
   return (
-    <div className={styles.activityContainer}>
+    <div className={styles.activityContainer} data-tour="ov-activity">
       {/* ADDED: HEADER ROW with icon */}
       <div className={styles.headerRow}>
         <div className={styles.headerIcon}>

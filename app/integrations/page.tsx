@@ -462,7 +462,7 @@ function IntegrationsContent() {
       </div>
 
       {/* ── Your Connections ── */}
-      <div className={styles.section}>
+      <div className={styles.section} data-tour="int-connections">
         <p className={styles.sectionTitle}>{t("connected")}</p>
         {loadingConns ? (
           <p className={styles.emptyMsg}>{tCommon("loading")}...</p>
@@ -525,14 +525,14 @@ function IntegrationsContent() {
       </div>
 
       {/* ── Available Apps ── */}
-      <div className={styles.section}>
+      <div className={styles.section} data-tour="int-apps">
         <p className={styles.sectionTitle}>{t("available")}</p>
         {loadingApps ? (
           <p className={styles.emptyMsg}>{tCommon("loading")}...</p>
         ) : (
           <div className={styles.appGrid}>
             {apps.map(app => (
-              <div key={app.id} className={styles.appCard}>
+              <div key={app.id} className={styles.appCard} data-tour="int-app">
                 <div className={styles.appCardTop}>
                   {app.iconPath ? (
                     <div className={styles.appIcon} data-brand={app.id.toLowerCase()}>

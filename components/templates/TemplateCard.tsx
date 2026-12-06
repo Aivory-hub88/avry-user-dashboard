@@ -7,7 +7,7 @@ import Link from "next/link";
 export default function TemplateCard({ template }: { template: Template }) {
   const t = useTranslations("templates");
   return (
-    <Link href={`/templates/${template.id}`} className="block h-full">
+    <Link href={`/templates/${template.id}`} className="block h-full" data-tour="tpl-card">
       <div className="bg-[var(--bg-elevated)] border border-white/[0.06] rounded-[16px] p-5 flex flex-col h-full transition-all duration-200 group cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.2)] hover:-translate-y-1 hover:border-white/[0.12] hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
       {/* Header: Icons and Bookmark */}
       <div className="flex items-center justify-between mb-3">

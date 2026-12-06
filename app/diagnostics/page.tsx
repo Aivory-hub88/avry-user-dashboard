@@ -88,7 +88,7 @@ function DeepDiagnosticsPage() {
             onDismiss={() => setRoutingNotice(null)}
           />
         )}
-        <header className={styles.pageHeader}>
+        <header className={styles.pageHeader} data-tour="diag-header">
           <h1 className={styles.pageTitle}>{t('title')}</h1>
           <p className={styles.pageDescription}>
             Take our comprehensive deep dive analysis to generate a full business operations report.
@@ -98,6 +98,7 @@ function DeepDiagnosticsPage() {
         <HeroPromptNote />
 
         {/* Deep Diagnostic: one grainy-gradient hero card with the status and the next action */}
+        <div data-tour="diag-hero">
         <GrainHeader world="harbour" className="rounded-[22px] p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
           <div className="relative z-10 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
@@ -123,17 +124,18 @@ function DeepDiagnosticsPage() {
             <div className="flex flex-wrap gap-3 shrink-0">
               {deepDiagnosticCompleted ? (
                 <>
-                  <Link href="/diagnostics/deep/final-result" className={styles.heroPrimary}>View Full Report</Link>
+                  <Link href="/diagnostics/deep/final-result" data-tour="diag-start" className={styles.heroPrimary}>View Full Report</Link>
                   <Link href="/diagnostics/deep" className={styles.heroGhost}>Retake Diagnostic</Link>
                 </>
               ) : deepDiagnosticInProgress ? (
-                <Link href="/diagnostics/deep" className={styles.heroPrimary}>Continue Diagnostic</Link>
+                <Link href="/diagnostics/deep" data-tour="diag-start" className={styles.heroPrimary}>Continue Diagnostic</Link>
               ) : (
-                <Link href="/diagnostics/deep" className={styles.heroPrimary}>{t('startDeep')}</Link>
+                <Link href="/diagnostics/deep" data-tour="diag-start" className={styles.heroPrimary}>{t('startDeep')}</Link>
               )}
             </div>
           </div>
         </GrainHeader>
+        </div>
       </div>
     </div>
   )
