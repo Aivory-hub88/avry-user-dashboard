@@ -3,6 +3,7 @@
  */
 
 import type { Contradiction } from '@/lib/diagnosticContradictions'
+import type { FigureOriginItem } from '@/lib/figureOrigins'
 
 export interface DiagnosticField {
   id: string
@@ -539,6 +540,12 @@ export interface DiagnosticContext {
    * stored before this shipped; consumers treat missing as "none found".
    */
   contradictions?: Contradiction[]
+  /**
+   * Where each input behind the numbers comes from: the user's own answers, a document or
+   * website, or an assumption Aivory filled in (lib/figureOrigins.ts). Findings only. Absent on
+   * contexts stored before this shipped; consumers treat missing as "not shown".
+   */
+  figureOrigins?: FigureOriginItem[]
   /** ISO currency code selected by the user (e.g. 'IDR', 'USD') */
   currency?: string
   submittedAt: string
