@@ -88,6 +88,15 @@ function RoadmapIcon() {
   )
 }
 
+function MailIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2"/>
+      <path d="m22 7-10 6L2 7"/>
+    </svg>
+  )
+}
+
 function WorkflowsIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -203,6 +212,7 @@ const NAV_ICONS: Record<string, React.FC> = {
   workflows: WorkflowsIcon,
   executionLogs: ExecutionLogsIcon,
   integrations: IntegrationsIcon,
+  mail: MailIcon,
   agents: AgentsIcon,
   settings: SettingsIcon,
   home: HomeIcon,
@@ -277,6 +287,7 @@ export default function Sidebar() {
     { key: "workflows",     href: "/workflows", badge: workflowCount > 0 ? workflowCount : null },
     { key: "executionLogs", href: "/logs" },
     { key: "integrations",  href: "/integrations" },
+    { key: "mail",          href: "/mail", label: "Aivory Mail" },
     { key: "templates",     href: "/templates", label: "Automation Templates" },
     { key: "profile",       href: "/overview", label: "Overview" },
   ].filter((item) => canAccessNavKey(accountType, item.key, allowedModules))

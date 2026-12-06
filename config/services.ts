@@ -18,6 +18,12 @@ export const SERVICES = {
   /** Payments Service — handles all Midtrans & wallet operations */
   PAYMENTS: process.env.NEXT_PUBLIC_PAYMENTS_URL || 'http://localhost:3030',
 
+  /** Aivory backend — account, Mail provisioning and other tenant APIs */
+  BACKEND: process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend.aivory.id',
+
+  /** Aivory Mail web app — where domain setup and the inbox live */
+  MAIL_APP: process.env.NEXT_PUBLIC_MAIL_URL || 'https://mail.aivory.uk',
+
   /** VPS Bridge — primary AI gateway (local dev fallback; prod uses VPS_BRIDGE_URL=http://host.docker.internal:3003) */
   VPS_BRIDGE: process.env.VPS_BRIDGE_URL || 'http://localhost:3003',
 

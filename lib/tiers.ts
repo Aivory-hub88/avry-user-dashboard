@@ -98,6 +98,22 @@ export const TIER_ANNUAL_PRODUCT: Readonly<Record<string, string>> = Object.free
 })
 
 /**
+ * Aivory Mail. Prices are what avry-payments charges for these product ids
+ * (`mail_annual`, `mail_extra_*`, `mail_assistant`); the checkout call sends only
+ * the id, so a figure here that differs from the server's is advertised and
+ * never collected. USD, annual unless noted.
+ */
+export const MAIL_ANNUAL_PRICE_USD = 15
+export const MAIL_INCLUDED_MAILBOXES = 15
+export const MAIL_ASSISTANT_MONTHLY_PRICE_USD = 5
+/** Extra mailboxes, bought per year: product id -> mailboxes added and price. */
+export const MAIL_EXTRA_PACKS: ReadonlyArray<{ productId: string; mailboxes: number; price: number }> = Object.freeze([
+  { productId: 'mail_extra_1', mailboxes: 1, price: 0.5 },
+  { productId: 'mail_extra_5', mailboxes: 5, price: 2 },
+  { productId: 'mail_extra_10', mailboxes: 10, price: 5 },
+])
+
+/**
  * One-time Complete Transformation Package (product `ai_fullstack`) — the
  * same $99 the settings page sells, and it includes the first month of the
  * Business plan. Used by the Deep Diagnostic's required-investment estimate.

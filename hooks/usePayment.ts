@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { AuthManager } from '@/lib/authManager'
 import { SERVICES } from '@/config/services'
 import { loadSnap } from '@/lib/midtransSnap'
+import { isMailProduct } from '@/lib/aivoryMail'
 
 /**
  * Shared Midtrans purchase flow — one-time feature unlocks (ai_diagnostic/
@@ -76,8 +77,9 @@ export function usePayment() {
       ].includes(product)
       const isOneTimePurchase = product.startsWith('ai_')
       const isCreditTopUp = product.startsWith('credits_')
+      const isMail = isMailProduct(product)
 
-      if (!isSubscription && !isOneTimePurchase && !isCreditTopUp) {
+      if (!isSubscription && !isOneTimePurchase && !isCreditTopUp && !isMail) {
         throw new Error('Unknown product type')
       }
 
