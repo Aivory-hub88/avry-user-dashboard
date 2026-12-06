@@ -10,17 +10,23 @@
  * itself is not kept; the queued job result is removed after an hour
  * (removeOnComplete age 3600); the saved result lives in dashboard.* per user.
  */
-export const CONSENT_VERSION = '2026-12-06'
+export const CONSENT_VERSION = '2026-12-06.2'
 
 export type ConsentScopes = { website: boolean; document: boolean }
 
 export type ConsentLocale = 'en' | 'id'
 
+export type ConsentIcon = 'read' | 'send' | 'keep'
+
 export interface ConsentCopy {
   title: string
   lead: string
+  /** The three things that matter, one line each. The full wording is in `items`. */
+  highlights: { icon: ConsentIcon; heading: string; body: string }[]
+  detailsLabel: string
   items: { heading: string; body: string }[]
-  check: string
+  legal: string
+  decline: string
   accept: string
   busy: string
   errorSave: string
@@ -31,8 +37,14 @@ export interface ConsentCopy {
 
 export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
   en: {
-    title: 'Before we start: how your data is used',
-    lead: 'The Deep Diagnostic reads what you give it and nothing else. It does not connect to your email, chats, accounts or files.',
+    title: 'Before we start',
+    lead: 'The Deep Diagnostic reads only what you give it. It does not connect to your email, chats, accounts or files.',
+    highlights: [
+      { icon: 'read', heading: 'Only what you share', body: 'Your answers, plus a website or a document if you add them. Both are optional.' },
+      { icon: 'send', heading: 'Written up by an AI provider', body: 'Sent to OpenRouter to write the narrative, possibly outside Indonesia. Your score comes from fixed rules, not the AI.' },
+      { icon: 'keep', heading: 'Yours to delete', body: 'Saved to your account until you ask us to delete it, at hello@aivory.id.' },
+    ],
+    detailsLabel: 'Full details',
     items: [
       {
         heading: 'What is read',
@@ -55,7 +67,8 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
         body: 'You can skip the website and the document, and you can ask us to delete your diagnostic data or withdraw this consent at any time by writing to hello@aivory.id.',
       },
     ],
-    check: 'I have read this and agree that Aivory processes the information I enter in this diagnostic as described.',
+    legal: 'By continuing, you agree that Aivory processes the information you enter in this diagnostic, as described.',
+    decline: 'Not now',
     accept: 'Agree and continue',
     busy: 'Saving…',
     errorSave: 'We could not record your agreement. Please try again.',
@@ -64,8 +77,14 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
     loading: 'Loading…',
   },
   id: {
-    title: 'Sebelum mulai: bagaimana data Anda dipakai',
+    title: 'Sebelum mulai',
     lead: 'Deep Diagnostic hanya membaca apa yang Anda berikan. Ia tidak terhubung ke email, chat, akun, atau file Anda.',
+    highlights: [
+      { icon: 'read', heading: 'Hanya yang Anda bagikan', body: 'Jawaban Anda, ditambah website atau dokumen bila Anda menambahkannya. Keduanya opsional.' },
+      { icon: 'send', heading: 'Narasi ditulis penyedia AI', body: 'Dikirim ke OpenRouter untuk menulis narasi, mungkin di luar Indonesia. Skor Anda berasal dari aturan tetap, bukan AI.' },
+      { icon: 'keep', heading: 'Anda yang menentukan', body: 'Disimpan di akun Anda sampai Anda minta dihapus lewat hello@aivory.id.' },
+    ],
+    detailsLabel: 'Rincian lengkap',
     items: [
       {
         heading: 'Apa yang dibaca',
@@ -88,7 +107,8 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
         body: 'Anda boleh melewati website dan dokumen, dan kapan saja dapat meminta kami menghapus data diagnostik atau mencabut persetujuan ini lewat hello@aivory.id.',
       },
     ],
-    check: 'Saya sudah membaca ini dan setuju Aivory memproses informasi yang saya isi di diagnostik ini sebagaimana dijelaskan.',
+    legal: 'Dengan melanjutkan, Anda setuju Aivory memproses informasi yang Anda isi di diagnostik ini, sebagaimana dijelaskan.',
+    decline: 'Nanti saja',
     accept: 'Setuju dan lanjut',
     busy: 'Menyimpan…',
     errorSave: 'Persetujuan Anda belum bisa kami catat. Silakan coba lagi.',
