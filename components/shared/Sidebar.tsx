@@ -5,7 +5,8 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useEffect, useState, useSyncExternalStore } from "react"
-import { X } from "lucide-react"
+import { CircleHelp, X } from "lucide-react"
+import { START_TOUR_EVENT } from "@/lib/productTours"
 import { useMobileNav } from "./MobileNav"
 import { useTranslations } from "next-intl"
 import { getWorkflowCount } from "@/hooks/useWorkflows"
@@ -348,6 +349,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              data-tour={`nav-${item.key}`}
               onClick={() => setOpen(false)}
               className={`flex items-center rounded-lg text-sm transition-colors cursor-pointer group
                 ${collapsed
@@ -389,6 +391,21 @@ export default function Sidebar() {
         <UserProfile collapsed={collapsed} />
         <div className="px-2">
           <LanguagePill collapsed={collapsed} />
+          <button
+            type="button"
+            data-tour="tour-button"
+            onClick={() => {
+              setOpen(false)
+              window.dispatchEvent(new Event(START_TOUR_EVENT))
+            }}
+            className={`flex w-full items-center rounded-lg text-sm transition-colors cursor-pointer text-zinc-400 hover:text-zinc-100 hover:bg-white/5
+              ${collapsed ? "justify-center w-9 h-9 mx-auto" : "gap-2 px-3 py-2"}
+            `}
+            aria-label="Take a tour of this page"
+          >
+            <CircleHelp className="h-4 w-4" />
+            {!collapsed && <span>Tour</span>}
+          </button>
           <Link
             href="/"
             className={`flex items-center rounded-lg text-sm transition-colors cursor-pointer group

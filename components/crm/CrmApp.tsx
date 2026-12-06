@@ -289,6 +289,7 @@ export default function CrmApp() {
             <span className="relative">
               <button
                 type="button"
+                data-tour="crm-import"
                 onClick={() => setAddMenuOpen((o) => !o)}
                 aria-expanded={addMenuOpen}
                 aria-haspopup="menu"
@@ -334,6 +335,7 @@ export default function CrmApp() {
           </button>
           <button
           type="button"
+          data-tour="crm-agent"
           onClick={() => setSettingsOpen(true)}
           className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] text-white/55 hover:bg-white/[0.06] hover:text-white/85"
         >
@@ -360,7 +362,7 @@ export default function CrmApp() {
         <>
 
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line px-6 py-3">
-        <div className="flex flex-wrap gap-1" role="tablist">
+        <div className="flex flex-wrap gap-1" role="tablist" data-tour="crm-tabs">
           {TABS.map((t) => (
             <button
               key={t.key}
