@@ -815,9 +815,9 @@
   pointer-events: none;
   background: radial-gradient(90% 120% at 100% 50%, rgb(255 140 120 / 0.13), transparent 65%);
 }
-.baBefore .baLabel { color: rgb(245 245 247 / 0.5); }
-.baBefore .baLabel::before { border: 1.5px solid rgb(245 245 247 / 0.45); }
-.baBefore .baText { color: rgb(245 245 247 / 0.55); }
+.baBefore .baLabel { color: #ff9f93; }
+.baBefore .baLabel::before { border: 1.5px solid #ff9f93; box-shadow: 0 0 8px rgb(255 159 147 / 0.45); }
+.baBefore .baText { color: rgb(255 226 220 / 0.74); }
 /* After is where the work lands: full brightness, filled marker, and a soft light that fades out with no hard edge. */
 .baAfter { border-left: 0.5px solid rgb(255 255 255 / 0.12); isolation: isolate; }
 .baAfter::before {
@@ -831,7 +831,7 @@
 }
 .baAfter .baLabel { color: var(--color-accent-report); }
 .baAfter .baLabel::before { background: var(--color-accent-report); box-shadow: 0 0 10px rgb(from var(--color-accent-report) r g b / 0.8); }
-.baAfter .baText { color: #f5f5f7; }
+.baAfter .baText { color: color-mix(in srgb, var(--color-accent-report) 16%, #f5f5f7); }
 .baArrow svg { width: 16px; height: 16px; }
 .baArrow {
   position: absolute;
