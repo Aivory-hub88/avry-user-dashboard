@@ -20,16 +20,16 @@ describe('buildEvidenceGaps', () => {
     expect(ids(base({ origins: [o('hourly_rate', 'self'), o('team_size', 'self'), o('investment', 'self')] }))).toEqual(['data'])
   })
 
-  it('asks for a time log only while no spreadsheet backs the manual hours', () => {
+  it('keeps asking for a time log even when a spreadsheet is attached, since it does not measure hours', () => {
     const origins = [o('manual_hours', 'self')]
     expect(ids(base({ origins }))).toContain('manual_hours')
     const sheet = profileTable([['d'], ['2026-12-05']], new Date(Date.UTC(2026, 11, 6)))
-    expect(ids(base({ origins, spreadsheet: sheet }))).not.toContain('manual_hours')
+    expect(ids(base({ origins, spreadsheet: sheet }))).toContain('manual_hours')
   })
 
-  it('asks for an SOP only when the user claims documentation but attached none', () => {
+  it('asks for an SOP when the user claims documentation, even if a profile document was attached', () => {
     expect(ids(base({ answers: { process_documentation: '75-100%' } }))).toContain('sop')
-    expect(ids(base({ answers: { process_documentation: '75-100%' }, hasDocument: true }))).not.toContain('sop')
+    expect(ids(base({ answers: { process_documentation: '75-100%' }, hasDocument: true }))).toContain('sop')
     expect(ids(base({ answers: { process_documentation: '0-25%' } }))).not.toContain('sop')
   })
 
@@ -43,7 +43,9 @@ describe('buildEvidenceGaps', () => {
   it('counts only conflicts, not soft checks', () => {
     const c = (kind: 'conflict' | 'check') => ({ id: kind, kind, questions: [], en: '', id_: '' })
     const g = buildEvidenceGaps(base({ contradictions: [c('conflict'), c('conflict'), c('check')] })).find(x => x.id === 'conflicts')!
-    expect(g.en.startsWith('2 ')).toBe(true)
+    expect(g.en.startsWith('2 pairs')).toBe(true)
+    const one = buildEvidenceGaps(base({ contradictions: [c('conflict')] })).find(x => x.id === 'conflicts')!
+    expect(one.en.startsWith('Two of your answers')).toBe(true)
     expect(ids(base({ contradictions: [c('check')] }))).not.toContain('conflicts')
   })
 

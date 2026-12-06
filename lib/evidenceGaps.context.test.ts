@@ -24,7 +24,7 @@ describe('evidence gaps in a built context', () => {
     const sheet = profileTable([['date', 'v'], ['2026-12-05', '1']], new Date(Date.UTC(2026, 11, 6)))
     const rich = buildDiagnosticContext(answers, { spreadsheetQuality: sheet, hasDocument: true, hasWebsite: true }).evidenceGaps!.map(g => g.id)
     expect(rich).not.toContain('data')
-    expect(rich).not.toContain('sop')
+    expect(rich).toContain('sop')
     expect(rich).not.toContain('profile')
   })
 

@@ -103,6 +103,14 @@ describe('readXlsx', () => {
     expect(serialToIso(25569)).toBe('1970-01-01')
   })
 
+  it('converts date serials when the writer marks numbers with t="n" (openpyxl)', async () => {
+    const z = new JSZip()
+    z.file('xl/styles.xml', '<styleSheet><numFmts count="1"><numFmt numFmtId="165" formatCode="yyyy-mm-dd"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="165"/></cellXfs></styleSheet>')
+    z.file('xl/worksheets/sheet1.xml', '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>d</t></is></c></row><row r="2"><c r="A2" s="1" t="n"><v>46357</v></c><c r="B2" s="0" t="n"><v>46357</v></c></row></sheetData></worksheet>')
+    const t = await readXlsx(await z.generateAsync({ type: 'uint8array' }))
+    expect(t[1]).toEqual([serialToIso(46357), '46357'])
+  })
+
   it('rejects a zip with no worksheet', async () => {
     const z = new JSZip(); z.file('hello.txt', 'x')
     await expect(readXlsx(await z.generateAsync({ type: 'uint8array' }))).rejects.toThrow()

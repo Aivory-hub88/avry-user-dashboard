@@ -59,7 +59,8 @@ export function buildEvidenceGaps(i: EvidenceInputs): EvidenceGap[] {
       askId: 'Berapa orang yang menghabiskan waktu untuk pekerjaan ini.',
     })
   }
-  if (originOf(i.origins, 'manual_hours') === 'self' && !hasData) {
+  // A spreadsheet of orders or customers does not show how long the work takes, so only a time log would back this.
+  if (originOf(i.origins, 'manual_hours') === 'self') {
     out.push({
       id: 'manual_hours', priority: 'high',
       en: 'Manual hours per week are your estimate. Nothing checks them against real activity.',
@@ -79,11 +80,12 @@ export function buildEvidenceGaps(i: EvidenceInputs): EvidenceGap[] {
   }
 
   const doc = String(i.answers.process_documentation ?? '')
-  if ((doc === '75-100%' || doc === '50-75%') && !i.hasDocument) {
+  // The attached document is a company profile or deck, not a procedure, so it does not back this claim.
+  if (doc === '75-100%' || doc === '50-75%') {
     out.push({
       id: 'sop', priority: 'normal',
-      en: `You say ${doc} of key processes are documented, but no document was attached.`,
-      id_: `Anda menyebut ${doc} proses utama terdokumentasi, tetapi tidak ada dokumen yang dilampirkan.`,
+      en: `You say ${doc} of key processes are documented, but no procedure document was checked.`,
+      id_: `Anda menyebut ${doc} proses utama terdokumentasi, tetapi belum ada dokumen prosedur yang diperiksa.`,
       askEn: 'The written procedure (SOP) of your most important process.',
       askId: 'Prosedur tertulis (SOP) dari proses terpenting Anda.',
     })
@@ -111,8 +113,12 @@ export function buildEvidenceGaps(i: EvidenceInputs): EvidenceGap[] {
   if (conflicts > 0) {
     out.push({
       id: 'conflicts', priority: 'high',
-      en: `${conflicts} of your answers conflict with each other, so the figures built on them are uncertain.`,
-      id_: `${conflicts} jawaban Anda saling bertentangan, jadi angka yang dibangun darinya belum pasti.`,
+      en: conflicts === 1
+        ? 'Two of your answers conflict with each other, so the figures built on them are uncertain.'
+        : `${conflicts} pairs of your answers conflict with each other, so the figures built on them are uncertain.`,
+      id_: conflicts === 1
+        ? 'Dua jawaban Anda saling bertentangan, jadi angka yang dibangun darinya belum pasti.'
+        : `${conflicts} pasang jawaban Anda saling bertentangan, jadi angka yang dibangun darinya belum pasti.`,
       askEn: 'Review those answers and correct the one that is wrong.',
       askId: 'Tinjau jawaban itu dan perbaiki yang keliru.',
     })
