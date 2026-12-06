@@ -54,12 +54,27 @@ export async function checkAvailability(localPart: string): Promise<Availability
   return { available: false, message: refusalMessage({ status: 409, code: typeof body?.reason === 'string' ? body.reason : 'taken' }) }
 }
 
-export async function claimAddress(localPart: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export type ClaimResult =
+  | { ok: true; address: string | null; imapPassword: string | null }
+  | { ok: false; message: string }
+
+/**
+ * Claims `localPart` with the password the customer chose. The password goes
+ * only in the POST body: never in the URL, storage or a log line, and it is not
+ * kept here. `imapPassword` is a one-time secret the server may return for mail
+ * apps; the caller shows it once and drops it.
+ */
+export async function claimAddress(localPart: string, password: string): Promise<ClaimResult> {
   const res = await authedFetch(`${BASE}/claim`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ local_part: localPart }),
+    body: JSON.stringify({ local_part: localPart, password }),
   })
-  if (res.ok) return { ok: true }
-  return { ok: false, message: refusalMessage(await refusal(res)) }
+  if (!res.ok) return { ok: false, message: refusalMessage(await refusal(res)) }
+  const body = await res.json().catch(() => null)
+  return {
+    ok: true,
+    address: typeof body?.address === 'string' ? body.address : null,
+    imapPassword: typeof body?.imap_password === 'string' && body.imap_password ? body.imap_password : null,
+  }
 }
