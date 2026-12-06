@@ -10,6 +10,7 @@ import { ActivateFeaturesSection } from '@/components/settings/ActivateFeaturesS
 import { ByokSection } from '@/components/settings/ByokSection'
 import { TeamsManager } from '@/components/workspace/TeamsManager'
 import { PasskeysSection } from './PasskeysSection'
+import { DiagnosticDataSection } from '@/components/settings/DiagnosticDataSection'
 import { CREDIT_PACKS, NOT_ACTIVATED_HINT, isActivated, planLabel } from '@/lib/tiers'
 import CreditUsageMeter, { useCreditStatus } from '@/components/credits/CreditUsageMeter'
 import Link from "next/link"
@@ -283,6 +284,8 @@ export function SettingsModal({ user }: SettingsModalProps) {
               </div>
 
               <PasskeysSection />
+
+              <DiagnosticDataSection />
 
               {/* Subscription Card */}
               <div className="mb-10">
