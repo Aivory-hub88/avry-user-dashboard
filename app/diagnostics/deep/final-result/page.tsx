@@ -21,6 +21,7 @@ import LoadingState from '@/components/result/LoadingState'
 import ErrorCard from '@/components/result/ErrorCard'
 import { localizeLlmResult } from '@/lib/llmResultLocale'
 import { buildWebsiteInsightsView } from '@/lib/websiteInsightsView'
+import AnswerChecks from '@/components/diagnostics/AnswerChecks'
 import { buildNetVerdict } from '@/lib/netVerdict'
 import { buildPlanComparison } from '@/lib/planComparison'
 import { hasRunningCost } from '@/lib/runningCost'
@@ -796,6 +797,8 @@ export default function FinalResultPage() {
             </p>
           )}
         </div>
+
+        <AnswerChecks items={context.contradictions} locale={locale === 'id' ? 'id' : 'en'} variant="report" />
 
         {planCard && (
           <div id="section-aivory-plan" className={styles.card}>
