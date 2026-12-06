@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { AuthManager } from '@/lib/authManager'
+import { authedFetch } from '@/lib/deployAuth'
 import { SERVICES } from '@/config/services'
 import { loadSnap } from '@/lib/midtransSnap'
 import { isMailProduct } from '@/lib/aivoryMail'
@@ -32,7 +33,7 @@ export function usePayment() {
     isMock: boolean
   ) => {
     try {
-      const confirmResponse = await AuthManager.authenticatedFetch(
+      const confirmResponse = await authedFetch(
         `${SERVICES.PAYMENTS}/api/v1/payments/confirm`,
         {
           method: 'POST',
@@ -83,7 +84,7 @@ export function usePayment() {
         throw new Error('Unknown product type')
       }
 
-      const response = await AuthManager.authenticatedFetch(
+      const response = await authedFetch(
         `${SERVICES.PAYMENTS}/api/v1/payments/midtrans/create`,
         {
           method: 'POST',

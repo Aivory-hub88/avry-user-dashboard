@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { loadSnap } from "@/lib/midtransSnap"
 import { AuthManager } from "@/lib/authManager"
+import { authedFetch } from "@/lib/deployAuth"
 import { SERVICES } from "@/config/services"
 import PromoCodeField from "@/components/payment/PromoCodeField"
 import { CREDIT_PACKS } from "@/lib/tiers"
@@ -67,7 +68,7 @@ export default function CreditPurchaseTab() {
       }
 
       // Create transaction on backend
-      const response = await AuthManager.authenticatedFetch(
+      const response = await authedFetch(
         `${SERVICES.PAYMENTS}/api/v1/payments/midtrans/create`,
         {
           method: "POST",
@@ -151,7 +152,7 @@ export default function CreditPurchaseTab() {
     credits: number
   ) => {
     try {
-      const confirmResponse = await AuthManager.authenticatedFetch(
+      const confirmResponse = await authedFetch(
         `${SERVICES.PAYMENTS}/api/v1/payments/confirm`,
         {
           method: "POST",

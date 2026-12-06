@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { AuthManager } from '@/lib/authManager'
+import { authedFetch } from '@/lib/deployAuth'
 import { SERVICES } from '@/config/services'
 
 interface PromoCodeFieldProps {
@@ -39,7 +39,7 @@ export default function PromoCodeField({ value, onChange, products, disabled }: 
     let lastError = 'That promo code isn’t valid.'
     try {
       for (const product of products) {
-        const res = await AuthManager.authenticatedFetch(
+        const res = await authedFetch(
           `${SERVICES.PAYMENTS}/api/v1/payments/promo/validate`,
           {
             method: 'POST',
