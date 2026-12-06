@@ -10,6 +10,8 @@ import { normalizeWebsiteInput } from '@/lib/websiteUrl'
 import { useLocaleContext } from '@/hooks/useLocale'
 import type { DiagnosticAnswers } from '@/types/diagnostic'
 import { maturityLevelLabel } from '@/lib/readinessNarrative'
+import { detectContradictions } from '@/lib/diagnosticContradictions'
+import AnswerChecks from '@/components/diagnostics/AnswerChecks'
 import styles from './summary.module.css'
 
 const PHASE_ORDER: PhaseId[] = [
@@ -33,6 +35,13 @@ function formatAnswer(value: any, question: DeepDiagnosticQuestion, locale: 'en'
   }
   if (Array.isArray(value)) return value.map(translateOne).join(', ')
   return translateOne(value)
+}
+
+/** All answers across the four phases as one flat record (the shape the scorer and the checks read). */
+function flattenPhases(phaseData: Record<PhaseId, PhaseData>): Record<string, unknown> {
+  const flat: Record<string, unknown> = {}
+  for (const id of PHASE_ORDER) Object.assign(flat, phaseData[id]?.responses ?? {})
+  return flat
 }
 
 export default function SummaryPage() {
@@ -199,6 +208,13 @@ export default function SummaryPage() {
             </div>
           )
         })}
+
+        <AnswerChecks
+          items={detectContradictions(flattenPhases(phaseData))}
+          locale={locale === 'id' ? 'id' : 'en'}
+          variant="review"
+          onEdit={handleEditPhase}
+        />
 
         {error && (
           <div className={styles.errorBox} role="alert">

@@ -2,6 +2,8 @@
  * TypeScript interfaces for the Diagnostics v1 feature
  */
 
+import type { Contradiction } from '@/lib/diagnosticContradictions'
+
 export interface DiagnosticField {
   id: string
   label: string
@@ -531,6 +533,12 @@ export interface ImprovementItem {
 
 export interface DiagnosticContext {
   company: string
+  /**
+   * Answer pairs that cannot both be true (lib/diagnosticContradictions.ts), found at
+   * submission time. Findings only: never changes a score or figure. Absent on contexts
+   * stored before this shipped; consumers treat missing as "none found".
+   */
+  contradictions?: Contradiction[]
   /** ISO currency code selected by the user (e.g. 'IDR', 'USD') */
   currency?: string
   submittedAt: string
