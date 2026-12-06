@@ -18,6 +18,7 @@ import { DeepDiagnosticService } from '@/services/deepDiagnostic'
 import { normalizeWebsiteInput } from '@/lib/websiteUrl'
 import { asset } from '@/lib/asset'
 import { authedFetch } from '@/lib/deployAuth'
+import { SPREADSHEET_ACCEPT, precheckSpreadsheet, spreadsheetErrorMessage, type SpreadsheetError, type SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 import { DOCUMENT_ACCEPT, documentErrorMessage, precheckDocument, type DocumentError } from '@/lib/documentContext'
 import { dropMismatchedBandAnswers, getBudgetBands, getRevenueBands } from '@/lib/currencyBands'
 import { parseCurrencyCode } from '@/lib/resultFormatters'
@@ -36,7 +37,7 @@ type PhaseMap = Record<PhaseId, PhaseData>
 
 interface Step {
   key: string
-  kind: 'company' | 'website' | 'document' | 'question'
+  kind: 'company' | 'website' | 'document' | 'spreadsheet' | 'question'
   phase: PhaseId
   q?: DeepDiagnosticQuestion
 }
@@ -53,6 +54,7 @@ const STEPS: Step[] = [
   { key: '_company', kind: 'company', phase: PHASE_ORDER[0] },
   { key: '_website', kind: 'website', phase: PHASE_ORDER[0] },
   { key: '_document', kind: 'document', phase: PHASE_ORDER[0] },
+  { key: '_spreadsheet', kind: 'spreadsheet', phase: PHASE_ORDER[0] },
   ...DEEP_DIAGNOSTIC_PHASES.flatMap(p =>
     p.questions.map<Step>(q => ({ key: q.id, kind: 'question', phase: p.id as PhaseId, q }))
   ),
@@ -102,6 +104,9 @@ const COPY = {
     docPick: 'Choose a file',
     docBusy: 'Reading the document…',
     ackDocument: 'Got it. I read the text of your document.',
+    askSpreadsheet: 'Optional: you can also attach a spreadsheet you actually work from (CSV or XLSX, up to 5 MB), such as customers, orders or inventory. I only measure its quality: how complete it is, repeated rows, mixed types and how fresh the dates are. The rows are not stored, and it does not change your score. Skip it if you prefer.',
+    sheetBusy: 'Checking the spreadsheet…',
+    ackSpreadsheet: 'Got it. I measured the quality of your spreadsheet.',
     ackNoTarget: "No problem. We'll explore first, so I'll skip the target-metrics question.",
     phaseDone: (n: number, a: number, t: number) => `Phase ${n} done: ${a} of ${t} answered.`,
     doneSummary: (a: number, t: number) => `All four phases complete: ${a} of ${t} questions answered.`,
@@ -161,6 +166,9 @@ const COPY = {
     docPick: 'Pilih file',
     docBusy: 'Membaca dokumen…',
     ackDocument: 'Siap. Teks dokumen Anda sudah saya baca.',
+    askSpreadsheet: 'Opsional: Anda juga bisa melampirkan spreadsheet yang benar-benar dipakai kerja (CSV atau XLSX, maks 5 MB), misalnya data pelanggan, pesanan, atau stok. Saya hanya mengukur kualitasnya: kelengkapan, baris kembar, tipe data campur, dan kesegaran tanggal. Isi barisnya tidak disimpan, dan tidak mengubah skor. Lewati saja bila tidak perlu.',
+    sheetBusy: 'Memeriksa spreadsheet…',
+    ackSpreadsheet: 'Siap. Kualitas spreadsheet Anda sudah saya ukur.',
     ackNoTarget: 'Tidak apa-apa. Kita eksplor dulu, jadi pertanyaan target metrik saya lewati.',
     phaseDone: (n: number, a: number, t: number) => `Fase ${n} selesai: ${a} dari ${t} terjawab.`,
     doneSummary: (a: number, t: number) => `Keempat fase selesai: ${a} dari ${t} pertanyaan terjawab.`,
@@ -224,7 +232,7 @@ function isEmpty(v: any) {
 
 /** Steps the user may skip: the website, the document, and every question that is not required. */
 function isOptionalStep(step: Step): boolean {
-  return step.kind === 'website' || step.kind === 'document' || (step.kind === 'question' && !step.q!.required)
+  return step.kind === 'website' || step.kind === 'document' || step.kind === 'spreadsheet' || (step.kind === 'question' && !step.q!.required)
 }
 
 function isSkipped(step: Step, phases: PhaseMap) {
@@ -244,6 +252,8 @@ export default function ChatDiagnostic() {
   const [websiteUrl, setWebsiteUrl] = useState('')
   const [documentText, setDocumentText] = useState('')
   const [documentName, setDocumentName] = useState('')
+  const [spreadsheetQuality, setSpreadsheetQuality] = useState<SpreadsheetQuality | null>(null)
+  const [spreadsheetName, setSpreadsheetName] = useState('')
   const [docBusy, setDocBusy] = useState(false)
   const [cursor, setCursor] = useState(0)
   const [editKey, setEditKey] = useState<string | null>(null)
@@ -277,8 +287,9 @@ export default function ChatDiagnostic() {
     if (s.kind === 'company') return companyName
     if (s.kind === 'website') return websiteUrl
     if (s.kind === 'document') return documentName
+    if (s.kind === 'spreadsheet') return spreadsheetName
     return ph[s.phase].responses[s.q!.id]
-  }, [phases, companyName, websiteUrl, documentName])
+  }, [phases, companyName, websiteUrl, documentName, spreadsheetName])
 
   const current: Step | undefined = STEPS[cursor]
   const activeStep: Step | undefined = editKey ? STEPS.find(s => s.key === editKey) : current
@@ -296,11 +307,12 @@ export default function ChatDiagnostic() {
           websiteUrl,
           documentText,
           documentName,
+          ...(spreadsheetQuality ? { spreadsheetQuality, spreadsheetName } : {}),
         })
       } catch { /* ignore */ }
     }, 500)
     return () => clearTimeout(t)
-  }, [phases, cursor, companyName, websiteUrl, documentText, documentName, current])
+  }, [phases, cursor, companyName, websiteUrl, documentText, documentName, spreadsheetQuality, spreadsheetName, current])
 
   // ── typing indicator whenever a new question arrives ──
   useEffect(() => {
@@ -410,7 +422,7 @@ export default function ChatDiagnostic() {
   }
 
   const stepPrompt = (s: Step) =>
-    s.kind === 'company' ? c.askCompany : s.kind === 'website' ? c.askWebsite : s.kind === 'document' ? c.askDocument : questionText(s.q!, L)
+    s.kind === 'company' ? c.askCompany : s.kind === 'website' ? c.askWebsite : s.kind === 'document' ? c.askDocument : s.kind === 'spreadsheet' ? c.askSpreadsheet : questionText(s.q!, L)
 
   const stepHelper = (s: Step) =>
     s.kind === 'question'
@@ -421,6 +433,7 @@ export default function ChatDiagnostic() {
     if (s.kind === 'company') return companyName.trim() ? c.ackCompany(companyName.trim()) : null
     if (s.kind === 'website') return websiteUrl.trim() ? c.ackWebsite : null
     if (s.kind === 'document') return documentText ? c.ackDocument : null
+    if (s.kind === 'spreadsheet') return spreadsheetQuality ? c.ackSpreadsheet : null
     if (s.q!.id === 'quantified_goal' && String(getValue(s) ?? '').startsWith('No')) return c.ackNoTarget
     return null
   }
@@ -431,7 +444,7 @@ export default function ChatDiagnostic() {
     if (s.kind === 'website') {
       return String(value).trim() && !normalizeWebsiteInput(String(value)) ? c.websiteBad : ''
     }
-    if (s.kind === 'document') return ''
+    if (s.kind === 'document' || s.kind === 'spreadsheet') return ''
     const errs = DeepDiagnosticService.validatePhase(
       { id: s.phase, title: '', description: '', questions: [s.q!] },
       { [s.q!.id]: value }
@@ -457,6 +470,9 @@ export default function ChatDiagnostic() {
     else if (s.kind === 'document') {
       // Skipping (or an empty value) clears any earlier attachment; a successful attach already set the text.
       if (skip || !String(value).trim()) { setDocumentText(''); setDocumentName('') }
+    }
+    else if (s.kind === 'spreadsheet') {
+      if (skip || !String(value).trim()) { setSpreadsheetQuality(null); setSpreadsheetName('') }
     }
     else {
       const qid = s.q!.id
@@ -498,6 +514,7 @@ export default function ChatDiagnostic() {
     if (st.kind === 'company') return changed.kind === 'company' ? changedValue : companyName
     if (st.kind === 'website') return changed.kind === 'website' ? changedValue : websiteUrl
     if (st.kind === 'document') return changed.kind === 'document' ? changedValue : documentName
+    if (st.kind === 'spreadsheet') return changed.kind === 'spreadsheet' ? changedValue : spreadsheetName
     return ph[st.phase].responses[st.q!.id]
   }
 
@@ -543,10 +560,12 @@ export default function ChatDiagnostic() {
     setWebsiteUrl(site)
     setDocumentText(saved.documentText ?? '')
     setDocumentName(saved.documentName ?? '')
+    setSpreadsheetQuality(saved.spreadsheetQuality ?? null)
+    setSpreadsheetName(saved.spreadsheetName ?? '')
     const firstMissing = STEPS.findIndex(st => {
       if (isSkipped(st, cleaned)) return false
       if (st.kind === 'company') return !name.trim()
-      if (st.kind === 'website' || st.kind === 'document') return false
+      if (st.kind === 'website' || st.kind === 'document' || st.kind === 'spreadsheet') return false
       return st.q!.required && isEmpty(cleaned[st.phase].responses[st.q!.id])
     })
     setCursor(firstMissing === -1 ? STEPS.length : firstMissing)
@@ -562,6 +581,8 @@ export default function ChatDiagnostic() {
     setWebsiteUrl('')
     setDocumentText('')
     setDocumentName('')
+    setSpreadsheetQuality(null)
+    setSpreadsheetName('')
     setCursor(0)
     setEditKey(null)
     setSaved(null)
@@ -580,6 +601,7 @@ export default function ChatDiagnostic() {
       websiteUrl,
       documentText,
       documentName,
+      ...(spreadsheetQuality ? { spreadsheetQuality, spreadsheetName } : {}),
     })
     router.push('/diagnostics/deep/summary')
   }
@@ -600,6 +622,57 @@ export default function ChatDiagnostic() {
         )}
       </div>
     )
+
+    // Optional spreadsheet: only quality metrics come back. Any failure just says so; the user can skip.
+    if (s.kind === 'spreadsheet') {
+      const pick = async (file: File) => {
+        setError('')
+        const pre = precheckSpreadsheet(file)
+        if (pre) { setError(spreadsheetErrorMessage(pre, L)); return }
+        setDocBusy(true)
+        try {
+          const body = new FormData()
+          body.append('file', file)
+          const res = await authedFetch(asset('/api/diagnostics/spreadsheet'), { method: 'POST', body })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok || !data.quality) {
+            const code = (['TOO_LARGE', 'UNSUPPORTED', 'NO_DATA', 'UNREADABLE'] as const).includes(data.code) ? data.code : 'FAILED'
+            setError(spreadsheetErrorMessage(code as SpreadsheetError, L))
+            return
+          }
+          setSpreadsheetQuality(data.quality as SpreadsheetQuality)
+          setSpreadsheetName(file.name)
+          commit(s, file.name)
+        } catch {
+          setError(spreadsheetErrorMessage('FAILED', L))
+        } finally {
+          setDocBusy(false)
+        }
+      }
+      return (
+        <div className={styles.composer}>
+          {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+          <div className={styles.consoleRow}>
+            <div className={styles.consoleLeft}>
+              <label className={styles.ghost} style={{ cursor: docBusy ? 'default' : 'pointer' }}>
+                {docBusy ? c.sheetBusy : c.docPick}
+                <input
+                  type="file"
+                  accept={SPREADSHEET_ACCEPT}
+                  disabled={docBusy}
+                  style={{ display: 'none' }}
+                  onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(f) }}
+                />
+              </label>
+              {isEdit && (
+                <button type="button" className={styles.ghost} onClick={() => setEditKey(null)}>{c.cancel}</button>
+              )}
+              {error && <span className={styles.err} role="alert">{error}</span>}
+            </div>
+          </div>
+        </div>
+      )
+    }
 
     // Optional document: a file picker and Skip. Any failure just says so; the user can skip.
     if (s.kind === 'document') {
@@ -895,11 +968,12 @@ export default function ChatDiagnostic() {
         <button type="button" className={styles.sheetClose} onClick={() => setSheetOpen(false)}>{c.close}</button>
       </div>
       <div className={styles.facts}>
-        {(companyName || websiteUrl || documentName) && (
+        {(companyName || websiteUrl || documentName || spreadsheetName) && (
           <div className={styles.company}>
             <div className={styles.companyName}>{companyName || '-'}</div>
             {websiteUrl && <div className={styles.companySite}>{websiteUrl}</div>}
             {documentName && <div className={styles.companySite}>{documentName}</div>}
+            {spreadsheetName && <div className={styles.companySite}>{spreadsheetName}</div>}
           </div>
         )}
         {facts.length === 0 && !companyName && <p className={styles.muted}>{c.nothing}</p>}

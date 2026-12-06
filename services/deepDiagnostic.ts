@@ -401,6 +401,7 @@ import { TIER_MONTHLY_PRICE_USD, FULLSTACK_PACKAGE_PRICE_USD, FULLSTACK_INCLUDED
 import { planForTeam, SOLO_COMPANY_SIZE } from '@/lib/planForTeam'
 import { detectContradictions } from '@/lib/diagnosticContradictions'
 import { buildFigureOrigins } from '@/lib/figureOrigins'
+import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 import type { RequiredInvestment, SoftwareCostLine, UnpricedItem } from '@/types/diagnostic'
 import { selectSoftwareRecommendations, selectSoftwareForContext, resolveMarket, type SoftwarePick } from '@/lib/softwareCatalog'
 import { normalizeIndustryKey } from '@/lib/industryBenchmarks'
@@ -2499,7 +2500,12 @@ function pickRfiAnswers(answers: DiagnosticAnswers): Partial<Record<RfiAnswerKey
   return out
 }
 
-export function buildDiagnosticContext(answers: DiagnosticAnswers): DiagnosticContext {
+/** Findings that do not come from the answers (e.g. metrics of an attached spreadsheet). Never change a score. */
+export interface DiagnosticContextExtras {
+  spreadsheetQuality?: SpreadsheetQuality | null
+}
+
+export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: DiagnosticContextExtras = {}): DiagnosticContext {
   const companyName = answers.companyName || answers.company_name || 'Your Organisation'
   const currencyCode = parseCurrencyCode(answers.currency)
 
@@ -2640,6 +2646,7 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers): DiagnosticCo
     qualitative,
     contradictions: detectContradictions(answers),
     figureOrigins: buildFigureOrigins(answers, calculations, quantitative),
+    ...(extras.spreadsheetQuality ? { dataQuality: extras.spreadsheetQuality } : {}),
   }
 
   try {
