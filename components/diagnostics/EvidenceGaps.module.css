@@ -1,17 +1,10 @@
-.box {
-  margin: 0 0 1rem;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(255 255 255 / 0.03);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-.title { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; }
-.summary { margin: 0 0 12px; opacity: 0.75; font-size: 0.85rem; }
-.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.item { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid rgb(255 255 255 / 0.18); }
-.itemHigh { border-left-color: rgb(255 190 110 / 0.85); }
-.claim { font-weight: 600; }
-.ask { opacity: 0.8; font-size: 0.85rem; }
-.askLabel { font-weight: 700; margin-right: 4px; }
+.box { composes: group from './appleSurface.module.css'; margin: 0 0 1rem; padding-bottom: 8px; }
+.title { composes: groupTitle from './appleSurface.module.css'; padding: 20px 24px 4px; }
+.summary { composes: groupNote from './appleSurface.module.css'; }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.item { composes: row from './appleSurface.module.css'; grid-template-columns: 1fr; gap: 3px; }
+/* Priority is a small dot before the claim, not a coloured edge bar. */
+.claim { font-size: 0.95rem; font-weight: 600; line-height: 1.4; }
+.itemHigh .claim::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: #ffb35c; transform: translateY(-1px); }
+.ask { font-size: 0.88rem; line-height: 1.45; color: rgb(245 245 247 / 0.62); }
+.askLabel { font-weight: 600; margin-right: 5px; color: rgb(245 245 247 / 0.8); }

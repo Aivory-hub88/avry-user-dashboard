@@ -56,10 +56,15 @@
 
 /* ─── Card wrapper (shared by every section) ─────────────────────────────── */
 .card {
-  background: var(--bg-elevated);
-  border-radius: 12px;
-  padding: 28px 32px;
-  border: 1px solid #4a4a46;
+  border-radius: 26px;
+  padding: 34px 38px;
+  background: rgb(255 255 255 / 0.055);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 0;
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.08),
+    0 18px 40px -24px rgb(0 0 0 / 0.7);
 }
 
 /* ─── Typographic scale (C1) ──────────────────────────────────────────────
@@ -176,11 +181,9 @@
 }
 
 .summaryLabel {
-  font-size: 11px;
-  font-weight: 600;
-  color: #a3a39c;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(245 245 247 / 0.58);
 }
 
 /* C1 subhead rung — 16px/600, a clear size+weight step below the 22px/700
@@ -244,9 +247,8 @@
 
 /* ─── Financial Case ─────────────────────────────────────────────────────── */
 .confidenceBanner {
-  border-left: 3px solid #fbbf24;
-  background: rgba(251, 191, 36, 0.08);
-  border-radius: 0 6px 6px 0;
+  background: rgb(255 255 255 / 0.05);
+  border-radius: 14px;
   padding: 14px 18px;
   margin-bottom: 20px;
 }
@@ -280,9 +282,8 @@
   color: #c8c8c4;
   margin: 14px 0 0;
   padding: 12px 16px;
-  border-left: 3px solid var(--color-accent-report);
-  background: rgb(from var(--color-accent-report) r g b / 0.06);
-  border-radius: 0 6px 6px 0;
+  background: rgb(255 255 255 / 0.05);
+  border-radius: 14px;
 }
 
 /* Borderless typographic metric grid — the PDF's Financial Case treatment
@@ -500,18 +501,20 @@
    accent border, one primary action with real press feedback. */
 .blueprintCta {
   position: relative;
-  background:
-    radial-gradient(120% 160% at 100% 0%, rgb(from var(--color-accent-report) r g b / 0.09) 0%, rgb(from var(--color-accent-report) r g b / 0) 55%),
-    linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-main) 100%);
-  border: 1px solid rgb(from var(--color-accent-report) r g b / 0.22);
-  border-radius: 14px;
-  padding: 30px 32px;
+  border-radius: 28px;
+  padding: 34px 38px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 32px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.16);
   overflow: hidden;
+  background: rgb(255 255 255 / 0.055);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 0;
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.08),
+    0 18px 40px -24px rgb(0 0 0 / 0.7);
 }
 
 @media (max-width: 768px) {
@@ -533,8 +536,7 @@
 .blueprintCtaEyebrow {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  text-transform: none;
   color: var(--color-accent-report);
 }
 
@@ -617,31 +619,46 @@
 }
 
 .generateBlueprintButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: var(--color-accent-report);
-  color: #202b17;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 22px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-family: var(--font-manrope), sans-serif;
-  cursor: pointer;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 28px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.30), rgb(255 255 255 / 0.10));
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.6),
+    inset 0 -1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 22px rgb(255 255 255 / 0.1),
+    0 12px 28px -10px rgb(0 0 0 / 0.65),
+    0 2px 6px rgb(0 0 0 / 0.3);
+  font: inherit; font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+  transition: transform 380ms cubic-bezier(0.34, 1.5, 0.64, 1), background 200ms ease, box-shadow 200ms ease;
 }
 
 .generateBlueprintButton:hover:not(:disabled) {
-  background-color: #bdd8a4;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.38), rgb(255 255 255 / 0.15));
+  transform: translateY(-1px);
 }
 
 .generateBlueprintButton:active:not(:disabled) {
-  transform: scale(0.98);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: scale(0.97);
+  transition: transform 90ms ease-out;
 }
+
+.generateBlueprintButton::before {
+  content: ''; position: absolute; z-index: -1;
+  inset: 1px 1px 52% 1px;
+  border-radius: 999px 999px 60% 60% / 999px 999px 100% 100%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.04));
+  pointer-events: none;
+}
+
+.generateBlueprintButton:focus-visible { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 3px; }
 
 .generateBlueprintButton:disabled {
   opacity: 0.7;
@@ -705,8 +722,7 @@
 .assumptionsNote {
   margin-top: 20px;
   padding: 16px 18px;
-  border-left: 3px solid var(--color-accent-report);
-  background: rgb(from var(--color-accent-report) r g b / 0.06);
+  background: rgb(255 255 255 / 0.05);
   border-radius: 6px;
 }
 .assumptionsTitle { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #e8e8e6; }
@@ -743,24 +759,57 @@
 .improvementItem { background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0) 60%), #323230; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 18px 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.22); }
 .improvementHeader { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .improvementTitle { font-size: 16px; font-weight: 600; color: #e5e5e3; }
-.improvementBadge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; }
-.priority_high { background: rgba(248, 113, 113, 0.15); color: #f87171; }
-.priority_medium { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
-.priority_low { background: rgb(from var(--color-accent-report) r g b / 0.15); color: var(--color-accent-report); }
-.improvementArea { margin-left: auto; font-size: 11px; font-weight: 600; color: #a3a39c; text-transform: uppercase; letter-spacing: 0.06em; }
+.improvementBadge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.improvementBadge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 0; border: 0; border-radius: 0; background: none;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: #a3a39c;
+}
+.priority_high {
+  color: #ff9f93;
+}
+.priority_medium {
+  color: #ffc46b;
+}
+.priority_low {
+  color: rgb(245 245 247 / 0.7);
+}
+.improvementArea { margin-left: auto; font-size: 11px; font-weight: 600; color: #a3a39c; text-transform: none; }
 .improvementBody { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .improvementField { font-size: 15px; color: #b8b8b4; line-height: 1.6; margin: 0; }
-.improvementFieldLabel { display: block; font-size: 11px; font-weight: 700; color: #d4d6d2; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.improvementFieldLabel { display: block; font-size: 11px; font-weight: 700; color: #d4d6d2; text-transform: none; margin-bottom: 2px; }
 .beforeAfter { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 10px; }
 @media (max-width: 639px) { .beforeAfter { grid-template-columns: 1fr; } .baArrow { transform: rotate(90deg); justify-self: center; } }
-.baCell { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-.baBefore { background: rgba(248, 113, 113, 0.07); border: 1px solid rgba(248, 113, 113, 0.25); }
-.baAfter { background: rgb(from var(--color-accent-report) r g b / 0.07); border: 1px solid rgb(from var(--color-accent-report) r g b / 0.25); }
-.baLabel { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-.baBefore .baLabel { color: #f87171; }
+.baCell {
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.baBefore {
+  background: none;
+  border: 0;
+}
+.baAfter {
+  background: none;
+  border: 0;
+}
+.baLabel {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.baBefore .baLabel { color: #ff9f93; }
 .baAfter .baLabel { color: var(--color-accent-report); }
 .baText { font-size: 14px; color: #c8c8c4; line-height: 1.55; }
-.baArrow { display: flex; align-items: center; color: #a3a39c; font-size: 18px; font-weight: 700; }
+.baArrow {
+  display: flex;
+  align-items: center;
+  color: rgb(245 245 247 / 0.35);
+  font-size: 18px;
+  font-weight: 400;
+}
 
 /* ─── Negative ROI structured sub-list ───────────────────────────────────── */
 .roiNegativeList {
@@ -770,14 +819,21 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-left: 2px solid rgba(248, 113, 113, 0.35);
   padding-left: 14px;
+  background: rgb(255 255 255 / 0.05);
+  border-radius: 14px;
 }
 .roiNegativeList { list-style: none; grid-column: 1 / -1; margin-top: 4px; }
 .roiNegativeList > li { font-size: 13px; color: #c8c8c4; line-height: 1.6; margin: 0; padding: 0; }
-.roiNegativeReason { background: rgba(248, 113, 113, 0.07); border-radius: 6px; padding: 8px 12px; }
-.roiFixItem { background: rgb(from var(--color-accent-report) r g b / 0.06); border-radius: 6px; padding: 8px 12px; }
-.roiNegativeLabel { display: block; font-size: 12px; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.roiNegativeReason {
+  background: none;
+  padding: 0;
+}
+.roiFixItem {
+  background: none;
+  padding: 0;
+}
+.roiNegativeLabel { display: block; font-size: 12px; font-weight: 700; color: #fbbf24; text-transform: none; margin-bottom: 4px; }
 .roiFixLabel { display: block; font-size: 12px; font-weight: 700; color: var(--color-accent-report); margin-bottom: 3px; }
 
 
@@ -830,7 +886,8 @@
   color: #d4d6d2;
   margin: 1rem 0 0;
   padding-left: 12px;
-  border-left: 2px solid rgba(251, 191, 36, 0.5);
+  background: rgb(255 255 255 / 0.05);
+  border-radius: 14px;
 }
 
 /* ── AI Analysis section ── */
@@ -849,8 +906,7 @@
 .aiColLabel {
   font-size: 0.8rem;
   font-weight: 500 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
   color: var(--color-accent) !important;
   margin: 0 0 0.5rem;
 }
@@ -868,9 +924,8 @@
 .aiNextStep {
   font-size: 0.92rem;
   line-height: 1.6;
-  background: rgb(from var(--color-accent-report) r g b / 0.07);
+  background: rgb(255 255 255 / 0.05);
   border: 1px solid rgb(from var(--color-accent-report) r g b / 0.25);
-  border-left: 3px solid var(--color-accent-report);
   border-radius: 8px;
   padding: 12px 14px;
   margin: 0 0 0.75rem;
@@ -892,7 +947,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
 }
-.scenarioLabel { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--dd-muted,#9ca3af); }
+.scenarioLabel { font-size: .75rem; text-transform: none; color: var(--dd-muted,#9ca3af); }
 .scenarioGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .scenarioCell {
   display: flex;
@@ -901,7 +956,7 @@
   padding: 10px 12px;
   border-radius: 8px;
 }
-.scenarioCellLabel { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.scenarioCellLabel { font-size: 10.5px; font-weight: 600; text-transform: none; }
 .scenarioCellValue { font-size: 1.2rem; font-weight: 700; }
 .scenarioCellLow  { background: rgba(251, 191, 36, 0.08);  border: 1px solid rgba(251, 191, 36, 0.22); }
 .scenarioCellLow  .scenarioCellLabel, .scenarioCellLow  .scenarioCellValue { color: #fbbf24; }
@@ -930,8 +985,7 @@
 .glossaryBox {
   margin-top: 18px;
   padding: 14px 18px;
-  border-left: 3px solid var(--color-accent-report);
-  background: rgb(from var(--color-accent-report) r g b / 0.06);
+  background: rgb(255 255 255 / 0.05);
   border-radius: 6px;
 }
 .glossaryTitle { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #e8e8e6; }
@@ -947,9 +1001,8 @@
 .executiveInsight {
   font-size: 0.92rem;
   line-height: 1.6;
-  background: rgb(from var(--color-accent-report) r g b / 0.07);
+  background: rgb(255 255 255 / 0.05);
   border: 1px solid rgb(from var(--color-accent-report) r g b / 0.25);
-  border-left: 3px solid var(--color-accent-report);
   border-radius: 8px;
   padding: 12px 14px;
   margin: 1rem 0 0;
@@ -958,8 +1011,7 @@
   display: block;
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
   color: var(--color-accent-report);
   margin-bottom: 4px;
 }
@@ -971,17 +1023,17 @@
   margin: 0 0 1rem;
 }
 .consequenceChainStep {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #e5e5e3;
-  background: rgba(251, 191, 36, 0.09);
-  border: 1px solid rgba(251, 191, 36, 0.22);
-  border-radius: 6px;
-  padding: 5px 10px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #f5f5f7;
+  background: none;
+  border: 0;
+  padding: 0;
 }
 .consequenceChainArrow {
-  color: #9ca3af;
-  font-size: 0.85rem;
+  color: rgb(245 245 247 / 0.35);
+  font-size: 0.95rem;
+  padding: 0 4px;
 }
 .aiLanguageNote {
   color: #9ca3af;
@@ -1017,8 +1069,7 @@
   display: block;
   font-size: .75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  text-transform: none;
   color: var(--dd-muted, #9ca3af);
 }
 .thresholdIntro {
@@ -1031,8 +1082,7 @@
 .thresholdHead {
   font-size: 10.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  text-transform: none;
   color: var(--dd-muted, #9ca3af);
   padding: 0 0 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -1082,8 +1132,7 @@
 }
 .webFact dt {
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   opacity: 0.6;
 }
 .webFact dd {
@@ -1106,8 +1155,7 @@
   line-height: 1.6;
   border-radius: 8px;
   border: 1px solid rgb(255 196 77 / 0.35);
-  border-left: 3px solid rgb(255 196 77 / 0.9);
-  background: rgb(255 196 77 / 0.07);
+  background: rgb(255 255 255 / 0.05);
 }
 
 .webInsights .aiList strong { font-weight: 700; color: var(--color-text-primary, inherit); }
@@ -1127,11 +1175,29 @@
 }
 .planOptionHead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 1rem; }
 .planBadge {
-  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: 0.68rem; font-weight: 700; text-transform: none;
   padding: 2px 8px; border-radius: 999px;
   background: rgb(from var(--color-accent-report) r g b / 0.25);
 }
 .planFacts { margin: 0; display: grid; gap: 0.45rem; }
-.planFacts dt { font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.6; }
+.planFacts dt { font-size: 0.7rem; text-transform: none; opacity: 0.6; }
 .planFacts dd { margin: 1px 0 0; font-size: 0.88rem; line-height: 1.4; }
 .planCaveat { margin: 0.9rem 0 0; font-size: 0.8rem; line-height: 1.55; opacity: 0.7; }
+
+.sectionLabel {
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 26px;
+  font-weight: 650 !important;
+  letter-spacing: -0.025em;
+  color: #f5f5f7;
+  margin: 0 0 22px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card, .blueprintCta { background: #232327; backdrop-filter: none; }
+  .generateBlueprintButton { background: #4a4a50; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .card, .blueprintCta { background: #232327; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+  .generateBlueprintButton { background: #4a4a50; border-color: #fff; }
+}

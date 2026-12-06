@@ -1,302 +1,98 @@
 .pageContainer {
-  /* Neutral monochrome for the Deep Diagnostic flow: the dashboard's olive
-     accents read as cheap on these surfaces. Scoped here, not global. */
-  --color-accent: #e4e4e7;
-  --color-accent-report: #f4f4f5;
-  --color-accent-report-hover: #ffffff;
-  --color-accent-workflow: #f4f4f5;
-  --color-accent-soft: #d4d4d8;
-  --color-accent-text: #e4e4e7;
   height: 100%;
   overflow-y: auto;
   background-color: var(--bg-main);
-  color: #f5f5f4;
+  color: #f5f5f7;
   font-family: var(--font-manrope), sans-serif;
   display: flex;
   flex-direction: column;
+  scroll-padding-bottom: 120px;
 }
 
 .loadingContainer {
   height: 100%;
-  overflow-y: auto;
   background-color: var(--bg-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
 }
-
 .spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid rgba(255, 255, 255, 0.08);
-  border-top-color: var(--color-accent-report);
-  border-radius: 50%;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / 0.08); border-top-color: #f5f5f7;
   animation: spin 0.8s linear infinite;
 }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+.shell { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
 
-.pageHeader {
-  padding: 40px 40px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.languageSwitcherRow {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.languageSwitcherLabel {
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.4);
-}
-
+.pageHeader { padding-top: 44px; padding-bottom: 28px; }
+.languageSwitcherRow { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+.languageSwitcherLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .languageSwitcher {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-  color: #f5f5f4;
-  font-size: 0.8125rem;
-  font-family: var(--font-manrope), sans-serif;
-  padding: 6px 10px;
-  cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  padding: 7px 14px; border: 0; border-radius: 999px;
+  background: rgb(255 255 255 / 0.08); color: #f5f5f7;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.2);
+  font: inherit; font-size: 0.85rem; cursor: pointer;
 }
-
-.languageSwitcher:focus-visible {
-  outline: 2px solid var(--color-accent-report);
-  outline-offset: 1px;
-}
-
+.languageSwitcher:focus-visible { outline: 2px solid rgb(255 255 255 / 0.75); outline-offset: 2px; }
 .pageTitle {
-  font-size: 1.75rem;
-  font-weight: 300;
-  font-family: var(--font-manrope), sans-serif;
-  color: #f5f5f4;
-  margin: 0 0 8px;
-  letter-spacing: -0.3px;
-  line-height: 1.3;
+  margin: 0 0 8px; font-size: clamp(1.9rem, 4.2vw, 2.5rem); font-weight: 650;
+  letter-spacing: -0.035em; line-height: 1.08; color: #f5f5f7;
 }
+.pageSubtitle { margin: 0; font-size: 1.02rem; line-height: 1.5; color: rgb(245 245 247 / 0.6); max-width: 34rem; }
 
-.pageSubtitle {
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.4);
-  margin: 0;
-}
+.mainContent { display: flex; flex-direction: column; gap: 18px; padding-bottom: 36px; }
 
-.mainContent {
-  flex: 1;
-  padding: 32px 40px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  max-width: 860px;
-  width: 100%;
-  margin: 0 auto;
-}
+.phaseCard { composes: group from '../../../../components/diagnostics/appleSurface.module.css'; }
+.phaseCardHeader { composes: groupHead from '../../../../components/diagnostics/appleSurface.module.css'; padding-bottom: 10px; }
+.phaseCardMeta { display: flex; flex-direction: column; gap: 2px; }
+/* The phase number stays available to screen readers; sighted users see only the title. */
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.phaseTitle { composes: groupTitle from '../../../../components/diagnostics/appleSurface.module.css'; }
+.editButton { composes: textButton from '../../../../components/diagnostics/appleSurface.module.css'; white-space: nowrap; flex-shrink: 0; }
 
-.phaseCard {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-}
-
-.phaseCardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.phaseCardMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.phaseNumber {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-accent-report);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.phaseTitle {
-  font-size: 1.0625rem;
-  font-weight: 500;
-  color: #f5f5f4;
-  margin: 0;
-}
-
-.editButton {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 7px 16px;
-  font-size: 0.8125rem;
-  font-family: var(--font-manrope), sans-serif;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.18s ease;
-  flex-shrink: 0;
-}
-
-.editButton:hover {
-  color: #f5f5f4;
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-.qaList {
-  padding: 16px 24px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.qaItem {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.questionLabel {
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.4);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.answerText {
-  font-size: 0.9375rem;
-  color: #f5f5f4;
-  margin: 0;
-  line-height: 1.5;
-}
+.qaList { display: flex; flex-direction: column; padding-bottom: 8px; }
+.qaItem { composes: row from '../../../../components/diagnostics/appleSurface.module.css'; }
+.questionLabel { composes: rowLabel from '../../../../components/diagnostics/appleSurface.module.css'; }
+.answerText { composes: rowValue from '../../../../components/diagnostics/appleSurface.module.css'; overflow-wrap: anywhere; }
 
 .errorBox {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 10px;
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 16px 22px; border-radius: 18px;
+  background: rgb(255 69 58 / 0.14);
+  box-shadow: inset 0 0 0 0.5px rgb(255 69 58 / 0.45);
 }
+.errorMessage { margin: 0; flex: 1; font-size: 0.92rem; color: #ffb4ae; }
+.retryButton { composes: textButton from '../../../../components/diagnostics/appleSurface.module.css'; color: #ffb4ae; }
+.retryButton:disabled { opacity: 0.5; cursor: default; }
 
-.errorMessage {
-  color: #fca5a5;
-  font-size: 0.875rem;
-  margin: 0;
-  flex: 1;
-}
-
-.retryButton {
-  background: transparent;
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 8px;
-  padding: 6px 16px;
-  font-size: 0.8125rem;
-  font-family: var(--font-manrope), sans-serif;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  white-space: nowrap;
-}
-
-.retryButton:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.1);
-}
-
-.retryButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
+/* The action bar floats over the content as glass, so the primary action is always in reach. */
 .submitRow {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 8px;
+  position: sticky; bottom: 0; z-index: 5;
+  margin-top: auto;
+  padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
 }
-
-.submitButton {
-  background: rgb(from var(--color-accent-workflow) r g b / 0.1);
-  color: var(--color-accent-report);
-  border: 1px solid rgb(from var(--color-accent-workflow) r g b / 0.25);
-  border-radius: 10px;
-  padding: 12px 32px;
-  font-size: 1rem;
-  font-weight: 600;
-  font-family: var(--font-manrope), sans-serif;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.18s ease;
+.submitInner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 14px 12px 24px; border-radius: 999px;
+  background: rgb(28 28 31 / 0.55);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.25), inset 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 18px 40px -16px rgb(0 0 0 / 0.8);
 }
-
-.submitButton:hover:not(:disabled) {
-  background: rgb(from var(--color-accent-workflow) r g b / 0.18);
-  border-color: rgb(from var(--color-accent-workflow) r g b / 0.4);
-  box-shadow: 0 0 16px rgb(from var(--color-accent-workflow) r g b / 0.1);
-  transform: translateY(-1px);
-}
-
-.submitButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
+.submitHint { margin: 0; font-size: 0.88rem; color: rgb(245 245 247 / 0.62); line-height: 1.35; }
+.submitButton { composes: glassButton from '../../../../components/diagnostics/appleSurface.module.css'; flex-shrink: 0; }
 .buttonSpinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgb(from var(--color-accent-workflow) r g b / 0.3);
-  border-top-color: var(--color-accent-report);
-  border-radius: 50%;
+  width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff;
   animation: spin 0.7s linear infinite;
-  flex-shrink: 0;
 }
 
-@media (max-width: 768px) {
-  .pageHeader {
-    padding: 24px 20px 16px;
-  }
-
-  .mainContent {
-    padding: 20px 16px 40px;
-  }
-
-  .phaseCardHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .editButton {
-    align-self: flex-start;
-  }
-
-  .submitRow {
-    justify-content: stretch;
-  }
-
-  .submitButton {
-    width: 100%;
-    justify-content: center;
-  }
+@media (max-width: 640px) {
+  .shell { padding: 0 16px; }
+  .pageHeader { padding-top: 28px; padding-bottom: 20px; }
+  .submitInner { padding: 10px; border-radius: 28px; }
+  .submitHint { display: none; }
+  .submitButton { width: 100%; }
 }
+@media (prefers-reduced-motion: reduce) { .spinner, .buttonSpinner { animation-duration: 2.4s; } }
+@media (prefers-reduced-transparency: reduce) { .submitInner { background: #1c1c1f; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-contrast: more) { .submitInner { background: #1c1c1f; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); } .pageSubtitle, .submitHint { color: rgb(245 245 247 / 0.85); } }
