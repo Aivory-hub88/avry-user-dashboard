@@ -2125,3 +2125,434 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   Liquid glass — Apple-style layer (last on purpose).
+   One button system for the whole page: 34px capsules, three tones
+   (clear glass, lit glass for the primary action, tinted for state).
+   Selectors are doubled (.parent .child) so they beat the global
+   .btn-style-a/.btn-style-b rules regardless of CSS load order.
+   Unprefixed backdrop-filter only (the pipeline drops it otherwise).
+   ═══════════════════════════════════════════════════════════════ */
+
+.workflowsLayout {
+  --g-fill: linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.04));
+  --g-fill-soft: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+  --g-fill-hover: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+  --g-tint: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 42%, transparent), color-mix(in srgb, var(--color-accent) 16%, transparent));
+  --g-border: rgba(255,255,255,0.13);
+  --g-border-hi: rgba(255,255,255,0.24);
+  --g-edge: inset 0 1px 0 rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2);
+  --g-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* Glass bars */
+.canvasHeader,
+.rightPanelHeader {
+  background: linear-gradient(180deg, rgba(48,48,56,0.62), rgba(30,30,36,0.5));
+  backdrop-filter: blur(24px) saturate(170%);
+  border-bottom: 1px solid var(--g-border);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.03);
+}
+.canvasHeader { position: relative; z-index: 20; height: 56px; }
+.workflowList {
+  background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+  backdrop-filter: blur(24px) saturate(160%);
+  border-right: 1px solid var(--g-border);
+}
+.rightPanel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+  backdrop-filter: blur(24px) saturate(160%);
+  border-left: 1px solid var(--g-border);
+}
+
+/* ── Unified toolbar buttons ─────────────────────────────── */
+.canvasHeaderActions { gap: 8px; }
+.canvasHeaderActions .saveBtn,
+.canvasHeaderActions .generateBtn,
+.canvasHeaderActions .undoBtn,
+.canvasHeaderActions .aiBtn,
+.canvasHeaderActions .activateBtn,
+.canvasHeaderActions .activateDropdownBtn,
+.canvasHeaderActions .statusSelect,
+.canvasHeaderActions .iconBtn,
+.canvasBottomActions .canvasUndoBtn {
+  box-sizing: border-box;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background-color: transparent;
+  background-image: var(--g-fill);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-edge), 0 4px 12px -6px rgba(0,0,0,0.5);
+  color: rgba(255,255,255,0.88);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: background-image 0.28s var(--g-ease), border-color 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease), transform 0.28s var(--g-ease), color 0.2s ease, opacity 0.2s ease;
+}
+.canvasHeaderActions .iconBtn { width: 34px; padding: 0; }
+.canvasHeaderActions .saveBtn:hover:not(:disabled),
+.canvasHeaderActions .generateBtn:hover:not(:disabled),
+.canvasHeaderActions .undoBtn:hover:not(:disabled),
+.canvasHeaderActions .aiBtn:hover:not(:disabled),
+.canvasHeaderActions .activateDropdownBtn:hover:not(:disabled),
+.canvasHeaderActions .statusSelect:hover,
+.canvasHeaderActions .iconBtn:hover,
+.canvasBottomActions .canvasUndoBtn:hover:not([aria-disabled='true']) {
+  background-image: var(--g-fill-hover);
+  border-color: var(--g-border-hi);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.canvasHeaderActions .saveBtn:active:not(:disabled),
+.canvasHeaderActions .generateBtn:active:not(:disabled),
+.canvasHeaderActions .undoBtn:active:not(:disabled),
+.canvasHeaderActions .aiBtn:active:not(:disabled),
+.canvasHeaderActions .activateDropdownBtn:active:not(:disabled),
+.canvasHeaderActions .iconBtn:active,
+.canvasBottomActions .canvasUndoBtn:active:not([aria-disabled='true']) { transform: scale(0.96); }
+
+/* Primary action = lit glass (Activate / Deactivate) */
+.canvasHeaderActions .activateDropdownBtn {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
+  border-color: rgba(255,255,255,0.7);
+  color: #0b0b0d;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 8px 22px -8px rgba(156,199,214,0.55), 0 1px 2px rgba(0,0,0,0.3);
+}
+.canvasHeaderActions .activateDropdownBtn:hover:not(:disabled) {
+  background-image: linear-gradient(180deg, #fff, rgba(232,243,248,0.9));
+  color: #0b0b0d;
+}
+.canvasHeaderActions .activateBtn { opacity: 0.45; cursor: not-allowed; }
+
+/* Status select keeps its chevron, lives on the same capsule */
+.canvasHeaderActions .statusSelect,
+.canvasHeaderActions .statusSelect:hover {
+  padding: 0 30px 0 16px;
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 13px center, 0 0;
+  text-align-last: left;
+}
+.canvasHeaderActions .statusSelect { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4d2ce' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), var(--g-fill); }
+.canvasHeaderActions .statusSelect:hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4d2ce' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), var(--g-fill-hover); }
+
+.canvasHeaderActions .saveBtn:focus-visible,
+.canvasHeaderActions .generateBtn:focus-visible,
+.canvasHeaderActions .undoBtn:focus-visible,
+.canvasHeaderActions .iconBtn:focus-visible,
+.canvasHeaderActions .activateDropdownBtn:focus-visible,
+.canvasHeaderActions .statusSelect:focus-visible,
+.canvasBottomActions .canvasUndoBtn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 80%, white);
+  outline-offset: 2px;
+}
+
+/* Canvas bottom controls — floating glass pills, same height as toolbar */
+.canvasBottomActions { bottom: 18px; gap: 10px; }
+.canvasBottomActions .canvasUndoBtn { backdrop-filter: blur(20px) saturate(170%); padding: 0 18px; height: 38px; }
+
+/* Preview Mode / status labels */
+.modeLabel,
+.statusBadge,
+.sourceBadge,
+.workflowListCount {
+  background: var(--g-fill-soft);
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  border-radius: 999px;
+  color: rgba(255,255,255,0.7);
+}
+.modeLabel {
+  font-size: 10.5px; font-weight: 600; padding: 4px 10px; letter-spacing: 0.2px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.status_active, .sourceN8n {
+  background: var(--g-tint);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  color: #fff;
+}
+
+/* Dropdown menus */
+.moreDropdown,
+.activateDropdownMenu {
+  background: linear-gradient(180deg, rgba(58,58,66,0.88), rgba(32,32,38,0.9));
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 24px 60px -12px rgba(0,0,0,0.7);
+  padding: 6px;
+}
+.moreDropdownItem,
+.activateDropdownItem { border-radius: 12px; color: rgba(255,255,255,0.78); }
+.moreDropdownItem:hover,
+.activateDropdownItem:hover:not(:disabled) { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* Sidebar */
+.workflowListItem { margin: 4px 8px; padding: 12px 14px; border: 1px solid transparent; border-radius: 16px; transition: background 0.25s var(--g-ease), border-color 0.25s var(--g-ease); }
+.workflowListItem:hover { background: rgba(255,255,255,0.05); }
+.workflowListItemActive {
+  background: var(--g-fill) !important;
+  border: 1px solid var(--g-border) !important;
+  box-shadow: var(--g-edge);
+}
+.sidebarIconBtn,
+.workflowListCollapseBtn,
+.rightPanelClose {
+  border-radius: 999px;
+  background: var(--g-fill-soft);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  transition: background 0.25s var(--g-ease), transform 0.25s var(--g-ease), color 0.2s ease;
+}
+.workflowListCollapseBtn { width: 26px; height: 26px; }
+.rightPanelClose { width: 28px; height: 28px; }
+.sidebarIconBtn:hover,
+.workflowListCollapseBtn:hover,
+.rightPanelClose:hover { background: var(--g-fill-hover); color: #fff; }
+.sidebarIconBtn:active,
+.workflowListCollapseBtn:active,
+.rightPanelClose:active { transform: scale(0.92); }
+.sidebarIconBtnActive { background: var(--g-tint) !important; color: #fff !important; }
+
+/* Search + category pills + app tiles */
+.appsSearch,
+.saveModalInput,
+.aiModalInput {
+  background: rgba(0,0,0,0.22);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+  padding: 8px 14px;
+}
+.saveModalInput, .aiModalInput { border-radius: 16px; }
+.appsSearch:focus,
+.saveModalInput:focus {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent), inset 0 1px 2px rgba(0,0,0,0.3);
+}
+.appsCategoryPill {
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: var(--g-fill-soft);
+  border: 1px solid rgba(255,255,255,0.11);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  transition: background 0.25s var(--g-ease), transform 0.25s var(--g-ease), color 0.2s ease;
+}
+.appsCategoryPill:hover { background: var(--g-fill-hover); }
+.appsCategoryPill:active { transform: scale(0.95); }
+.appsCategoryPillActive {
+  background: var(--g-tint) !important;
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;
+  color: #fff !important;
+}
+.appItem {
+  border-radius: 14px;
+  background: var(--g-fill-soft);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+  transition: background 0.25s var(--g-ease), transform 0.25s var(--g-ease);
+}
+.appItem:hover { background: var(--g-fill-hover); transform: translateY(-1px); }
+
+/* Modals — buttons follow the same capsule system */
+.saveModal, .aiModal { border-radius: 28px !important; }
+.saveModalCancel, .aiModalCancel, .saveChangesBtn {
+  height: 36px; padding: 0 20px; border-radius: 999px;
+  background: var(--g-fill); border: 1px solid var(--g-border);
+  box-shadow: var(--g-edge); color: rgba(255,255,255,0.88); font-weight: 600;
+}
+.saveModalCancel:hover, .aiModalCancel:hover, .saveChangesBtn:hover { background: var(--g-fill-hover); color: #fff; }
+.saveModalConfirm, .aiModalSubmit {
+  height: 36px; padding: 0 24px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
+  border: 1px solid rgba(255,255,255,0.7); color: #0b0b0d; font-weight: 700;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 8px 22px -8px rgba(156,199,214,0.55);
+}
+.saveModalConfirm:hover, .aiModalSubmit:hover:not(:disabled) { background: linear-gradient(180deg, #fff, rgba(232,243,248,0.9)); }
+.saveModalCancel:active, .aiModalCancel:active, .saveChangesBtn:active,
+.saveModalConfirm:active, .aiModalSubmit:active:not(:disabled) { transform: scale(0.96); }
+
+/* Onboarding CTA + empty state */
+.onboardingWorkflowBuilderBtn {
+  height: 44px; padding: 0 30px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
+  border: 1px solid rgba(255,255,255,0.7); color: #0b0b0d; font-weight: 700;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 10px 26px -8px rgba(156,199,214,0.6);
+  transition: transform 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease);
+}
+.onboardingWorkflowBuilderBtn:hover { background: linear-gradient(180deg, #fff, rgba(232,243,248,0.9)); transform: translateY(-1px); }
+.onboardingWorkflowBuilderBtn:active { transform: scale(0.96); }
+.onboardingCTA {
+  border-radius: 999px;
+  background: var(--g-fill);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-edge), 0 14px 32px -14px rgba(0,0,0,0.6);
+}
+.onboardingCTA:hover { background: var(--g-fill-hover); }
+.onboardingOverlay {
+  background-image:
+    radial-gradient(760px 480px at 85% -10%, rgba(156,199,214,0.16), transparent 65%),
+    radial-gradient(640px 480px at 5% 100%, rgba(124,112,210,0.12), transparent 65%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .canvasHeader, .rightPanelHeader, .workflowList, .rightPanel,
+  .moreDropdown, .activateDropdownMenu, .onboardingCTA, .canvasBottomActions .canvasUndoBtn {
+    backdrop-filter: none; background: #26262b;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvasHeaderActions button:hover, .canvasBottomActions button:hover,
+  .appItem:hover, .onboardingWorkflowBuilderBtn:hover { transform: none; }
+}
+
+/* ── Welcome screen (liquid glass) ───────────────────────── */
+.onboardingOverlay {
+  background-color: var(--bg-main);
+  background-image:
+    radial-gradient(620px 420px at 78% 8%, rgba(156,199,214,0.22), transparent 68%),
+    radial-gradient(560px 420px at 18% 88%, rgba(124,112,210,0.18), transparent 68%),
+    radial-gradient(420px 320px at 90% 92%, rgba(229,154,118,0.12), transparent 68%),
+    radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: auto, auto, auto, 26px 26px;
+}
+.onboardingContent {
+  max-width: 640px;
+  padding: 56px 40px 52px;
+  border-radius: 36px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+  backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.25), 0 40px 90px -30px rgba(0,0,0,0.7);
+}
+.onboardingAvatarWrap {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 28px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 38%, transparent), color-mix(in srgb, var(--color-accent) 10%, transparent));
+  border: 1px solid rgba(255,255,255,0.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 0 0 8px rgba(255,255,255,0.03), 0 18px 40px -10px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.onboardingAvatarWrap img { width: 32px; height: 32px; }
+.onboardingTitle {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  margin: 0 0 14px;
+  background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.65));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.onboardingSubtitle {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.62);
+  max-width: 440px;
+  margin: 0 0 34px;
+}
+.onboardingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.onboardingActions .onboardingCTA,
+.onboardingActions .onboardingWorkflowBuilderBtn {
+  height: 48px;
+  margin: 0;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  gap: 9px;
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: 0;
+}
+/* Primary = lit glass, secondary = clear glass */
+.onboardingActions .onboardingCTA {
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
+  border: 1px solid rgba(255,255,255,0.75);
+  color: #0b0b0d;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 12px 30px -10px rgba(156,199,214,0.7), 0 1px 2px rgba(0,0,0,0.3);
+  backdrop-filter: none;
+}
+.onboardingActions .onboardingCTA:hover { background: linear-gradient(180deg, #fff, rgba(236,245,249,0.92)); transform: translateY(-1px); }
+.onboardingActions .onboardingCTA:active { transform: scale(0.96); }
+.onboardingActions .onboardingCTA img { filter: invert(1) brightness(0.1); }
+.onboardingActions .onboardingWorkflowBuilderBtn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.92);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.18), 0 8px 22px -10px rgba(0,0,0,0.6);
+}
+.onboardingActions .onboardingWorkflowBuilderBtn:hover {
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.09));
+  border-color: rgba(255,255,255,0.32);
+  color: #fff;
+}
+.onboardingHotkey { font-size: 12.5px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.onboardingHotkey kbd {
+  min-width: 24px; padding: 3px 7px; text-align: center;
+  border-radius: 8px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.8);
+  background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 0 rgba(0,0,0,0.35);
+}
+.onboardingSecondary {
+  margin-top: 26px; padding: 8px 8px 8px 16px; font-size: 13px; color: rgba(255,255,255,0.55);
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.onboardingSecondaryLink {
+  padding: 5px 12px; border-radius: 999px; text-decoration: none; font-size: 13px; font-weight: 600;
+  color: #fff; background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.07));
+  border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: background 0.25s var(--g-ease, ease), transform 0.25s var(--g-ease, ease);
+}
+.onboardingSecondaryLink:hover { background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.12)); }
+.onboardingSecondaryLink:active { transform: scale(0.95); }
+@media (max-width: 640px) {
+  .onboardingContent { padding: 40px 22px; border-radius: 28px; }
+  .onboardingTitle { font-size: 27px; }
+}
+@media (prefers-reduced-transparency: reduce) { .onboardingContent { backdrop-filter: none; background: #26262b; } }
+
+/* Welcome screen — clean: flat background, no glow orbs, no card */
+.onboardingOverlay {
+  background-color: var(--bg-main);
+  background-image: none;
+}
+.onboardingContent {
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding: 48px 32px;
+}
+.onboardingAvatarWrap {
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+}

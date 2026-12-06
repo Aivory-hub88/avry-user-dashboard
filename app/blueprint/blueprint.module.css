@@ -2537,3 +2537,228 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   Liquid glass — Apple-style layer
+   Kept last on purpose: it re-skins the rules above without touching
+   layout. Blur only on top-level surfaces (a blurred parent stops a
+   blurred child from sampling the page), nested pieces use translucent
+   fill + specular edge instead. Write `backdrop-filter` without the
+   -webkit- twin, the pipeline drops the unprefixed one.
+   ═══════════════════════════════════════════════════════════════ */
+
+.page {
+  --g-fill: linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.04));
+  --g-fill-soft: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+  --g-border: rgba(255,255,255,0.13);
+  --g-edge: inset 0 1px 0 rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2);
+  --g-drop: 0 1px 2px rgba(0,0,0,0.25), 0 18px 40px -18px rgba(0,0,0,0.6);
+  --g-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg-main);
+}
+
+/* Top-level glass surfaces */
+.header,
+.card,
+.versionHistoryPanel,
+.workflowCard,
+.heroCard,
+.insightCard {
+  background: var(--g-fill);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--g-border);
+  border-radius: 24px;
+  box-shadow: var(--g-edge), var(--g-drop);
+  transition: border-color 0.3s var(--g-ease), box-shadow 0.3s var(--g-ease), transform 0.3s var(--g-ease);
+}
+.header { position: relative; z-index: 5; padding: 30px 30px 26px; }
+.card,
+.workflowCard,
+.insightCard { padding-inline: 26px; }
+.header:hover,
+.card:hover,
+.versionHistoryPanel:hover,
+.insightCard:hover,
+.workflowCard:hover {
+  border-color: rgba(255,255,255,0.2);
+  box-shadow: var(--g-edge), 0 1px 2px rgba(0,0,0,0.25), 0 24px 48px -18px rgba(0,0,0,0.65);
+}
+
+/* Nested glass (no blur, parent already blurs) */
+.versionRow,
+.archNode,
+.archPipelineNode,
+.workflowModuleCard {
+  background: var(--g-fill-soft);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+/* Type */
+.orgName { font-weight: 600; letter-spacing: -0.022em; }
+.sectionTitle,
+.insightSectionTitle,
+.insightsSectionTitle { font-weight: 600; letter-spacing: -0.015em; }
+.scoreValue { font-weight: 600; letter-spacing: -0.03em; }
+
+/* Pills / tags */
+.sizeBadge,
+.constraintTag,
+.integrationTag,
+.waveWorkflowTag {
+  background: var(--g-fill-soft);
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  border-radius: 999px;
+}
+.statusBadge {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 26%, transparent), color-mix(in srgb, var(--color-accent) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+}
+
+/* Buttons — clear glass capsule */
+.historyBtn,
+.roadmapBtn,
+.headerBtn,
+.downloadBtn,
+.modalCancel,
+.versionCompareBtn,
+.languageSwitcher {
+  background: var(--g-fill);
+  border: 1px solid var(--g-border);
+  border-radius: 999px;
+  color: rgba(255,255,255,0.82);
+  box-shadow: var(--g-edge), 0 4px 12px -6px rgba(0,0,0,0.5);
+  font-family: inherit;
+  transition: background 0.28s var(--g-ease), border-color 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease), transform 0.28s var(--g-ease), color 0.2s ease;
+}
+.historyBtn:hover,
+.roadmapBtn:hover:not(:disabled),
+.headerBtn:hover:not(:disabled),
+.downloadBtn:hover:not(:disabled),
+.modalCancel:hover,
+.languageSwitcher:hover {
+  background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+  border-color: rgba(255,255,255,0.24);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: var(--g-edge), 0 8px 18px -8px rgba(0,0,0,0.55);
+}
+.historyBtn:active,
+.roadmapBtn:active:not(:disabled),
+.headerBtn:active:not(:disabled),
+.downloadBtn:active:not(:disabled),
+.modalCancel:active {
+  transform: scale(0.96);
+}
+
+/* Buttons — prominent (lit) glass capsule */
+.saveVersionBtn,
+.versionLoadBtn,
+.ctaLink,
+.modalSave,
+.viewInWorkflowsBtn,
+.generateWorkflowBtn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
+  color: #0b0b0d;
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 8px 22px -8px rgba(156,199,214,0.55), 0 1px 2px rgba(0,0,0,0.3);
+  font-family: inherit;
+  transition: transform 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease), filter 0.2s ease;
+}
+.saveVersionBtn:hover:not(:disabled),
+.versionLoadBtn:hover,
+.ctaLink:hover,
+.modalSave:hover:not(:disabled),
+.viewInWorkflowsBtn:hover,
+.generateWorkflowBtn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff, rgba(232,243,248,0.9));
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 12px 26px -8px rgba(156,199,214,0.7), 0 1px 2px rgba(0,0,0,0.3);
+}
+.saveVersionBtn:active:not(:disabled),
+.versionLoadBtn:active,
+.ctaLink:active,
+.modalSave:active:not(:disabled),
+.viewInWorkflowsBtn:active:not(:disabled),
+.generateWorkflowBtn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Buttons — destructive glass */
+.versionDeleteBtn {
+  background: linear-gradient(180deg, rgba(248,113,113,0.26), rgba(248,113,113,0.10));
+  border: 1px solid rgba(248,113,113,0.32);
+  color: #fecaca;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+  transition: transform 0.28s var(--g-ease), background 0.2s ease;
+}
+.versionDeleteBtn:hover { background: linear-gradient(180deg, rgba(248,113,113,0.36), rgba(248,113,113,0.16)); }
+.versionDeleteBtn:active { transform: scale(0.96); }
+
+.headerBtn:focus-visible,
+.historyBtn:focus-visible,
+.downloadBtn:focus-visible,
+.saveVersionBtn:focus-visible,
+.roadmapBtn:focus-visible,
+.generateWorkflowBtn:focus-visible,
+.viewInWorkflowsBtn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 80%, white);
+  outline-offset: 2px;
+}
+
+/* Menus, modal, toast — thick glass */
+.downloadMenu {
+  background: linear-gradient(180deg, rgba(58,58,66,0.88), rgba(32,32,38,0.9));
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 24px 60px -12px rgba(0,0,0,0.7);
+}
+.downloadMenuItem { border-radius: 12px; }
+.downloadMenuItem:hover { background: rgba(255,255,255,0.1); }
+
+.modalOverlay {
+  background-color: rgba(8,8,12,0.45);
+  backdrop-filter: blur(10px) saturate(130%);
+}
+.modal {
+  background: linear-gradient(180deg, rgba(60,60,70,0.78), rgba(30,30,36,0.86));
+  backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 28px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 40px 90px -20px rgba(0,0,0,0.75);
+}
+.modalTitle { letter-spacing: -0.02em; }
+.modalInput {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+}
+.toast {
+  background: linear-gradient(180deg, rgba(70,70,80,0.8), rgba(34,34,40,0.88));
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 44px -12px rgba(0,0,0,0.7);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header, .card, .versionHistoryPanel, .workflowCard, .heroCard, .insightCard,
+  .downloadMenu, .modal, .toast, .modalOverlay {
+    backdrop-filter: none;
+    background: #26262b;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .historyBtn:hover, .roadmapBtn:hover, .headerBtn:hover, .downloadBtn:hover, .modalCancel:hover,
+  .saveVersionBtn:hover, .versionLoadBtn:hover, .ctaLink:hover, .modalSave:hover,
+  .viewInWorkflowsBtn:hover, .generateWorkflowBtn:hover { transform: none; }
+}

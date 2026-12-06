@@ -96,15 +96,18 @@ const innerHeaderStyle: React.CSSProperties = {
 
 // FIXED: STRICT MODE SAFE — removed duplicate 'border' property that caused object literal error
 const pillStyle = (active: boolean): React.CSSProperties => ({
-  borderRadius: 6,
-  padding: '3px 9px',
-  fontSize: 11,
-  fontWeight: 500,
-  cursor: active ? 'pointer' : 'default',
-  background: active ? 'var(--bg-elevated)' : 'rgba(255,255,255,0.04)',
-  color: active ? '#9cc7d6' : '#a1a1aa',
-  border: `1px solid ${active ? '#52525b' : 'rgba(255,255,255,0.06)'}`,
-  transition: 'all 0.15s',
+  borderRadius: 999,
+  padding: '5px 14px',
+  fontSize: 12,
+  fontWeight: 600,
+  cursor: active ? 'default' : 'pointer',
+  background: active
+    ? 'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 42%, transparent), color-mix(in srgb, var(--color-accent) 16%, transparent))'
+    : 'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))',
+  color: active ? '#fff' : 'rgba(255,255,255,0.7)',
+  border: `1px solid ${active ? 'color-mix(in srgb, var(--color-accent) 50%, transparent)' : 'rgba(255,255,255,0.12)'}`,
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)',
+  transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
   fontFamily: 'inherit',
   whiteSpace: 'nowrap' as const,
 });
@@ -965,9 +968,9 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
           {/* Mode pill — neutral, not high-contrast */}
           {!isActive && (
             <span style={{
-              fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 5,
-              background: 'rgba(255,255,255,0.04)', color: '#a1a1aa',
-              border: '1px solid rgba(255,255,255,0.07)', letterSpacing: '0.2px', whiteSpace: 'nowrap',
+              fontSize: 10.5, fontWeight: 600, padding: '4px 10px', borderRadius: 999,
+              background: 'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))', color: 'rgba(255,255,255,0.7)',
+              border: '1px solid rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', letterSpacing: '0.2px', whiteSpace: 'nowrap',
             }}>
               Preview
             </span>

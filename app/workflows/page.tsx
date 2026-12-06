@@ -1639,13 +1639,21 @@ function WorkflowsPageInner() {
           <p className={styles.onboardingSubtitle}>
             {t('onboardingSubtitle')}
           </p>
-          <button
-            className={styles.onboardingCTA}
-            onClick={() => {}}
-          >
-            <Image src={asset("/Aivory_Avatar.svg?v=20261104")} alt="" width={16} height={16} aria-hidden="true" />
-            {t('askAivoryCopilot')}
-          </button>
+          <div className={styles.onboardingActions}>
+            <button
+              className={styles.onboardingCTA}
+              onClick={() => {}}
+            >
+              <Image src={asset("/Aivory_Avatar.svg?v=20261104")} alt="" width={16} height={16} aria-hidden="true" />
+              {t('askAivoryCopilot')}
+            </button>
+            <button
+              className={styles.onboardingWorkflowBuilderBtn}
+              onClick={handleOpenWorkflowBuilder}
+            >
+              Open Workflow Builder
+            </button>
+          </div>
           <p className={styles.onboardingHotkey}>
             Press <kbd>/</kbd> or <kbd>⌘K</kbd> anytime to open Aivory Copilot
           </p>
@@ -1655,12 +1663,6 @@ function WorkflowsPageInner() {
               {t('goToBlueprint')}
             </button>
           </p>
-          <button 
-            className={styles.onboardingWorkflowBuilderBtn}
-            onClick={handleOpenWorkflowBuilder}
-          >
-            Open Workflow Builder
-          </button>
         </div>
 
         {/* Copilot panel renders over the overlay */}
@@ -1865,18 +1867,7 @@ function WorkflowsPageInner() {
               )}
               {/* Preview Mode label */}
               {!isActiveWorkflow(selected) && (
-                <span style={{
-                  fontSize: 10,
-                  fontWeight: 700,
-                  padding: '3px 8px',
-                  borderRadius: 5,
-                  background: 'rgba(255,255,255,0.04)',
-                  color: '#a1a1aa',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  letterSpacing: '0.3px',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}>
+                <span className={styles.modeLabel}>
                   {t('previewMode')}
                 </span>
               )}

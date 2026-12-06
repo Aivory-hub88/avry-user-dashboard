@@ -368,3 +368,55 @@
   -webkit-backdrop-filter: blur(36px) saturate(150%);
   backdrop-filter: blur(36px) saturate(150%);
 }
+
+/* ── Liquid glass buttons (Apple-style) ─────────────────────
+   Sit on the grainy header, so they blur what is behind them.
+   Unprefixed backdrop-filter only (pipeline drops it otherwise). */
+.headerActionBtn,
+.versionDropdown {
+  background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255,255,255,0.26);
+  color: rgba(255,255,255,0.92);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(0,0,0,0.16), 0 6px 16px -8px rgba(0,0,0,0.5);
+  transition: background 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.headerActionBtn:hover:not(:disabled),
+.versionDropdown:hover {
+  background: linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.11));
+  border-color: rgba(255,255,255,0.4);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.headerActionBtn:active:not(:disabled) { transform: scale(0.96); }
+
+.generateRoadmapBtn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.84));
+  border: 1px solid rgba(255,255,255,0.75);
+  border-radius: 999px;
+  color: #0b0b0d;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 10px 24px -8px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.25);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.2s ease;
+}
+.generateRoadmapBtn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff, rgba(236,245,249,0.92));
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 14px 28px -8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.25);
+}
+.generateRoadmapBtn:active:not(:disabled) { transform: scale(0.96); }
+
+.draftPill {
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.08));
+  border-color: rgba(255,255,255,0.3);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.headerActionBtn:focus-visible,
+.generateRoadmapBtn:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.85);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .headerActionBtn:hover, .generateRoadmapBtn:hover, .versionDropdown:hover { transform: none; }
+}
