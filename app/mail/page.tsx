@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { AuthManager } from "@/lib/authManager"
 import { SERVICES } from "@/config/services"
 import { usePayment } from "@/hooks/usePayment"
@@ -453,15 +453,25 @@ function ClaimCard({
 
 /** Shown once after a claim. The one-time IMAP password lives only in this component's props. */
 function ClaimedCard({ claimed, onDone }: { claimed: Claimed; onDone: () => void }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle")
+  const codeRef = useRef<HTMLElement>(null)
 
   const copy = async () => {
     if (!claimed.imapPassword) return
     try {
       await navigator.clipboard.writeText(claimed.imapPassword)
-      setCopied(true)
+      setCopied("done")
     } catch {
-      setCopied(false)
+      // The browser refused clipboard access: select the text so Ctrl/Cmd+C works.
+      setCopied("failed")
+      const el = codeRef.current
+      if (el) {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const sel = window.getSelection()
+        sel?.removeAllRanges()
+        sel?.addRange(range)
+      }
     }
   }
 
@@ -475,11 +485,14 @@ function ClaimedCard({ claimed, onDone }: { claimed: Claimed; onDone: () => void
         <div className="mt-4 rounded-lg border border-yellow-500/[0.3] bg-yellow-500/[0.08] p-4">
           <p className="text-sm font-medium text-yellow-200">Password for email apps (IMAP)</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-black/30 px-2 py-1 text-sm text-white">{claimed.imapPassword}</code>
+            <code ref={codeRef} className="break-all rounded bg-black/30 px-2 py-1 text-sm text-white">{claimed.imapPassword}</code>
             <button type="button" onClick={copy} className={SECONDARY_BTN}>
-              {copied ? "Copied" : "Copy"}
+              {copied === "done" ? "Copied" : "Copy"}
             </button>
           </div>
+          {copied === "failed" && (
+            <p className="mt-2 text-xs text-yellow-200">Couldn’t copy automatically. The password is selected: press Ctrl+C (⌘C on Mac).</p>
+          )}
           <p className="mt-2 text-xs text-yellow-200/80">
             This is shown only once and can’t be shown again. Copy it now if you want to use the address in a mail app.
           </p>

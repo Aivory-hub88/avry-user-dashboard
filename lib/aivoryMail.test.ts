@@ -89,6 +89,11 @@ describe('refusalMessage', () => {
     expect(refusalMessage({ status: 401 })).toMatch(/Sign in again/)
   })
 
+  it('keeps the server wording for a 409 that is not about a taken name', () => {
+    expect(refusalMessage({ status: 409, message: 'Mailbox limit reached for this plan.' })).toBe('Mailbox limit reached for this plan.')
+    expect(refusalMessage({ status: 409, message: 'taken' })).toMatch(/already taken/)
+  })
+
   it('falls back to the server wording, then a generic line', () => {
     expect(refusalMessage({ status: 500, message: 'Mail is busy' })).toBe('Mail is busy')
     expect(refusalMessage({ status: 500 })).toMatch(/Try again/)
@@ -159,6 +164,10 @@ describe('validatePassword', () => {
     expect(validatePassword('abcdefgh', 'abcdefgh ', 'budi')).toBe('mismatch')
   })
 
+  it('rejects a password of only spaces', () => {
+    expect(validatePassword('        ', '        ', 'budi')).toBe('blank')
+  })
+
   it('does not trim: spaces count toward length and are kept', () => {
     expect(validatePassword('       a', '       a', 'budi')).toBeNull()
   })
@@ -166,6 +175,7 @@ describe('validatePassword', () => {
   it('rejects a password equal to the address name, ignoring case', () => {
     expect(validatePassword('budisantoso', 'budisantoso', 'Budisantoso')).toBe('same_as_name')
     expect(validatePassword('BUDISANTOSO', 'BUDISANTOSO', 'budisantoso')).toBe('same_as_name')
+    expect(validatePassword('budi.s@aivorymail.com', 'budi.s@aivorymail.com', 'budi.s')).toBe('same_as_name')
     expect(validatePassword('budisantoso1', 'budisantoso1', 'budisantoso')).toBeNull()
   })
 
@@ -175,7 +185,7 @@ describe('validatePassword', () => {
   })
 
   it('has a message for every problem', () => {
-    for (const p of ['too_short', 'too_long', 'mismatch', 'same_as_name'] as const) {
+    for (const p of ['too_short', 'too_long', 'blank', 'mismatch', 'same_as_name'] as const) {
       expect(passwordMessage(p).length).toBeGreaterThan(10)
     }
   })
