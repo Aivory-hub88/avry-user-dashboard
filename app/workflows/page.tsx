@@ -35,6 +35,7 @@ import { specToSaved, savedToSpec } from '@/lib/workflows/savedAdapters'
 import { useRouterContext } from '@/contexts/RouterContext'
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole'
 import styles from './workflows.module.css'
+import GenerateButton from '@/components/ui/GenerateButton'
 
 // ── Outline SVG icons ────────────────────────────────────
 // Most icons moved to WorkflowNodes.tsx, keeping only those used in toolbar/modals
@@ -1892,13 +1893,9 @@ function WorkflowsPageInner() {
               </button>
 
               {/* Generate workflow */}
-              <button
-                className={`${styles.generateBtn} btn-style-b`}
-                onClick={() => setShowGenerationModal(true)}
-                title={t('generateFromNL')}
-              >
+              <GenerateButton size="small" onClick={() => setShowGenerationModal(true)} title={t('generateFromNL')}>
                 {t('generate')}
-              </button>
+              </GenerateButton>
 
               {/* Undo */}
               <button

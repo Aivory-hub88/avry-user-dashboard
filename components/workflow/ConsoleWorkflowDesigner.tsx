@@ -10,6 +10,7 @@ import React, { useState, useCallback } from 'react'
 import styles from './ConsoleWorkflowDesigner.module.css'
 import { AivoryWorkflowSpec, AivoryWorkflowEdge } from '@/types/workflows'
 import { asset } from '@/lib/asset'
+import GenerateButton from '@/components/ui/GenerateButton'
 
 export interface ConsoleWorkflowDesignerProps {
   onWorkflowCreated?: (spec: AivoryWorkflowSpec, edges: AivoryWorkflowEdge[]) => void
@@ -142,21 +143,9 @@ export const ConsoleWorkflowDesigner: React.FC<ConsoleWorkflowDesignerProps> = (
 
           {error && <div className={styles.error}>{error}</div>}
 
-          <button
-            className={styles.generateButton}
-            onClick={handleGenerate}
-            disabled={isLoading || !description.trim()}
-            aria-busy={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <span className={styles.spinner} />
-                Generating...
-              </>
-            ) : (
-              'Generate Workflow'
-            )}
-          </button>
+          <GenerateButton onClick={handleGenerate} busy={isLoading} disabled={!description.trim()}>
+            {isLoading ? 'Generating...' : 'Generate Workflow'}
+          </GenerateButton>
         </div>
       ) : (
         // Explanation display

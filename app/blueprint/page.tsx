@@ -2,7 +2,6 @@
 
 import { authedFetch } from '@/lib/deployAuth'
 import React, { useEffect, useState, useRef } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { BlueprintV1, BlueprintV1WorkflowModule } from '@/types/blueprint'
 import { saveWorkflow } from '@/hooks/useWorkflows'
@@ -16,11 +15,12 @@ import { useLocaleContext } from '@/hooks/useLocale'
 import { saveRoadmap } from '@/hooks/useRoadmap'
 import { asset } from '@/lib/asset'
 import { generateRoadmapAsync } from '@/lib/roadmapGeneration'
-import { selectSoftwareForContext, formatPick, aivoryIntegrationLabel } from '@/lib/softwareCatalog'
-import { getRate } from '@/lib/liveRates'
+import { selectSoftwareForContext } from '@/lib/softwareCatalog'
+import SoftwareRecommendations from '@/components/result/SoftwareRecommendations'
+import GenerateButton from '@/components/ui/GenerateButton'
 
 // ── Lucide icons (repo standard; no hand-rolled SVGs) ─────────────────────────
-import { Database, Settings, Cpu, Zap, Map as MapIcon, ArrowRight } from "lucide-react"
+import { Database, Settings, Cpu, Zap, Map as MapIcon } from "lucide-react"
 
 // ── Static blueprint insights data ───────────────────────────────────────────
 const BLUEPRINT_INSIGHTS = {
@@ -747,50 +747,7 @@ function BlueprintInsightsSection({
           ? diagCtx.opportunitiesId
           : (Array.isArray(diagCtx.opportunities) ? diagCtx.opportunities : [])
         const picks = selectSoftwareForContext(diagCtx, opps.map((o: any) => o.title).filter(Boolean), currencyCode)
-        if (picks.length === 0) return null
-        const rate = getRate(currencyCode)
-        return (
-          <div className={styles.insightCard}>
-            <h3 className={styles.insightCardTitle}>{locale === 'id' ? 'Rekomendasi SDK & Software' : 'Recommended SDK & Software'}</h3>
-            <div className={styles.insightCardBody}>
-              <p className={styles.insightParagraph}>
-                {locale === 'id'
-                  ? 'Dicocokkan dengan jawaban diagnostik Anda — dipilih agar transformasi bisa dimulai dari implementasi yang paling simpel dulu, baru ditingkatkan sesuai kebutuhan.'
-                  : 'Matched to your diagnostic answers — chosen so your transformation can start with the simplest possible implementation first, then scale as needed.'}
-              </p>
-              <div className={styles.trackGridTight}>
-                {picks.map((pick) => (
-                  <div key={pick.name} className={styles.trackCard}>
-                    <div className={styles.trackRow}>
-                      <div className={styles.trackTitle}>{pick.name}</div>
-                      <div className={styles.trackTools}>{formatPick(pick, currencyCode, rate, locale)}<span> *</span></div>
-                    </div>
-                    <div className={styles.trackTools}>
-                      {locale === 'id' ? pick.category.id : pick.category.en}
-                      {pick.aivoryIntegration && <span style={{ marginLeft: 8, color: '#86efac', fontWeight: 700 }}>✓ {aivoryIntegrationLabel(locale)}</span>}
-                    </div>
-                    <div className={styles.trackBody}>
-                      {locale === 'id' ? pick.reason.id : pick.reason.en}
-                    </div>
-                    <a
-                      href={pick.vendorUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.vendorLink}
-                    >
-                      {pick.vendorUrl.replace('https://', '')} ↗
-                    </a>
-                  </div>
-                ))}
-              </div>
-              <p className={styles.priceNote}>
-                {locale === 'id'
-                  ? '* Harga entry-tier publik dan belum termasuk biaya implementasi. Satuannya tertera pada tiap harga: /pengguna/bln dihitung per satu pengguna (kalikan jumlah pengguna Anda), /karyawan/bln per satu karyawan, dan (paket tim) sudah mencakup satu tim. Harga dapat berubah sewaktu-waktu — selalu verifikasi ke vendor resmi sebelum membeli.'
-                  : '* Public entry-tier prices, implementation cost not included. The unit is stated on each price: /user/mo is per single user (multiply by your user count), /employee/mo is per employee, and (team plan) already covers a team. Prices change at any time — always verify with the official vendor before purchasing.'}
-              </p>
-            </div>
-          </div>
-        )
+        return <SoftwareRecommendations picks={picks} currencyCode={currencyCode} locale={locale} />
       })()}
 
       {/* Card 6 — Workflow Modules */}
@@ -817,16 +774,9 @@ function BlueprintInsightsSection({
                   <div key={id} className={styles.workflowModuleCard}>
                     <div className={styles.wfRow}>
                       <h4 className={styles.workflowModuleName}>{dynWf.name}</h4>
-                      <button
-                        className={styles.generateWorkflowBtn}
-                        onClick={() => onGenerateWorkflow(dynWf)}
-                        disabled={isGenerating}
-                        aria-busy={isGenerating}
-                      >
-                        {isGenerating ? (
-                          <><span className={styles.btnSpinnerSmall} aria-hidden="true" />{tCommon("generating")}</>
-                        ) : generated ? t("regenerate") : t("generateAction")}
-                      </button>
+                      <GenerateButton size="small" onClick={() => onGenerateWorkflow(dynWf)} busy={isGenerating}>
+                        {isGenerating ? tCommon("generating") : generated ? t("regenerate") : t("generateAction")}
+                      </GenerateButton>
                     </div>
                     <p className={styles.workflowModuleNext} style={{ borderTop: 'none', paddingTop: 0 }}>
                       <span className={styles.workflowModuleNextLabel}>{t("triggerLabel")}: </span>
@@ -876,16 +826,9 @@ function BlueprintInsightsSection({
                 <div key={i} className={styles.workflowModuleCard}>
                   <div className={styles.wfRow}>
                     <h4 className={styles.workflowModuleName}>{staticWf.name}</h4>
-                    <button
-                      className={styles.generateWorkflowBtn}
-                      onClick={() => onGenerateWorkflow(syntheticModule)}
-                      disabled={isGenerating}
-                      aria-busy={isGenerating}
-                    >
-                      {isGenerating ? (
-                        <><span className={styles.btnSpinnerSmall} aria-hidden="true" />{tCommon("generating")}</>
-                      ) : generated ? t("regenerate") : t("generateAction")}
-                    </button>
+                    <GenerateButton size="small" onClick={() => onGenerateWorkflow(syntheticModule)} busy={isGenerating}>
+                      {isGenerating ? tCommon("generating") : generated ? t("regenerate") : t("generateAction")}
+                    </GenerateButton>
                   </div>
                   <span className={styles.workflowModuleStatus}>
                     <span className={styles.wfStatusDot} aria-hidden="true" />
@@ -1058,15 +1001,9 @@ function BlueprintInsightsSection({
               </div>
             </div>
           )}
-          <button
-            className={styles.roadmapCtaButton}
-            onClick={onGenerateRoadmap}
-            disabled={generatingRoadmap || !onGenerateRoadmap}
-            aria-busy={generatingRoadmap}
-          >
-            <span>{generatingRoadmap ? t("generatingRoadmap") : t("generateRoadmap")}</span>
-            <ArrowRight className={styles.roadmapCtaArrow} size={15} aria-hidden="true" />
-          </button>
+          <GenerateButton onClick={onGenerateRoadmap} disabled={!onGenerateRoadmap} busy={generatingRoadmap}>
+            {generatingRoadmap ? t("generatingRoadmap") : t("generateRoadmap")}
+          </GenerateButton>
         </div>
       </div>
     </section>
@@ -1499,7 +1436,7 @@ export default function BlueprintPage() {
             <p className={styles.emptyText}>
               {t("emptyText")}
             </p>
-            <Link href="/diagnostics" className={styles.ctaLink}>{t("generate")}</Link>
+            <GenerateButton href="/diagnostics">{t("generate")}</GenerateButton>
           </div>
         </div>
       </div>
@@ -1515,7 +1452,7 @@ export default function BlueprintPage() {
             <p className={styles.emptyIcon}>!</p>
             <h1 className={styles.emptyTitle}>{t("corruptedTitle")}</h1>
             <p className={styles.emptyText}>{t("corruptedText")}</p>
-            <button className={styles.ctaLink} onClick={handleRegenerate}>{t("regenerateBlueprint")}</button>
+            <GenerateButton onClick={handleRegenerate}>{t("regenerateBlueprint")}</GenerateButton>
           </div>
         </div>
       </div>

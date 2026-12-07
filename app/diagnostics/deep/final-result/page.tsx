@@ -26,6 +26,7 @@ import FigureOrigins from '@/components/diagnostics/FigureOrigins'
 import DataQuality from '@/components/diagnostics/DataQuality'
 import EvidenceGaps from '@/components/diagnostics/EvidenceGaps'
 import SoftwareRecommendations from '@/components/result/SoftwareRecommendations'
+import GenerateButton from '@/components/ui/GenerateButton'
 import TeamSizeNeeded from '@/components/result/TeamSizeNeeded'
 import { buildNetVerdict } from '@/lib/netVerdict'
 import { Emphasis } from '@/components/result/Emphasis'
@@ -49,8 +50,8 @@ import {
 } from '@/lib/resultFormatters'
 import { getRoiHorizonYears, roiLabel, npvLabel, horizonNote } from '@/lib/roiHorizon'
 import { getInvestmentThresholds, thresholdTestLabel, THRESHOLD_WINDOW_YEARS, TARGET_PAYBACK_MONTHS } from '@/lib/investmentThresholds'
-import { ensureLiveRates, getFxAsOfLabel, getRate } from '@/lib/liveRates'
-import { selectSoftwareForContext, formatPick, aivoryIntegrationLabel } from '@/lib/softwareCatalog'
+import { ensureLiveRates, getFxAsOfLabel } from '@/lib/liveRates'
+import { selectSoftwareForContext } from '@/lib/softwareCatalog'
 import { getLabourBenchmark } from '@/lib/currencyBands'
 import { netPaybackNotReachedLabel } from '@/lib/resultFormatters'
 import { buildInvestmentComparison, investmentComparisonExplanation, CEILING_PAYBACK_MONTHS } from '@/lib/investmentComparison'
@@ -946,33 +947,11 @@ export default function FinalResultPage() {
               opportunity titles, and industry (lib/softwareCatalog.ts) —
               never LLM-invented. Region-aware (ID vendors for IDR users),
               entry pricing shown in the report currency. */}
-          {(() => {
-            const picks = selectSoftwareForContext(context as never, opportunities.map((o) => o.title), currencyCode)
-            if (picks.length === 0) return null
-            const rate = getRate(currencyCode)
-            return (
-              <SoftwareRecommendations
-                title={locale === 'id' ? 'Rekomendasi SDK & Software' : 'Recommended SDK & Software'}
-                intro={locale === 'id'
-                  ? 'Dicocokkan dengan jawaban diagnostik Anda — dipilih agar transformasi bisa dimulai dari implementasi yang paling simpel dulu, baru ditingkatkan sesuai kebutuhan.'
-                  : 'Matched to your diagnostic answers — chosen so your transformation can start with the simplest possible implementation first, then scale as needed.'}
-                rows={picks.map((pick) => ({
-                  name: pick.name,
-                  category: locale === 'id' ? pick.category.id : pick.category.en,
-                  reason: locale === 'id' ? pick.reason.id : pick.reason.en,
-                  vendorUrl: pick.vendorUrl,
-                  price: formatPick(pick, currencyCode, rate, locale),
-                  connects: !!pick.aivoryIntegration,
-                }))}
-                connectsLabel={aivoryIntegrationLabel(locale)}
-                priceTitle={locale === 'id' ? 'Harga entry-tier publik, dapat berubah' : 'Public entry-tier price, subject to change'}
-                footnote={locale === 'id'
-                    ? '* Harga entry-tier publik dan belum termasuk biaya implementasi. Satuannya tertera pada tiap harga: /pengguna/bln dihitung per satu pengguna (kalikan jumlah pengguna Anda), /karyawan/bln per satu karyawan, /outlet/bln per outlet, dan (paket tim) sudah mencakup satu tim; payment gateway dan API dikenakan biaya per transaksi atau per pemakaian. Harga dapat berubah sewaktu-waktu — selalu verifikasi ke vendor resmi sebelum membeli.'
-                    : '* Public entry-tier prices, implementation cost not included. The unit is stated on each price: /user/mo is per single user (multiply by your user count), /employee/mo is per employee, /outlet/mo per outlet, and (team plan) already covers a team; payment gateways and APIs charge per transaction or per use. Prices change at any time — always verify with the official vendor before purchasing.'
-                }
-              />
-            )
-          })()}
+          <SoftwareRecommendations
+            picks={selectSoftwareForContext(context as never, opportunities.map((o) => o.title), currencyCode)}
+            currencyCode={currencyCode}
+            locale={locale}
+          />
         </div>
 
         {/* ── Financial Case ── */}
@@ -1747,16 +1726,9 @@ export default function FinalResultPage() {
               </div>
             )}
             <div className={styles.blueprintCtaActions}>
-              <button
-                className={styles.generateBlueprintButton}
-                onClick={handleGenerateBlueprint}
-                disabled={isGeneratingBlueprint}
-              >
-                <span>{isGeneratingBlueprint ? (locale === 'id' ? 'Membuat…' : 'Generating…') : (locale === 'id' ? 'Buat Blueprint' : 'Generate Blueprint')}</span>
-                <svg className={styles.generateBlueprintArrow} width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8h10M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
+              <GenerateButton onClick={handleGenerateBlueprint} busy={isGeneratingBlueprint}>
+                {isGeneratingBlueprint ? (locale === 'id' ? 'Membuat…' : 'Generating…') : (locale === 'id' ? 'Buat Blueprint' : 'Generate Blueprint')}
+              </GenerateButton>
             </div>
           </div>
         </div>

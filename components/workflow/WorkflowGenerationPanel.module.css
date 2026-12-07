@@ -149,7 +149,6 @@
   gap: 8px;
 }
 
-.generateBtn,
 .clearBtn {
   padding: 8px 14px;
   border-radius: 6px;
@@ -163,23 +162,6 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-}
-
-.generateBtn {
-  flex: 1;
-  background: rgb(from var(--color-accent-workflow) r g b / 0.15);
-  color: var(--color-accent);
-  border: 1px solid rgb(from var(--color-accent-workflow) r g b / 0.3);
-}
-
-.generateBtn:hover:not(:disabled) {
-  background: rgb(from var(--color-accent-workflow) r g b / 0.25);
-  border-color: rgb(from var(--color-accent-workflow) r g b / 0.5);
-}
-
-.generateBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .clearBtn {

@@ -1,8 +1,9 @@
 import { useTranslations } from 'next-intl'
-import { ArrowRight, Download } from 'lucide-react'
+import { Download } from 'lucide-react'
 import styles from './BlueprintHeader.module.css'
 import GrainHeader from '@/components/ui/GrainHeader'
 import PoweredByAether from '@/components/ui/PoweredByAether'
+import GenerateButton from '@/components/ui/GenerateButton'
 
 interface BlueprintVersion {
   version: string
@@ -117,16 +118,9 @@ export default function BlueprintHeader(props: BlueprintHeaderProps) {
         <div className={styles.rightColumn}>
           <div className={styles.actionRow}>
             {onGenerateRoadmap && (
-              <button
-                onClick={onGenerateRoadmap}
-                className={styles.generateRoadmapBtn}
-                disabled={generatingRoadmap}
-                aria-busy={generatingRoadmap}
-                title={t("generateRoadmapTooltip")}
-              >
-                <span>{generatingRoadmap ? t("generatingRoadmap") : t("generateRoadmap")}</span>
-                <ArrowRight className={styles.generateRoadmapArrow} size={14} aria-hidden="true" />
-              </button>
+              <GenerateButton size="small" onClick={onGenerateRoadmap} busy={generatingRoadmap} title={t("generateRoadmapTooltip")}>
+                {generatingRoadmap ? t("generatingRoadmap") : t("generateRoadmap")}
+              </GenerateButton>
             )}
             {onSaveVersion && (
               <button onClick={onSaveVersion} className={styles.headerActionBtn} title={t("saveThisVersionTooltip")}>

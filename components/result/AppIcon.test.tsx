@@ -21,8 +21,8 @@ describe('AppIcon', () => {
   it('shows a logo when one exists and a letter when not', () => {
     expect(render(<AppIcon name="Notion" />).container.querySelector('img')).toBeTruthy()
     cleanup()
-    const { container } = render(<AppIcon name="Xendit" />)
+    const { container } = render(<AppIcon name="Unmapped Tool" />)
     expect(container.querySelector('img')).toBeNull()
-    expect(container.textContent).toBe('X')
+    expect(container.textContent).toBe('U')
   })
 })

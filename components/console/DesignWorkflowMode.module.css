@@ -130,7 +130,6 @@
   margin-top: 8px;
 }
 
-.generateBtn,
 .createBtn,
 .backBtn,
 .cancelBtn {
@@ -147,21 +146,6 @@
   justify-content: center;
   gap: 6px;
   letter-spacing: 0.3px;
-}
-
-.generateBtn {
-  background: linear-gradient(135deg, #64c8ff 0%, #4db8ff 100%);
-  color: #000;
-}
-
-.generateBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(100, 200, 255, 0.3);
-}
-
-.generateBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .createBtn {

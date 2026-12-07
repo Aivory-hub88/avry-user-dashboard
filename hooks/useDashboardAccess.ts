@@ -36,6 +36,7 @@ import { isServerRender, getWindow } from '@/lib/ssr-safe'
 import { AuthManager } from '@/lib/authManager'
 import { getMarketingUrl } from '@/lib/config'
 import { PAID_TIERS, type PaidTier, isPaidTier } from '@/lib/tiers'
+import { isLocalDev } from '@/lib/localDev'
 
 /**
  * Re-export the paid-tier rules from the single server-safe source of truth
@@ -258,6 +259,12 @@ export function useDashboardAccess({ navigate = true }: { navigate?: boolean } =
     }
 
     const run = async () => {
+      // No sign-in under `next dev` on localhost (lib/localDev).
+      if (isLocalDev()) {
+        finalize({ status: 'allowed', tier: 'free', isSuperAdmin: false, redirect: null }, null)
+        return
+      }
+
       const hasSuperAdminCode =
         false // RETIRED: URL super-admin code bypass removed (superadmin = authenticated account only)
       const authenticated = AuthManager.isAuthenticated()

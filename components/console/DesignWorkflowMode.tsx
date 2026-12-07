@@ -6,6 +6,7 @@ import { WorkflowGenerationResult } from '@/types/workflows'
 import { storeWorkflowSpec } from '@/lib/workflowHandoff'
 import styles from './DesignWorkflowMode.module.css'
 import { asset } from '@/lib/asset'
+import GenerateButton from '@/components/ui/GenerateButton'
 
 export interface DesignWorkflowModeProps {
   onClose: () => void
@@ -102,24 +103,15 @@ export const DesignWorkflowMode: React.FC<DesignWorkflowModeProps> = ({ onClose 
           )}
 
           <div className={styles.actions}>
-            <button
-              className={styles.generateBtn}
+            <GenerateButton
+              size="small"
               onClick={handleGenerate}
-              disabled={loading || !prompt.trim() || prompt.length > 500}
+              busy={loading}
+              disabled={!prompt.trim() || prompt.length > 500}
               title={loading ? 'Generating...' : 'Generate workflow'}
             >
-              {loading ? (
-                <>
-                  <span className={styles.spinner}>⏳</span>
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <span>+</span>
-                  Generate Workflow
-                </>
-              )}
-            </button>
+              {loading ? 'Generating...' : 'Generate Workflow'}
+            </GenerateButton>
 
             <button
               className={styles.cancelBtn}

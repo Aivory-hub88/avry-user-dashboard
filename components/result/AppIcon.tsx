@@ -28,7 +28,12 @@ const LOGO: Record<string, string> = {
   'Twilio (WhatsApp API)': 'twilio',
   'Mailchimp': 'mailchimp',
   'Airtable': 'airtable',
+  'Google Looker Studio': 'lookerStudio',
+  'Xendit': 'xendit',
 }
+
+/** Logos that are already a complete app icon, so they fill the tile. */
+const FILLS_TILE = new Set(['xendit'])
 
 export function logoFileFor(name: string): string | null {
   return LOGO[name] ?? null
@@ -44,6 +49,7 @@ export default function AppIcon({ name, size = 44 }: { name: string; size?: numb
   const file = logoFileFor(name)
   const letter = (name.match(/[A-Za-z0-9]/)?.[0] ?? '?').toUpperCase()
   const hue = hueOf(name)
+  const logoSize = file && FILLS_TILE.has(file) ? size : size * 0.58
   return (
     <span
       className={`${styles.tile} ${file ? styles.logoTile : styles.letterTile}`}
@@ -56,7 +62,7 @@ export default function AppIcon({ name, size = 44 }: { name: string; size?: numb
     >
       {file ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/dashboard/integrations/${file}.svg`} alt="" width={size * 0.58} height={size * 0.58} className={styles.logo} loading="lazy" />
+        <img src={`/dashboard/integrations/${file}.svg`} alt="" width={logoSize} height={logoSize} className={styles.logo} loading="lazy" />
       ) : (
         <span className={styles.letter} style={{ fontSize: size * 0.44 }}>{letter}</span>
       )}
