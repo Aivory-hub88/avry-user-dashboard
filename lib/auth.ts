@@ -3,6 +3,7 @@
  * (shared session set by the homepage login modal)
  */
 import { clearAuthCookies } from "./accessCookies";
+import { isLocalDev } from "./localDev";
 
 const STORAGE_KEY = "aivory_auth";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_BACKEND_URL || '';
@@ -160,6 +161,10 @@ const LEGACY_AUTH_KEYS = ["auth_token", "user_data", "user_id"];
 
 export function logout(reason: 'manual' | 'expired' = 'manual') {
   if (typeof window !== "undefined") {
+    // Local dev has no real session to expire, and clearing here would wipe
+    // the seeded diagnostic/blueprint data and raise the sign-in notice.
+    if (reason === 'expired' && isLocalDev()) return;
+
     // An expired session is already dead server-side; revoking it again
     // would only add a failing request.
     if (reason === 'manual') revokeServerSession();
