@@ -9,6 +9,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react'
 import styles from './WorkflowGenerationPanel.module.css'
+import GenerateButton from '@/components/ui/GenerateButton'
 
 export interface WorkflowGenerationPanelProps {
   onGenerate: (intent: string, availableApps?: any[], useConnections?: boolean) => Promise<void>
@@ -129,10 +130,11 @@ export const WorkflowGenerationPanel: React.FC<WorkflowGenerationPanelProps> = (
 
         {/* Action Buttons */}
         <div className={styles.actions}>
-          <button
-            className={styles.generateBtn}
+          <GenerateButton
+            size="small"
             onClick={handleGenerate}
-            disabled={!isValid || loading || charCount < minChars}
+            busy={loading}
+            disabled={!isValid || charCount < minChars}
             title={
               charCount < minChars
                 ? `Please enter at least ${minChars} characters`
@@ -141,18 +143,8 @@ export const WorkflowGenerationPanel: React.FC<WorkflowGenerationPanelProps> = (
                   : 'Generate workflow from description'
             }
           >
-            {loading ? (
-              <>
-                <span className={styles.spinner}>⏳</span>
-                Generating...
-              </>
-            ) : (
-              <>
-                <span>+</span>
-                Generate
-              </>
-            )}
-          </button>
+            {loading ? 'Generating...' : 'Generate'}
+          </GenerateButton>
 
           {intent && (
             <button

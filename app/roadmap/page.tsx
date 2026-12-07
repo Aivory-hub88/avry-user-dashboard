@@ -10,6 +10,7 @@ import { useRouterContext } from '@/contexts/RouterContext';
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole';
 import { asset } from '@/lib/asset'
 import GrainHeader from '@/components/ui/GrainHeader'
+import GenerateButton from '@/components/ui/GenerateButton'
 import PoweredByAether from '@/components/ui/PoweredByAether'
 import { generateRoadmapAsync } from '@/lib/roadmapGeneration'
 
@@ -1001,9 +1002,9 @@ function EmptyState({ generating, error, onGenerate, router }: {
         }}>{error}</p>
       )}
 
-      <BtnPrimary onClick={onGenerate} disabled={generating} loading={generating}>
+      <GenerateButton onClick={onGenerate} busy={generating}>
         {generating ? t("generatingRoadmap") : t("generateRoadmap")}
-      </BtnPrimary>
+      </GenerateButton>
 
       <div style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9,

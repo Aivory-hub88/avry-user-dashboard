@@ -238,50 +238,8 @@
   cursor: not-allowed;
 }
 
-.generateRoadmapBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 16px;
-  background: var(--color-accent);
-  border: none;
-  border-radius: 8px;
-  color: #26301f;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.generateRoadmapBtn:hover:not(:disabled) {
-  background: var(--color-accent-roadmap-hover);
-}
-
-.generateRoadmapBtn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.generateRoadmapBtn:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.generateRoadmapArrow {
-  flex-shrink: 0;
-  transition: transform 150ms ease;
-}
-
-.generateRoadmapBtn:hover:not(:disabled) .generateRoadmapArrow {
-  transform: translateX(2px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .headerActionBtn:active:not(:disabled),
-  .generateRoadmapBtn:active:not(:disabled),
-  .generateRoadmapBtn:hover:not(:disabled) .generateRoadmapArrow {
+  .headerActionBtn:active:not(:disabled) {
     transform: none;
   }
 }
@@ -322,7 +280,6 @@
   }
 }
 
-
 /* ── On the grainy gradient (same treatment as the Diagnostic result header) ── */
 .companyLabel { color: rgba(255,255,255,0.7); }
 .companyName { color: rgba(255,255,255,0.85); }
@@ -357,8 +314,6 @@
   border-color: rgba(255,255,255,0.4);
   color: #fff;
 }
-.generateRoadmapBtn { background: #fff; color: #06232b; box-shadow: none; }
-.generateRoadmapBtn:hover:not(:disabled) { background: #fff; filter: brightness(0.95); }
 
 /* Frosted glass pop-ups, see styles/globals.css */
 .versionDropdown {
@@ -390,21 +345,6 @@
 }
 .headerActionBtn:active:not(:disabled) { transform: scale(0.96); }
 
-.generateRoadmapBtn {
-  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.84));
-  border: 1px solid rgba(255,255,255,0.75);
-  border-radius: 999px;
-  color: #0b0b0d;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 10px 24px -8px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.25);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.2s ease;
-}
-.generateRoadmapBtn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fff, rgba(236,245,249,0.92));
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 14px 28px -8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.25);
-}
-.generateRoadmapBtn:active:not(:disabled) { transform: scale(0.96); }
-
 .draftPill {
   background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.08));
   border-color: rgba(255,255,255,0.3);
@@ -412,11 +352,11 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
 }
 
-.headerActionBtn:focus-visible,
-.generateRoadmapBtn:focus-visible {
+.headerActionBtn:focus-visible {
   outline: 2px solid rgba(255,255,255,0.85);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .headerActionBtn:hover, .generateRoadmapBtn:hover, .versionDropdown:hover { transform: none; }
+  .headerActionBtn:hover,
+.versionDropdown:hover { transform: none; }
 }

@@ -473,24 +473,6 @@
 .undoBtn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #e8e6e1; }
 
 /* Generate — neutral outline */
-.generateBtn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 18px;
-  background: var(--bg-elevated);
-  border: 1px solid #52525b;
-  border-radius: 20px;
-  color: #c8c6c2;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
-  font-family: inherit;
-  white-space: nowrap;
-}
-.generateBtn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
 
 /* Save — neutral outline */
 .saveBtn {
@@ -1784,7 +1766,6 @@
   animation: fadeInDown 0.2s ease;
 }
 
-
 /* ── Workflow Onboarding Empty State ────────────────────── */
 .onboardingOverlay {
   position: relative;
@@ -2148,7 +2129,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-
 /* Glass bars */
 .canvasHeader,
 .rightPanelHeader {
@@ -2172,7 +2152,6 @@
 /* ── Unified toolbar buttons ─────────────────────────────── */
 .canvasHeaderActions { gap: 8px; }
 .canvasHeaderActions .saveBtn,
-.canvasHeaderActions .generateBtn,
 .canvasHeaderActions .undoBtn,
 .canvasHeaderActions .aiBtn,
 .canvasHeaderActions .activateBtn,
@@ -2204,7 +2183,6 @@
 }
 .canvasHeaderActions .iconBtn { width: 34px; padding: 0; }
 .canvasHeaderActions .saveBtn:hover:not(:disabled),
-.canvasHeaderActions .generateBtn:hover:not(:disabled),
 .canvasHeaderActions .undoBtn:hover:not(:disabled),
 .canvasHeaderActions .aiBtn:hover:not(:disabled),
 .canvasHeaderActions .activateDropdownBtn:hover:not(:disabled),
@@ -2217,7 +2195,6 @@
   transform: translateY(-1px);
 }
 .canvasHeaderActions .saveBtn:active:not(:disabled),
-.canvasHeaderActions .generateBtn:active:not(:disabled),
 .canvasHeaderActions .undoBtn:active:not(:disabled),
 .canvasHeaderActions .aiBtn:active:not(:disabled),
 .canvasHeaderActions .activateDropdownBtn:active:not(:disabled),
@@ -2250,7 +2227,6 @@
 .canvasHeaderActions .statusSelect:hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4d2ce' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), var(--g-fill-hover); }
 
 .canvasHeaderActions .saveBtn:focus-visible,
-.canvasHeaderActions .generateBtn:focus-visible,
 .canvasHeaderActions .undoBtn:focus-visible,
 .canvasHeaderActions .iconBtn:focus-visible,
 .canvasHeaderActions .activateDropdownBtn:focus-visible,
