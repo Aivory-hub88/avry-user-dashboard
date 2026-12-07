@@ -119,6 +119,15 @@ export function usePayment(options: { fetcher?: PaymentFetcher } = {}) {
 
       const data = await response.json()
       if (!data.success) throw new Error(data.error || 'Failed to create payment transaction')
+
+      // A 100% promo: the service has already granted the order, so there is no
+      // token and nothing to confirm.
+      if (data.free) {
+        alert(`${productName} is now active. Your promo code covered the full price.`)
+        window.location.reload()
+        return
+      }
+
       if (!data.token) throw new Error('Payment gateway returned no token')
 
       if (data.token.startsWith('mock_token_')) {

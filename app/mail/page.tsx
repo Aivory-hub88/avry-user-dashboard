@@ -101,6 +101,15 @@ export default function MailPage() {
 
   const active = Boolean(status?.active)
   const extras = mailExtraOffers()
+  // Only what can be bought right now, so a code is checked against those.
+  const promoProducts = active
+    ? [...extras.map((o) => o.productId), ...(status?.assistant_active ? [] : [MAIL_ASSISTANT_PRODUCT])]
+    : [MAIL_PLAN_PRODUCT]
+  const promoField = (
+    <div className="mt-4 max-w-md">
+      <PromoCodeField fetcher={authedFetch} value={promoCode} onChange={setPromoCode} products={promoProducts} disabled={paymentLoading} />
+    </div>
+  )
 
   return (
     <div className={`${styles.dashboardContainer} bg-bg-primary`}>
@@ -154,9 +163,7 @@ export default function MailPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-4 max-w-md">
-              <PromoCodeField fetcher={authedFetch} value={promoCode} onChange={setPromoCode} products={[MAIL_PLAN_PRODUCT]} disabled={paymentLoading} />
-            </div>
+            {promoField}
           </div>
         )}
 
@@ -201,6 +208,7 @@ export default function MailPage() {
               )}
             </div>
           </div>
+          {active && promoField}
         </div>
       </div>
     </div>
