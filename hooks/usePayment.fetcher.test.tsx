@@ -40,6 +40,20 @@ describe('usePayment fetcher option', () => {
     expect(legacy).not.toHaveBeenCalled()
   })
 
+  it('treats a 100% promo order as done: no token, no confirm, no error', async () => {
+    signedIn()
+    const alerted = vi.spyOn(window, 'alert').mockImplementation(() => {})
+    const mine = vi.fn((_url: string, _init?: RequestInit) =>
+      Promise.resolve({ ok: true, json: async () => ({ success: true, free: true, order_id: 'o1' }) } as unknown as Response))
+    const { result } = renderHook(() => usePayment({ fetcher: mine }))
+    await act(async () => {
+      await result.current.handlePayment('mail_annual', 15, 'Aivory Mail')
+    })
+    expect(mine).toHaveBeenCalledTimes(1)
+    expect(alerted).toHaveBeenCalledTimes(1)
+    expect(result.current.paymentError).toBeNull()
+  })
+
   it('still refuses unknown products without sending anything', async () => {
     signedIn()
     const mine = vi.fn((_url: string, _init?: RequestInit) => refused())

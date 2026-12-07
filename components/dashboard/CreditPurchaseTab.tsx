@@ -103,6 +103,13 @@ export default function CreditPurchaseTab() {
         throw new Error(data.error || "Failed to generate payment token")
       }
 
+      // A 100% promo: already granted by the service, so there is no token.
+      if (data.free) {
+        alert(`${credits} credits added. Your promo code covered the full price.`)
+        window.location.reload()
+        return
+      }
+
       if (!data.token) {
         throw new Error("Payment gateway returned no token")
       }
