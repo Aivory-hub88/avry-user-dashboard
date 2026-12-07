@@ -18,6 +18,12 @@ describe('AppIcon', () => {
       expect(existsSync(join(__dirname, '../../public/integrations', `${f}.svg`)), `${n} -> ${f}.svg`).toBe(true)
     }
   })
+  it('has a logo for every software the catalog can recommend', () => {
+    const catalog = readFileSync(join(__dirname, '../../lib/softwareCatalog.ts'), 'utf8')
+    const names = [...catalog.matchAll(/^    name: '([^']+)'/gm)].map(m => m[1])
+    expect(names.length).toBeGreaterThan(30)
+    expect(names.filter(n => !logoFileFor(n))).toEqual([])
+  })
   it('shows a logo when one exists and a letter when not', () => {
     expect(render(<AppIcon name="Notion" />).container.querySelector('img')).toBeTruthy()
     cleanup()

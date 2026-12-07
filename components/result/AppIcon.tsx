@@ -22,7 +22,7 @@ const LOGO: Record<string, string> = {
   'Zoho Inventory': 'zoho',
   'Asana': 'asana',
   'Slack': 'slack',
-  'Google Workspace': 'gSuiteAdmin',
+  'Google Workspace': 'googleWorkspace',
   'Zendesk': 'zendesk',
   'Intercom': 'intercom',
   'Twilio (WhatsApp API)': 'twilio',
@@ -30,10 +30,22 @@ const LOGO: Record<string, string> = {
   'Airtable': 'airtable',
   'Google Looker Studio': 'lookerStudio',
   'Xendit': 'xendit',
+  'Mekari Qontak': 'qontak',
+  'Mekari Jurnal': 'mekariJurnal',
+  'Mekari Talenta': 'mekariTalenta',
+  'Scribe': 'scribe',
+  'SAP Business One': 'sap',
+  'Google Document AI': 'googleDocumentAi',
+  'Moka POS': 'mokaPos',
+  'Foodics': 'foodics',
+  'Square POS': 'square',
+  'Tap Payments': 'tapPayments',
+  'DocuSign': 'docusign',
+  'Qoyod': 'qoyod',
 }
 
 /** Logos that are already a complete app icon, so they fill the tile. */
-const FILLS_TILE = new Set(['xendit'])
+const FILLS_TILE = new Set(['xendit', 'foodics', 'qontak', 'scribe'])
 
 export function logoFileFor(name: string): string | null {
   return LOGO[name] ?? null
