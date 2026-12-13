@@ -759,10 +759,23 @@ const CATALOG: CatalogEntry[] = [
 ]
 
 /**
+ * The jobs a pick fills; a list never fills the same job twice. CRM is sold
+ * under several category labels, so de-duplicating on the label alone listed
+ * two CRMs side by side.
+ */
+function jobsOf(entry: CatalogEntry): string[] {
+  const label = entry.category.en
+  const jobs: string[] = []
+  if (/\bERP\b/.test(label)) jobs.push('erp')
+  if (/\bCRM\b/.test(label)) jobs.push('crm')
+  return jobs.length ? jobs : [label]
+}
+
+/**
  * Deterministic selector: match catalog signals against the diagnostic's own
- * words (pain points, opportunity titles, industry), respect region fit,
- * org-size gates, and budget, and return a de-duplicated top-N across
- * categories.
+ * words (pain points, opportunity titles, industry), respect region fit and
+ * org-size gates, and return one pick per job: first one for each stated pain
+ * point, then the best of the rest.
  */
 export function selectSoftwareRecommendations(input: {
   currency: CurrencyCode
@@ -801,22 +814,46 @@ export function selectSoftwareRecommendations(input: {
     if (signal) scored.push({ entry, signal, rank: entry.priority + (listed && !isGlobal ? 2 : 0) })
   }
 
-  // Rank, then Aivory-connected first when equally relevant, then price;
-  // one pick per category so the list covers distinct needs, not five CRMs.
-  scored.sort((a, b) =>
+  // Rank, then Aivory-connected first when equally relevant, then price.
+  const byRank = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
     b.rank - a.rank ||
     Number(!!b.entry.aivoryIntegration) - Number(!!a.entry.aivoryIntegration) ||
-    a.entry.priceUSD - b.entry.priceUSD)
-  const seenCategories = new Set<string>()
-  const picks: SoftwarePick[] = []
-  for (const { entry, signal } of scored) {
-    const catKey = entry.category.en
-    if (seenCategories.has(catKey)) continue
-    seenCategories.add(catKey)
-    picks.push({ ...entry, matchedSignal: signal })
-    if (picks.length >= max) break
+    a.entry.priceUSD - b.entry.priceUSD
+  scored.sort(byRank)
+
+  const taken = new Set<string>()
+  const chosen: typeof scored = []
+  const free = ({ entry }: (typeof scored)[number]) => jobsOf(entry).every((job) => !taken.has(job))
+  const choose = (candidate: (typeof scored)[number]) => {
+    jobsOf(candidate.entry).forEach((job) => taken.add(job))
+    chosen.push(candidate)
   }
-  return picks
+
+  // Every stated pain point gets a say before rank fills the list, or a high
+  // ranking category crowds out a whole problem (stock, in a five-pain case).
+  // A pain's best fits are the entries matching most of its words; the most
+  // specific pains go first so a vague one doesn't claim their pick.
+  const fitsPerPain = (input.painPoints ?? []).map((pain) => {
+    const text = pain.toLowerCase()
+    const fits = scored.map((c) => {
+      const matched = c.entry.signals.filter((s) => signalMatches(text, s))
+      return { candidate: c, hits: matched.length, signal: matched[0] }
+    })
+    const most = Math.max(0, ...fits.map((f) => f.hits))
+    return { most, best: fits.filter((f) => most > 0 && f.hits === most) }
+  })
+  for (const { best } of fitsPerPain.sort((a, b) => b.most - a.most)) {
+    if (chosen.length >= max) break
+    const fit = best.find((f) => free(f.candidate))
+    if (fit) choose({ ...fit.candidate, signal: fit.signal })
+  }
+
+  for (const candidate of scored) {
+    if (chosen.length >= max) break
+    if (free(candidate)) choose(candidate)
+  }
+
+  return chosen.sort(byRank).map(({ entry, signal }) => ({ ...entry, matchedSignal: signal }))
 }
 
 /**

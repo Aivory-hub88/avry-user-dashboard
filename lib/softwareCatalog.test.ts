@@ -117,3 +117,35 @@ describe('price labels', () => {
     expect(formatPick(qontak, 'IDR', 17_880, 'id')).toBe('~ Rp 303.960/pengguna/bln')
   })
 })
+
+describe('coverage and CRM de-duplication', () => {
+  const pains = [
+    'Stok di gudang dan cabang sering tidak sesuai',
+    'Follow-up penjualan lewat WhatsApp sering terlewat',
+    'Laporan mingguan direkap manual dari spreadsheet',
+    'Invoice dan penagihan dikejar manual',
+    'Keluhan pelanggan tidak terlacak',
+  ]
+  const run = (painPoints: string[], fte = 40, opportunityTitles: string[] = []) =>
+    selectSoftwareRecommendations({ currency: 'USD', market: 'id', industry: 'Distribution & retail', fteCountInScope: fte, painPoints, opportunityTitles })
+  const crms = (picks: ReturnType<typeof run>) => picks.filter((p) => /CRM/.test(p.category.en) && !/ERP/.test(p.category.en))
+
+  it('gives every stated pain point a pick', () => {
+    const names = run(pains).map((p) => p.name)
+    expect(names).toContain('Odoo') // stock
+    expect(names).toContain('Mekari Qontak') // WhatsApp follow-up
+    expect(names).toContain('Google Looker Studio') // manual reports
+    expect(names.some((n) => n === 'Xendit' || n === 'Mekari Jurnal')).toBe(true) // invoicing
+    expect(names).toContain('Zoho Desk') // complaints
+    expect(names.length).toBeLessThanOrEqual(6)
+  })
+
+  it('never lists two CRMs, however the categories are labelled', () => {
+    expect(crms(run(pains))).toHaveLength(1)
+    expect(crms(run(['Sales pipeline and CRM deals are lost, leads not followed up'], 200))).toHaveLength(1)
+  })
+
+  it('still fills the list from opportunity titles when no pain points are given', () => {
+    expect(run([], 40, ['Automate invoice collection', 'Weekly report automation']).length).toBeGreaterThan(0)
+  })
+})
