@@ -108,9 +108,9 @@ export const MAIL_INCLUDED_MAILBOXES = 15
 export const MAIL_ASSISTANT_MONTHLY_PRICE_USD = 5
 /** Extra mailboxes, bought per year: product id -> mailboxes added and price. */
 export const MAIL_EXTRA_PACKS: ReadonlyArray<{ productId: string; mailboxes: number; price: number }> = Object.freeze([
-  { productId: 'mail_extra_1', mailboxes: 1, price: 0.5 },
-  { productId: 'mail_extra_5', mailboxes: 5, price: 2 },
-  { productId: 'mail_extra_10', mailboxes: 10, price: 5 },
+  { productId: 'mail_extra_1', mailboxes: 1, price: 1 },
+  { productId: 'mail_extra_5', mailboxes: 5, price: 5 },
+  { productId: 'mail_extra_10', mailboxes: 10, price: 10 },
 ])
 
 /**
