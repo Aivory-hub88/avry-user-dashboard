@@ -120,6 +120,29 @@ function Row({
   )
 }
 
+/** Like iOS's "content unavailable" screen: a symbol, a title, one line, one action, centred in the space left. */
+function Unavailable({ title, text, action }: { title: string; text: string; action?: { label: string; run: () => void } }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-8 pb-24 text-center">
+      <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true" className="mb-4 text-white/30">
+        <rect fill="currentColor" fillOpacity=".45" x="5.500" y="3" width="13" height="11" rx="3.500" />
+        <path fill="currentColor" d="M2 13.500A1.500 1.500 0 013.500 12H8a1 1 0 011 1 3 3 0 006 0 1 1 0 011-1h4.500a1.500 1.500 0 011.500 1.500V17a4 4 0 01-4 4H6a4 4 0 01-4-4z" />
+      </svg>
+      <p className="text-[20px] font-semibold tracking-tight text-white/90">{title}</p>
+      <p className="mt-1.5 max-w-[280px] text-[15px] leading-snug text-white/50">{text}</p>
+      {action && (
+        <button
+          type="button"
+          onClick={action.run}
+          className="mt-5 h-11 rounded-full bg-white/[0.1] px-6 text-[15px] font-medium text-white active:scale-[0.97]"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  )
+}
+
 export default function InboxPage() {
   const { byAgent, total, error, loaded, refetch, resolve } = useAgentApprovals()
   const [openId, setOpenId] = useState<string | null>(null)
@@ -147,18 +170,17 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col px-4 pb-6 pt-4">
+    <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-4 pb-6 pt-4">
       <h1 className="mb-4 px-1 text-[28px] font-light tracking-tight text-white">Inbox</h1>
 
       {!loaded ? null : error ? (
-        <div className="px-1 text-[15px] text-white/70">
-          <p>Couldn’t load what’s waiting for you.</p>
-          <button type="button" onClick={refetch} className="mt-2 text-[15px] font-medium text-white underline underline-offset-4">
-            Try again
-          </button>
-        </div>
+        <Unavailable
+          title="Can’t load your Inbox"
+          text="Nothing was approved or denied. Check your connection and try again."
+          action={{ label: "Try again", run: refetch }}
+        />
       ) : total === 0 ? (
-        <p className="px-1 text-[15px] text-white/55">Nothing is waiting for you. Agents will show up here when they need a decision.</p>
+        <Unavailable title="Nothing waiting" text="When an agent needs a decision from you, it shows up here." />
       ) : (
         <ul className="overflow-hidden rounded-[22px] bg-white/[0.055] shadow-[inset_0_0.5px_0_rgb(255_255_255/0.22),inset_0_0_0_0.5px_rgb(255_255_255/0.08)]">
           {all.map((a) => (
