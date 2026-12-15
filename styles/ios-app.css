@@ -337,3 +337,55 @@ html[data-app="ios"] [data-toasts] > div {
   font-size: 14px;
   text-align: center;
 }
+
+/* Chat | Agents switch above the composer (as Gemini's Chat | Task), and the agent picker it opens. */
+html[data-app="ios"] [data-console-tabs] {
+  order: 3;
+  align-self: center;
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(214,234,240,0.09);
+}
+html[data-app="ios"] [data-console-tabs] > button {
+  min-width: 84px;
+  height: 38px;
+  border-radius: 999px;
+  font-size: 15px;
+  color: rgba(235, 243, 245, 0.74);
+}
+html[data-app="ios"] [data-console-tabs] > button[aria-selected="true"] {
+  background: #0e1315;
+  color: #f3f5f5;
+}
+html[data-app="ios"][data-kbd] [data-console-tabs] { display: none; }
+html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 205px; }
+html[data-app="ios"] [data-console-agents] {
+  order: 1;
+  margin: auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 8px;
+  max-height: 52vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+html[data-app="ios"] [data-console-agents]::-webkit-scrollbar { display: none; }
+html[data-app="ios"] [data-console-agents] > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: #f3f5f5;
+  font-size: 15px;
+}
+html[data-app="ios"] [data-console-agents] > button small {
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: center;
+  color: #9aabb1;
+}
+html[data-app="ios"] [data-console-greeting][hidden] { display: none !important; }

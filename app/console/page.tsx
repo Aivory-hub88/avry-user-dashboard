@@ -157,6 +157,7 @@ export default function ConsolePage() {
   const router = useRouter()
   const { openSettingsModal } = useSettingsModal()
   const { agentTarget, setAgentTarget } = useMode()
+  const [iosTab, setIosTab] = useState<"chat" | "agents">("chat")
   const { activeWorkspaceId } = useWorkspaceContext()
 
   // UI-only state
@@ -738,6 +739,7 @@ export default function ConsolePage() {
           <div data-console-empty className="flex min-h-full items-start justify-center px-6 pt-[12vh]">
             <div data-console-empty-inner className="flex w-full max-w-[800px] flex-col items-center">
               <div
+                hidden={ios && !inRoom && iosTab === "agents" && !agentTarget}
                 data-console-greeting
                 className="mb-8 flex items-center justify-center gap-3 [animation:fadeUp_0.55s_0s_cubic-bezier(0.22,1,0.36,1)_both]"
               >
@@ -759,9 +761,50 @@ export default function ConsolePage() {
                     margin: 0,
                   }}
                 >
-                  {ios ? greeting() : t(welcomeKey)}
+                  {ios ? (agentTarget ? `Ask ${activeAgentName}` : greeting()) : t(welcomeKey)}
                 </h1>
               </div>
+
+              {ios && !inRoom && iosTab === "agents" && !agentTarget && (
+                <div data-console-agents role="list" aria-label="Agents">
+                  {mentionCandidates
+                    .filter((c) => c.type !== "chief_of_staff")
+                    .map((c) => (
+                      <button
+                        key={c.type}
+                        type="button"
+                        role="listitem"
+                        onClick={() => {
+                          setAgentTarget(c.type)
+                          textareaRef.current?.focus()
+                        }}
+                      >
+                        <AgentAvatar type={c.type} size={64} />
+                        <span>{c.name}</span>
+                        <small>{c.title}</small>
+                      </button>
+                    ))}
+                </div>
+              )}
+
+              {ios && !inRoom && (
+                <div data-console-tabs role="tablist" aria-label="Chat or agents">
+                  {(["chat", "agents"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={iosTab === tab}
+                      onClick={() => {
+                        setIosTab(tab)
+                        setAgentTarget(null)
+                      }}
+                    >
+                      {tab === "chat" ? "Chat" : "Agents"}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div data-console-composer className="relative w-full [animation:fadeUp_0.55s_0.13s_cubic-bezier(0.22,1,0.36,1)_both]">
                 {inRoom && <RoomMembers candidates={mentionCandidates} />}
@@ -830,7 +873,7 @@ export default function ConsolePage() {
                       e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`
                     }}
                     onKeyDown={handleEmptyKeyDown}
-                    placeholder={ios ? IOS_PLACEHOLDER : inRoom ? t('sendPlaceholderRoom') : t('sendPlaceholder')}
+                    placeholder={ios ? (agentTarget ? `Message ${activeAgentName}` : IOS_PLACEHOLDER) : inRoom ? t('sendPlaceholderRoom') : t('sendPlaceholder')}
                     className="console-textarea w-full"
                     disabled={isStreaming}
                   />
@@ -1078,7 +1121,7 @@ export default function ConsolePage() {
                   onRemoveAttachment={(i) => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
                   enableMentions={inRoom || ios}
                   mentionCandidates={mentionCandidates}
-                  placeholder={ios ? IOS_PLACEHOLDER : inRoom ? t('sendPlaceholderRoom') : undefined}
+                  placeholder={ios ? (agentTarget ? `Message ${activeAgentName}` : IOS_PLACEHOLDER) : inRoom ? t('sendPlaceholderRoom') : undefined}
                   isStreaming={isStreaming}
                   onStop={stopStreaming}
                   replyTo={replyTo}
