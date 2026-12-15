@@ -100,15 +100,15 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
   const inRoom = chatMode === "room"
 
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between border-b border-transparent bg-surface-1/70 px-6 sticky top-0 z-10 backdrop-blur-xl">
+    <div data-console-topbar className="flex h-12 shrink-0 items-center justify-between border-b border-transparent bg-surface-1/70 px-6 sticky top-0 z-10 backdrop-blur-xl">
       <div className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-medium text-white/80">
         {inRoom ? (
           <span className="hidden shrink-0 whitespace-nowrap text-[13px] font-medium text-white/80 2xl:inline">Mission Control Room</span>
         ) : (
-          <>
+          <span data-console-title className="contents">
             {activeAgent ? <Bot className="w-3.5 h-3.5 text-white/60" /> : <Terminal className="w-3.5 h-3.5 text-white/60" />}
             <span className="whitespace-nowrap">{activeAgent ? activeAgent.name : "Aivory Console"}</span>
-          </>
+          </span>
         )}
         {agentTarget && !inRoom && (
           <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.06] text-white/70 border border-white/10 uppercase tracking-wider">
