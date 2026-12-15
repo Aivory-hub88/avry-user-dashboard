@@ -10,7 +10,7 @@
  */
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState, type ReactNode } from "react"
+import { useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
 
 type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
@@ -60,14 +60,13 @@ const ITEMS: Item[] = [
   },
 ]
 
-/** True inside the iOS app shell. Read after mount so server and first client render match. */
+const noSubscribe = () => () => {}
+const readIos = () =>
+  (window as unknown as { __AIVORY_APP__?: { platform?: string } }).__AIVORY_APP__?.platform === "ios"
+
+/** True inside the iOS app shell. The server render and hydration see false; the client then reads the flag the shell set. */
 export function useIosApp(): boolean {
-  const [ios, setIos] = useState(false)
-  useEffect(() => {
-    const app = (window as unknown as { __AIVORY_APP__?: { platform?: string } }).__AIVORY_APP__
-    setIos(app?.platform === "ios")
-  }, [])
-  return ios
+  return useSyncExternalStore(noSubscribe, readIos, () => false)
 }
 
 /** Pending approvals, polled only inside the app (the hook starts its own poll). */
