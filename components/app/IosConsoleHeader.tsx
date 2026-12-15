@@ -1,0 +1,54 @@
+"use client"
+
+/**
+ * Header of Console in the iOS app (see desktop/aivory-ios-design, Main): the app tile and title on
+ * the left, new conversation and the account on the right. It replaces the web's hamburger bar and
+ * the Direct / Agents / Group switch, which the phone layout does not use.
+ */
+import { useSyncExternalStore } from "react"
+import { AuthManager } from "@/lib/authManager"
+import { useMobileNav } from "@/components/shared/MobileNav"
+
+const noSubscribe = () => () => {}
+
+function initials(): string {
+  const u = AuthManager.getUser() as { name?: string; email?: string } | null
+  const src = (u?.name || u?.email || "").trim()
+  if (!src) return ""
+  const parts = src.split(/[\s@._-]+/).filter(Boolean)
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase()
+}
+
+export default function IosConsoleHeader({ onNew }: { onNew: () => void }) {
+  const { setOpen } = useMobileNav()
+  const who = useSyncExternalStore(noSubscribe, initials, () => "")
+
+  return (
+    <header className="ios-header">
+      <div className="ios-header__title">
+        <span className="ios-header__tile" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24">
+            <path fill="currentColor" fillOpacity=".45" d="M10 3h8a4 4 0 014 4v5a4 4 0 01-4 4v2.500L14.500 16H10a4 4 0 01-4-4V7a4 4 0 014-4z" />
+            <path fill="currentColor" d="M6 8h7a4 4 0 014 4v3a4 4 0 01-4 4H9.500L5 22v-3.300A4 4 0 012 15v-3a4 4 0 014-4z" />
+          </svg>
+        </span>
+        <h1>Console</h1>
+      </div>
+      <div className="ios-header__actions">
+        <button type="button" onClick={onNew} aria-label="New conversation" className="ios-header__btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M12 5.500v13M5.500 12h13" />
+          </svg>
+        </button>
+        <button type="button" onClick={() => setOpen(true)} aria-label="Settings and account" className="ios-header__btn ios-header__btn--account">
+          {who || (
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle fill="currentColor" cx="12" cy="8" r="4" />
+              <path fill="currentColor" fillOpacity=".6" d="M4 20c0-4 3.500-6 8-6s8 2 8 6z" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </header>
+  )
+}

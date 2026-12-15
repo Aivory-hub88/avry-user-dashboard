@@ -375,7 +375,7 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
       ) : role === 'user' ? (
         /* USER BUBBLE — right-aligned, subtle container */
         <div className="flex justify-end group relative">
-          <div className="max-w-[80%] bg-white/[0.035] rounded-2xl px-5 py-3.5 text-base text-white leading-[1.6] border border-line text-left">
+          <div data-msg="user" className="max-w-[80%] bg-white/[0.035] rounded-2xl px-5 py-3.5 text-base text-white leading-[1.6] border border-line text-left">
             {ReplyQuote}
             {attachments && attachments.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-3">
@@ -396,7 +396,7 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
       ) : (
         /* AI MESSAGE — avatar + clean Manus typography */
         <>
-        <div className="flex items-start gap-4 group relative">
+        <div data-msg="ai" className="flex items-start gap-4 group relative">
           {/* Avatar — same visual identity as the agent column and rail */}
           <AgentAvatar type={agentType} size={36} className="mt-0.5" />
 

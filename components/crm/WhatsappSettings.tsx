@@ -11,6 +11,7 @@ import { Button, fieldClass } from "@/components/requests/requestUi"
 import { PROVIDERS, providerMeta } from "@/lib/whatsapp/providerMeta"
 import type { ProviderId } from "@/lib/whatsapp/types"
 import { waApi, type ReplyMode, type WaSettings, type WaStatus } from "@/lib/whatsappClient"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 export default function WhatsappSettings({ status, onChanged }: { status: WaStatus | null; onChanged: () => void }) {
   const [provider, setProvider] = useState<ProviderId>("kapso")
@@ -66,7 +67,7 @@ export default function WhatsappSettings({ status, onChanged }: { status: WaStat
 
   return (
     <div className="space-y-5">
-      {error && <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       {setup.length > 0 && (
         <div className="space-y-2 rounded-2xl border border-sky-400/20 bg-sky-400/[0.06] px-4 py-4">
@@ -214,9 +215,9 @@ export default function WhatsappSettings({ status, onChanged }: { status: WaStat
             ))}
           </div>
           {confirmAuto && settings.reply_mode !== "autonomous" && (
-            <div className="space-y-2 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] px-3 py-3">
-              <div className="text-[12.5px] text-amber-100">Let the agent reply to your customers by itself?</div>
-              <div className="text-[11.5px] leading-relaxed text-amber-100/70">
+            <div className="space-y-2 rounded-xl bg-white/[0.05] px-3 py-3">
+              <div className="text-[13px] font-medium text-white/90">Let the agent reply to your customers by itself?</div>
+              <div className="text-[11.5px] leading-relaxed text-white/60">
                 Replies go out immediately and can be wrong. It holds a reply back for your review (as a draft) when the customer asks for a person or complains, when a teammate wrote to them in the last 15 minutes, or after 4 automatic replies to the same contact in an hour (60 an hour overall). Automatic replies are marked in the timeline. You can switch back any time.
               </div>
               <div className="flex gap-2">

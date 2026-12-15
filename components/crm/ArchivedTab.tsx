@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { crmApi, type Company, type Contact, type Deal } from "@/lib/crmClient"
 import type { SubjectType } from "@/lib/crmActivity"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 type Row = { type: SubjectType; id: string; name: string; sub: string; at: string | null; by: string }
 
@@ -52,10 +53,10 @@ export default function ArchivedTab({ onChanged, onOpen }: { onChanged: () => vo
     }
   }
 
-  if (rows === null) return error ? <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div> : <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />
+  if (rows === null) return error ? <ErrorNote>{error}</ErrorNote> : <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />
   return (
     <div className="space-y-3">
-      {error && <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+      {error && <ErrorNote>{error}</ErrorNote>}
       {rows.length === 0 ? (
         <div className="rounded-2xl border border-line px-6 py-10 text-center text-[13px] text-white/50">Nothing archived. Archived records are hidden, not deleted, and can be restored here.</div>
       ) : (

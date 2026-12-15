@@ -31,6 +31,7 @@ import {
   type TimelineItem,
   type TimelinePayload,
 } from "@/lib/timeline"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 type View = "timeline" | "month"
 const WINDOW_DAYS = 42
@@ -221,7 +222,7 @@ export default function ProjectTimeline({ roomId }: { roomId?: string }) {
         </div>
       </div>
 
-      {error && <div className="mx-6 mb-3 rounded-xl bg-amber-500/10 px-4 py-2.5 text-[12px] text-amber-200">{error}</div>}
+      {error && <ErrorNote className="mx-6 mb-3">{error}</ErrorNote>}
 
       {data === null && !error ? (
         <div className="space-y-2 px-6" aria-hidden>

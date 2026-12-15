@@ -17,6 +17,7 @@ import { formatDate } from "@/components/requests/requestUi"
 import { agentDisplayName } from "@/lib/spaceAgent"
 import { personName } from "@/lib/roomChat"
 import { shortDay } from "@/lib/timeline"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 interface Note {
   id: string
@@ -220,7 +221,7 @@ export default function RoomNotes({ roomId, canWrite, initialNoteId = null }: { 
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {error && <div className="mx-8 mt-4 rounded-xl bg-amber-500/10 px-4 py-2.5 text-[12px] text-amber-200">{error}</div>}
+        {error && <ErrorNote className="mx-8 mt-4">{error}</ErrorNote>}
         {note ? (
           <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-8 py-6">
             <div className="mb-3 flex items-center gap-3">

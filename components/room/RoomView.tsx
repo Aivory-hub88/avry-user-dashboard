@@ -55,6 +55,7 @@ import {
   type TimelineMessage,
 } from "@/lib/roomChat"
 import type { MentionCandidate } from "@/lib/agentMentions"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 interface MembersPayload {
   owner: { id: string; email: string | null; name: string | null } | null
@@ -433,7 +434,7 @@ export default function RoomView({
                 </div>
               )}
               {timeline.error && messages.length === 0 && (
-                <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">This room&apos;s conversation couldn&apos;t load. It&apos;ll retry automatically.</div>
+                <ErrorNote>This room&apos;s conversation couldn&apos;t load. It&apos;ll retry automatically.</ErrorNote>
               )}
               {empty && (
                 <div className="mx-auto mt-16 max-w-[460px] text-center">

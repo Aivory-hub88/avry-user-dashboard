@@ -10,7 +10,7 @@
  */
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
 
 type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
@@ -76,8 +76,57 @@ function ApprovalsBadge() {
   return <span className="ios-dock__badge" aria-label={`${total} waiting`}>{total > 9 ? "9+" : total}</span>
 }
 
+/**
+ * While the keyboard is up the dock steps aside and the composer sits on the keyboard. `data-kbd`
+ * on <html> and `--kbd` (the height the keyboard covers) are what the CSS reads.
+ */
+function useKeyboardState(active: boolean) {
+  useEffect(() => {
+    if (!active) return
+    const root = document.documentElement
+    const vv = window.visualViewport
+    const editable = (el: Element | null) => !!el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || (el as HTMLElement).isContentEditable)
+    const sync = () => {
+      // WebKit scrolls the page itself to show a focused field and leaves it there; the app never scrolls the document.
+      if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0)
+      if (document.scrollingElement && document.scrollingElement.scrollTop !== 0) document.scrollingElement.scrollTop = 0
+      // The webview itself shrinks above the keyboard, so the field being focused is the signal.
+      const up = editable(document.activeElement)
+      if (up) root.dataset.kbd = "1"
+      else delete root.dataset.kbd
+      // WebKit answers the keyboard by panning the page up. The page is moved back down by the pan
+      // (--vvtop) so nothing on screen jumps, and the composer sits on the keyboard (--kbd).
+      const kbd = up && vv ? Math.max(0, window.innerHeight - vv.height) : 0
+      root.style.setProperty("--kbd", `${Math.round(kbd)}px`)
+      root.style.setProperty("--vvtop", up && vv ? `${Math.round(vv.offsetTop)}px` : "0px")
+    }
+    sync()
+    // Tapping the conversation puts the keyboard away, as it does in a native app.
+    const dismiss = (e: PointerEvent) => {
+      const el = document.activeElement as HTMLElement | null
+      if (!editable(el)) return
+      if ((e.target as Element | null)?.closest("[data-console-composer],[data-console-dock],button,a")) return
+      el?.blur()
+    }
+    document.addEventListener("pointerdown", dismiss)
+    document.addEventListener("focusin", sync)
+    document.addEventListener("focusout", () => { setTimeout(sync, 50); setTimeout(sync, 350) })
+    vv?.addEventListener("resize", sync)
+    vv?.addEventListener("scroll", sync)
+    window.addEventListener("scroll", sync)
+    return () => {
+      document.removeEventListener("focusin", sync)
+      document.removeEventListener("pointerdown", dismiss)
+      vv?.removeEventListener("resize", sync)
+      vv?.removeEventListener("scroll", sync)
+      delete root.dataset.kbd
+    }
+  }, [active])
+}
+
 export default function IosDock() {
   const ios = useIosApp()
+  useKeyboardState(ios)
   const pathname = usePathname() ?? ""
   if (!ios) return null
 

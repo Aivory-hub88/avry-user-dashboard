@@ -22,6 +22,7 @@ import { agentLabel, SUBJECT_LABEL, type SubjectType } from "@/lib/crmActivity"
 import { crmApi, DEAL_STAGES, type Company, type Contact, type Deal, type DealStage } from "@/lib/crmClient"
 import { customFieldText, daysUntil, type CompanyChanges, type ContactChanges, type DealChanges, formatMoney, isPastClose, pipelineSummary, sharedCurrency, validFieldName } from "@/lib/crmPipeline"
 import { STAGE_DOT, STAGE_LABEL, crmHref } from "@/components/crm/crmUi"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 type Rec = { type: "company"; r: Company } | { type: "contact"; r: Contact } | { type: "deal"; r: Deal }
 type Tab = "timeline" | "deals" | "people"
@@ -171,12 +172,12 @@ export default function RecordPage({ type, id }: { type: SubjectType; id: string
           </div>
         ) : !rec ? (
           <div className="px-8 py-8">
-            {error ? <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div> : <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />}
+            {error ? <ErrorNote>{error}</ErrorNote> : <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />}
           </div>
         ) : (
           <>
             {rec.r.archived_at && (
-              <div className="mx-8 mt-4 flex items-center gap-3 rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">
+              <div className="mx-8 mt-4 flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-3 text-[13px] text-white/75">
                 <Archive size={14} /> This {SUBJECT_LABEL[type].toLowerCase()} is archived, so it is hidden from the lists.
                 <button onClick={() => void setArchived(false)} className="ml-auto rounded-full bg-white px-3 py-1 text-[12px] font-medium text-black">
                   Restore
@@ -225,7 +226,7 @@ export default function RecordPage({ type, id }: { type: SubjectType; id: string
 
             <div className="flex flex-wrap items-start gap-6 px-8 pb-12 pt-6">
               <div className="min-w-0 flex-[999_1_520px] space-y-4">
-                {error && <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+                {error && <ErrorNote>{error}</ErrorNote>}
                 {tab === "timeline" && <ActivityTimeline key={timelineKey} subjectType={type} subjectId={id} subjectName={recName(rec)} onCount={setActivityCount} />}
                 {tab === "deals" && (
                   <RelatedDeals

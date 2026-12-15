@@ -24,6 +24,7 @@ import WorkspaceTour, { tourDone } from "@/components/workspace/WorkspaceTour"
 import { WORKSPACE_GUIDE_EVENT, WORKSPACE_NEW_ROOM_EVENT } from "@/components/workspace/WorkspaceNav"
 import NewRoomDialog from "@/components/workspace/NewRoomDialog"
 import { onboardingSteps, type StepAction } from "@/lib/workspaceOnboarding"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 /** Set once the welcome screen has been read; rooms show from then on. */
 const WELCOME_DONE_KEY = "aivory.workspace.welcomeDone"
@@ -178,17 +179,17 @@ export default function WorkspaceHome() {
     <>
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[920px] px-4 py-8 sm:px-8">
-          {error && <div className="mb-4 rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+          {error && <ErrorNote className="mb-4">{error}</ErrorNote>}
 
           {toReview.length > 0 && (
             <Link
               href="/workspace/requests?tab=inbox"
-              className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3 transition-colors duration-150 hover:bg-amber-500/[0.1]"
+              className="mb-6 flex items-center justify-between gap-3 rounded-xl bg-white/[0.05] px-4 py-3 transition-colors duration-150 hover:bg-white/[0.08]"
             >
-              <span className="text-[13px] text-amber-100/90">
+              <span className="text-[13px] text-white/85">
                 {toReview.length === 1 ? "1 project request is waiting for your review" : `${toReview.length} project requests are waiting for your review`}
               </span>
-              <ChevronRight className="h-4 w-4 text-amber-200/60" />
+              <ChevronRight className="h-4 w-4 text-white/40" />
             </Link>
           )}
 

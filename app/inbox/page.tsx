@@ -1,141 +1,96 @@
 "use client"
 
 /**
- * Inbox: what the agents are waiting on you for. Built for the iOS app (the dock's second tab),
- * reading the same approvals as Console's rail through `useAgentApprovals`; on desktop the rail
- * stays the place for this.
+ * Inbox, the second tab of the iOS app. Follows desktop/aivory-ios-design (Inbox.html): a header,
+ * an Approvals / Missions / Alerts switch, the newest approval as a full card with Reject and
+ * Approve, and the rest as a grouped list with the tool's badge on each avatar.
+ * Approvals read the same data as Console's rail (`useAgentApprovals`).
  */
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
-import { describeTool, readVerifierFinding, type PendingApproval } from "@/lib/agentApprovals"
+import { useActiveRuns } from "@/hooks/useActiveRuns"
+import { useConnectionAlerts } from "@/hooks/useConnectionAlerts"
+import { describeTool, toolkitIconPath, type PendingApproval } from "@/lib/agentApprovals"
 import { PREBUILT_AGENTS } from "@/lib/agentChat"
 
-function ago(iso: string): string {
+type Tab = "approvals" | "missions" | "alerts"
+
+function ago(iso: string | null): string {
+  if (!iso) return ""
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
   if (!Number.isFinite(min)) return ""
-  if (min < 1) return "now"
+  if (min < 1) return "just now"
   if (min < 60) return `${min} min ago`
   const h = Math.round(min / 60)
   if (h < 24) return `${h} h ago`
   return `${Math.round(h / 24)} d ago`
 }
 
-/** The few plain values worth showing before someone approves: who, what, to where. */
-function details(a: PendingApproval): [string, string][] {
-  return Object.entries(a.arguments ?? {})
-    .filter(([, v]) => typeof v === "string" || typeof v === "number")
-    .slice(0, 5)
-    .map(([k, v]) => [k.replace(/_/g, " "), String(v)])
+const nameOf = (type?: string) => PREBUILT_AGENTS.find((p) => p.type === type)?.name ?? "Agent"
+
+/** The first long text among the arguments: the message, the body, the note a person is about to approve. */
+function preview(a: PendingApproval): string | null {
+  const texts = Object.entries(a.arguments ?? {}).filter(([, v]) => typeof v === "string" && (v as string).length > 0) as [string, string][]
+  const pick = texts.find(([k]) => /body|message|text|content|note|description/i.test(k)) ?? texts.sort((x, y) => y[1].length - x[1].length)[0]
+  return pick ? (pick[1].length > 220 ? `${pick[1].slice(0, 220)}…` : pick[1]) : null
 }
 
-function Row({
-  approval,
-  agentName,
-  open,
-  onToggle,
-  onDecide,
-  busy,
-  error,
-}: {
-  approval: PendingApproval
-  agentName: string
-  open: boolean
-  onToggle: () => void
-  onDecide: (d: "approve" | "deny") => void
-  busy: "approve" | "deny" | null
-  error: string | null
-}) {
-  const finding = readVerifierFinding(approval)
-  const note =
-    finding?.verdict === "flag"
-      ? `Flagged by the automated check: ${finding.reasoning}`
-      : finding?.verdict === "ok" && finding.reasoning
-        ? `Automated check: ${finding.reasoning}`
-        : approval.unattended
-          ? "Raised by a scheduled run. Nothing is blocked while this waits."
-          : null
-  const rows = details(approval)
+/** The recipient, when the arguments name one. */
+function recipient(a: PendingApproval): string | null {
+  const hit = Object.entries(a.arguments ?? {}).find(([k, v]) => /^(to|recipient|email|phone|channel|attendees?)$/i.test(k) && (typeof v === "string" || typeof v === "number"))
+  return hit ? String(hit[1]) : null
+}
 
+function Badge({ tool }: { tool: string }) {
+  const icon = toolkitIconPath(tool)
+  if (!icon) return null
   return (
-    <li className="border-t border-white/[0.09] first:border-t-0">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-white/[0.04]"
-      >
-        <AgentAvatar type={approval._agent_type} size={36} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-medium text-white/95">{describeTool(approval.tool_name)}</span>
-          <span className="block truncate text-[12.5px] text-white/50">
-            {agentName} · {ago(approval.requested_at)}
-          </span>
-        </span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-          className={`shrink-0 text-white/35 transition-transform duration-200 ${open ? "rotate-90" : ""}`}>
-          <path d="m9 18 6-6-6-6" />
-        </svg>
-      </button>
-
-      {open && (
-        <div className="px-4 pb-4">
-          {rows.length > 0 && (
-            <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13.5px]">
-              {rows.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="capitalize text-white/50">{k}</dt>
-                  <dd className="min-w-0 break-words text-white/90">{v.length > 160 ? `${v.slice(0, 160)}…` : v}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {note && <p className="mb-3 text-[13px] leading-snug text-white/60">{note}</p>}
-          {error && (
-            <p role="alert" className="mb-3 text-[13px] leading-snug text-white/80">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() => onDecide("deny")}
-              className="h-12 flex-none rounded-2xl bg-white/[0.08] px-5 text-[15px] font-medium text-white/85 active:scale-[0.97] disabled:opacity-50"
-            >
-              {busy === "deny" ? "Denying…" : "Deny"}
-            </button>
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() => onDecide("approve")}
-              className="h-12 flex-1 rounded-2xl bg-white text-[15px] font-semibold text-[#141a1d] active:scale-[0.97] disabled:opacity-50"
-            >
-              {busy === "approve" ? "Approving…" : "Approve"}
-            </button>
-          </div>
-        </div>
-      )}
-    </li>
+    <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-[6px] border-2 border-[#141b1e] bg-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={icon} alt="" className="h-3 w-3 object-contain" />
+    </span>
   )
 }
 
-/** Like iOS's "content unavailable" screen: a symbol, a title, one line, one action, centred in the space left. */
-function Unavailable({ title, text, action }: { title: string; text: string; action?: { label: string; run: () => void } }) {
+function Pill({ children, tone }: { children: React.ReactNode; tone?: "warn" | "ok" }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-8 pb-24 text-center">
-      <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true" className="mb-4 text-white/30">
-        <rect fill="currentColor" fillOpacity=".45" x="5.500" y="3" width="13" height="11" rx="3.500" />
-        <path fill="currentColor" d="M2 13.500A1.500 1.500 0 013.500 12H8a1 1 0 011 1 3 3 0 006 0 1 1 0 011-1h4.500a1.500 1.500 0 011.500 1.500V17a4 4 0 01-4 4H6a4 4 0 01-4-4z" />
-      </svg>
+    <span className="inline-flex h-[26px] shrink-0 items-center gap-[7px] whitespace-nowrap rounded-lg border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] px-2.5 text-[11px] font-medium text-[rgb(235_243_245/0.74)]">
+      {tone && (
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: tone === "warn" ? "#c4562a" : "#9cc7d6", boxShadow: `0 0 0 3px color-mix(in srgb, ${tone === "warn" ? "#c4562a" : "#9cc7d6"} 22%, transparent)` }}
+        />
+      )}
+      {children}
+    </span>
+  )
+}
+
+const card = "rounded-[18px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e]"
+
+function Row({ avatar, title, sub, right, onClick }: { avatar: React.ReactNode; title: string; sub: string; right: React.ReactNode; onClick?: () => void }) {
+  const Tag = onClick ? "button" : "div"
+  return (
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} className="flex w-full items-center gap-3 border-b border-[rgb(214_234_240/0.09)] py-[13px] text-left last:border-b-0">
+      {avatar}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{title}</span>
+        <span className="block truncate text-xs text-[#9aabb1]">{sub}</span>
+      </span>
+      {right}
+    </Tag>
+  )
+}
+
+function Empty({ title, text, action }: { title: string; text: string; action?: { label: string; run: () => void } }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-8 pb-16 text-center">
       <p className="text-[20px] font-semibold tracking-tight text-white/90">{title}</p>
       <p className="mt-1.5 max-w-[280px] text-[15px] leading-snug text-white/50">{text}</p>
       {action && (
-        <button
-          type="button"
-          onClick={action.run}
-          className="mt-5 h-11 rounded-full bg-white/[0.1] px-6 text-[15px] font-medium text-white active:scale-[0.97]"
-        >
+        <button type="button" onClick={action.run} className="mt-5 h-11 rounded-full bg-white/[0.1] px-6 text-[15px] font-medium text-white active:scale-[0.97]">
           {action.label}
         </button>
       )}
@@ -143,60 +98,187 @@ function Unavailable({ title, text, action }: { title: string; text: string; act
   )
 }
 
-export default function InboxPage() {
+function Approvals() {
   const { byAgent, total, error, loaded, refetch, resolve } = useAgentApprovals()
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [busy, setBusy] = useState<{ id: string; decision: "approve" | "deny" } | null>(null)
-  const [failed, setFailed] = useState<{ id: string; message: string } | null>(null)
+  const [pickId, setPickId] = useState<string | null>(null)
+  const [busy, setBusy] = useState<"approve" | "deny" | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
 
-  const all = Object.values(byAgent)
-    .flat()
-    .sort((a, b) => new Date(b.requested_at).getTime() - new Date(a.requested_at).getTime())
-  // The newest decision is open on arrival, as the design has it.
-  const current = openId ?? all[0]?.id ?? null
-  const nameOf = (type?: string) => PREBUILT_AGENTS.find((p) => p.type === type)?.name ?? "Agent"
+  const all = useMemo(
+    () =>
+      Object.values(byAgent)
+        .flat()
+        .sort((a, b) => new Date(b.requested_at).getTime() - new Date(a.requested_at).getTime()),
+    [byAgent],
+  )
+  const current = all.find((a) => a.id === pickId) ?? all[0]
+  const rest = all.filter((a) => a.id !== current?.id)
 
-  const decide = async (a: PendingApproval, decision: "approve" | "deny") => {
-    setBusy({ id: a.id, decision })
+  if (!loaded) return null
+  if (error) return <Empty title="Can’t load your Inbox" text="Nothing was approved or denied. Check your connection and try again." action={{ label: "Try again", run: refetch }} />
+  if (total === 0 || !current) return <Empty title="Nothing waiting" text="When an agent needs a decision from you, it shows up here." />
+
+  const decide = async (decision: "approve" | "deny") => {
+    setBusy(decision)
     setFailed(null)
     try {
-      await resolve(a, decision)
-      setOpenId(null)
+      await resolve(current, decision)
+      setPickId(null)
     } catch {
-      setFailed({ id: a.id, message: "That didn't go through, so nothing was sent. Check your connection and try again." })
+      setFailed("That didn’t go through, so nothing was sent. Check your connection and try again.")
     } finally {
       setBusy(null)
     }
   }
+  const text = preview(current)
+  const to = recipient(current)
+  const icon = toolkitIconPath(current.tool_name)
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-4 pb-6 pt-4">
-      <h1 className="mb-4 px-1 text-[28px] font-light tracking-tight text-white">Inbox</h1>
+    <>
+      <article className={`${card} flex flex-col gap-3 rounded-[20px] p-4 shadow-[0_8px_24px_rgb(0_0_0/0.24)]`}>
+        <div className="flex items-center gap-2.5">
+          <AgentAvatar type={current._agent_type} size={32} />
+          <span className="flex-1 text-xs text-[#9aabb1]">
+            {nameOf(current._agent_type)} · {ago(current.requested_at)}
+          </span>
+          <Pill>{describeTool(current.tool_name)}</Pill>
+        </div>
+        {text && <p className="m-0 rounded-xl bg-[#0e1315] px-3.5 py-3 text-[14px] leading-relaxed text-[rgb(235_243_245/0.74)]">{text}</p>}
+        {to && (
+          <div className="flex items-center gap-2 text-xs text-[#9aabb1]">
+            {icon && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={icon} alt="" className="h-[18px] w-[18px] object-contain" />
+            )}
+            To {to}
+          </div>
+        )}
+        {failed && (
+          <p role="alert" className="text-[13px] leading-snug text-white/80">
+            {failed}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-label="Reject"
+            disabled={busy !== null}
+            onClick={() => decide("deny")}
+            className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl border border-[rgb(214_234_240/0.09)] bg-[#1c262a] text-[rgb(235_243_245/0.74)] active:scale-[0.96] disabled:opacity-50"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={() => decide("approve")}
+            className="flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-2xl text-[15px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_8px_20px_rgb(71_103_115/0.32)] active:scale-[0.98] disabled:opacity-60"
+            style={{ background: "radial-gradient(circle at 80% 85%, #c4562a 0%, rgb(196 86 42 / 0) 62%), radial-gradient(circle at 20% 15%, #4f717c 0%, #213c45 64%)" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.500l4.500 4.500L19 7.500" />
+            </svg>
+            {busy === "approve" ? "Approving…" : "Approve"}
+          </button>
+        </div>
+      </article>
 
-      {!loaded ? null : error ? (
-        <Unavailable
-          title="Can’t load your Inbox"
-          text="Nothing was approved or denied. Check your connection and try again."
-          action={{ label: "Try again", run: refetch }}
-        />
-      ) : total === 0 ? (
-        <Unavailable title="Nothing waiting" text="When an agent needs a decision from you, it shows up here." />
-      ) : (
-        <ul className="overflow-hidden rounded-[22px] bg-white/[0.055] shadow-[inset_0_0.5px_0_rgb(255_255_255/0.22),inset_0_0_0_0.5px_rgb(255_255_255/0.08)]">
-          {all.map((a) => (
+      {rest.length > 0 && (
+        <div className={`${card} px-4`}>
+          {rest.map((a) => (
             <Row
               key={a.id}
-              approval={a}
-              agentName={nameOf(a._agent_type)}
-              open={current === a.id}
-              onToggle={() => setOpenId(current === a.id ? "" : a.id)}
-              onDecide={(d) => decide(a, d)}
-              busy={busy?.id === a.id ? busy.decision : null}
-              error={failed?.id === a.id ? failed.message : null}
+              onClick={() => setPickId(a.id)}
+              avatar={
+                <span className="relative h-9 w-9 flex-none">
+                  <AgentAvatar type={a._agent_type} size={36} />
+                  <Badge tool={a.tool_name} />
+                </span>
+              }
+              title={describeTool(a.tool_name)}
+              sub={`${nameOf(a._agent_type)} · ${ago(a.requested_at)}`}
+              right={<Pill>Review</Pill>}
             />
           ))}
-        </ul>
+        </div>
       )}
+    </>
+  )
+}
+
+function Missions() {
+  const { runs } = useActiveRuns()
+  if (runs.length === 0) return <Empty title="Nothing running" text="Work your agents are doing right now shows up here." />
+  return (
+    <div className={`${card} px-4`}>
+      {runs.map((r, i) => (
+        <Row
+          key={`${r.agent_type}-${i}`}
+          avatar={<AgentAvatar type={r.agent_type} size={36} />}
+          title={`${nameOf(r.agent_type)} is working`}
+          sub={`Started ${ago(r.started_at) || "just now"}${r.channel ? ` · ${r.channel}` : ""}`}
+          right={<Pill tone="ok">Running</Pill>}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Alerts() {
+  const { alertsByAgent } = useConnectionAlerts()
+  const list = Object.values(alertsByAgent).flat()
+  if (list.length === 0) return <Empty title="All clear" text="Problems with your connected tools show up here." />
+  return (
+    <div className={`${card} px-4`}>
+      {list.map((a) => (
+        <Row
+          key={a.id}
+          avatar={<AgentAvatar type={a.agentType} size={36} />}
+          title={a.state === "failed" ? `${a.serverName} needs reconnecting` : `${a.serverName} key ends soon`}
+          sub={a.state === "failed" ? `${nameOf(a.agentType)} needs you to reconnect on your Mac` : `${nameOf(a.agentType)} · ${a.daysLeft} day${a.daysLeft === 1 ? "" : "s"} left`}
+          right={<Pill tone="warn">{a.state === "failed" ? "Error" : "Expiring"}</Pill>}
+        />
+      ))}
+    </div>
+  )
+}
+
+export default function InboxPage() {
+  const [tab, setTab] = useState<Tab>("approvals")
+  const tabs: [Tab, string][] = [["approvals", "Approvals"], ["missions", "Missions"], ["alerts", "Alerts"]]
+
+  return (
+    <div className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
+      <header className="ios-header">
+        <div className="ios-header__title">
+          <span className="ios-header__tile" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24">
+              <rect fill="currentColor" fillOpacity=".45" x="5.500" y="3" width="13" height="11" rx="3.500" />
+              <path fill="currentColor" d="M2 13.500A1.500 1.500 0 013.500 12H8a1 1 0 011 1 3 3 0 006 0 1 1 0 011-1h4.500a1.500 1.500 0 011.500 1.500V17a4 4 0 01-4 4H6a4 4 0 01-4-4z" />
+            </svg>
+          </span>
+          <h1>Inbox</h1>
+        </div>
+      </header>
+      <div role="group" aria-label="Inbox view" className="mx-5 mb-3.5 flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
+        {tabs.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => setTab(id)}
+            className={`min-h-9 flex-1 rounded-full text-xs font-bold ${tab === id ? "bg-[#f3f5f5] text-[#141a1d]" : "text-[#9aabb1]"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 pb-4">
+        {tab === "approvals" ? <Approvals /> : tab === "missions" ? <Missions /> : <Alerts />}
+      </div>
     </div>
   )
 }

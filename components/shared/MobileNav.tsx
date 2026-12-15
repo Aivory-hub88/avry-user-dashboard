@@ -49,7 +49,7 @@ export const useMobileNav = () => useContext(Ctx)
 export function MobileTopBar() {
   const { open, setOpen } = useMobileNav()
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-white/5 bg-[var(--bg-elevated)] px-2 md:hidden">
+    <div data-mobile-topbar className="flex h-12 shrink-0 items-center gap-2 border-b border-white/5 bg-[var(--bg-elevated)] px-2 md:hidden">
       <button
         type="button"
         onClick={() => setOpen(true)}

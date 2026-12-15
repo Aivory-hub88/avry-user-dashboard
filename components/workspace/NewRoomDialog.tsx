@@ -13,6 +13,7 @@ import { Button, fieldClass } from "@/components/requests/requestUi"
 import { AGENT_ROSTER } from "@/lib/agentRoster"
 import { LIMITS } from "@/lib/projectRequests"
 import { roomsApi, type TeamSummary } from "@/lib/requestsClient"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: TeamSummary[]; onClose: () => void; onOpened: (roomId: string) => void }) {
   const [teamId, setTeamId] = useState(teams[0]?.id ?? "")
@@ -135,7 +136,7 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
           </div>
         </div>
 
-        {error && <div className="mt-4 rounded-xl bg-amber-500/10 px-3.5 py-2.5 text-[12px] text-amber-200">{error}</div>}
+        {error && <ErrorNote className="mt-4">{error}</ErrorNote>}
 
         <div className="mt-6 flex items-center justify-end gap-2">
           <Button type="button" onClick={onClose} disabled={busy}>
