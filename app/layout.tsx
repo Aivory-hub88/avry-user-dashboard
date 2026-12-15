@@ -19,6 +19,8 @@ import { SettingsModalProvider } from "@/contexts/SettingsModalContext"
 import { WorkspaceProvider } from "@/contexts/WorkspaceContext"
 import "@/styles/globals.css"
 import "@/styles/workflow-nodes.css"
+import "@/styles/ios-app.css"
+import IosDock from "@/components/app/IosDock"
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -45,10 +47,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${nunito.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${nunito.variable}`} suppressHydrationWarning>
       <head>
         {/* Before hydration: drop another account's browser caches (lib/storageOwnerGuard). */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_OWNER_GUARD_JS }} />
+        {/* The iOS shell sets window.__AIVORY_APP__ before the page loads; mark <html> at once so the app layout never flashes the desktop one. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(window.__AIVORY_APP__&&window.__AIVORY_APP__.platform==='ios')document.documentElement.dataset.app='ios'}catch(e){}" }} />
       </head>
       <body className={`flex h-screen bg-[var(--bg-main)] overflow-hidden ${manrope.className}`}>
         <TokenInitializer />
@@ -69,6 +73,7 @@ export default function RootLayout({
                         </main>
                       </div>
                     </MobileNavProvider>
+                    <IosDock />
                     <ClientShell />
                     <TourHost />
                     <UpgradeModal />

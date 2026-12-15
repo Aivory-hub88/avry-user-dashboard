@@ -62,14 +62,14 @@ export default function OfficeShell({
   ].join(" ")
 
   return (
-    <div ref={ref} className="grid h-full w-full min-w-0 overflow-hidden bg-surface-1" style={{ gridTemplateColumns }}>
-      <div className="min-h-0 min-w-0">
+    <div ref={ref} data-office="grid" className="grid h-full w-full min-w-0 overflow-hidden bg-surface-1" style={{ gridTemplateColumns }}>
+      <div data-office="agents" className="min-h-0 min-w-0">
         {isValidElement(agentColumn)
           ? cloneElement(agentColumn, { collapsed: agentCollapsed, onToggleCollapse: agentCol.toggle })
           : agentColumn}
       </div>
-      <div className="flex min-h-0 min-w-0 flex-col">{children}</div>
-      <div className="min-h-0 min-w-0">
+      <div data-office="chat" className="flex min-h-0 min-w-0 flex-col">{children}</div>
+      <div data-office="rail" className="min-h-0 min-w-0">
         {isValidElement(rail)
           ? cloneElement(rail, { collapsed: railCollapsed, onToggleCollapse: railCol.toggle })
           : rail}
