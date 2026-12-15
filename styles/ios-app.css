@@ -76,6 +76,24 @@
     0 6px 14px -6px rgb(0 0 0 / 0.5);
 }
 
+.ios-dock__badge {
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 22px);
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #c4562a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px rgb(24 32 36 / 0.9);
+}
+
 .ios-dock__label {
   max-width: 0;
   overflow: hidden;

@@ -11,6 +11,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
+import { useAgentApprovals } from "@/hooks/useAgentApprovals"
 
 type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
 
@@ -23,6 +24,15 @@ const ITEMS: Item[] = [
       <svg {...ICON}>
         <path fill="currentColor" fillOpacity=".45" d="M10 3h8a4 4 0 014 4v5a4 4 0 01-4 4v2.500L14.500 16H10a4 4 0 01-4-4V7a4 4 0 014-4z" />
         <path fill="currentColor" d="M6 8h7a4 4 0 014 4v3a4 4 0 01-4 4H9.500L5 22v-3.300A4 4 0 012 15v-3a4 4 0 014-4z" />
+      </svg>
+    ),
+  },
+  {
+    key: "inbox", label: "Inbox", href: "/inbox", match: "/inbox",
+    icon: (
+      <svg {...ICON}>
+        <rect fill="currentColor" fillOpacity=".45" x="5.500" y="3" width="13" height="11" rx="3.500" />
+        <path fill="currentColor" d="M2 13.500A1.500 1.500 0 013.500 12H8a1 1 0 011 1 3 3 0 006 0 1 1 0 011-1h4.500a1.500 1.500 0 011.500 1.500V17a4 4 0 01-4 4H6a4 4 0 01-4-4z" />
       </svg>
     ),
   },
@@ -60,6 +70,13 @@ export function useIosApp(): boolean {
   return ios
 }
 
+/** Pending approvals, polled only inside the app (the hook starts its own poll). */
+function ApprovalsBadge() {
+  const { total } = useAgentApprovals()
+  if (total <= 0) return null
+  return <span className="ios-dock__badge" aria-label={`${total} waiting`}>{total > 9 ? "9+" : total}</span>
+}
+
 export default function IosDock() {
   const ios = useIosApp()
   const pathname = usePathname() ?? ""
@@ -79,6 +96,7 @@ export default function IosDock() {
             data-active={active || undefined}
           >
             {it.icon}
+            {it.key === "inbox" && <ApprovalsBadge />}
             <span className="ios-dock__label">{it.label}</span>
           </Link>
         )
