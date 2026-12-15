@@ -6,10 +6,15 @@
  * request detail pages keep their own header with a way back.
  */
 import { usePathname } from "next/navigation"
+import IosRooms from "@/components/app/IosRooms"
+import { useIosApp } from "@/components/app/IosDock"
 import WorkspaceNav, { isWorkspaceSection } from "@/components/workspace/WorkspaceNav"
 
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const ios = useIosApp()
+  // The phone app's Rooms tab is its own screen (strip of rooms + the open conversation), not the web Workspace.
+  if (ios && pathname === "/workspace") return <IosRooms />
   if (!isWorkspaceSection(pathname)) return <>{children}</>
   return (
     <div className="flex h-full w-full flex-col bg-surface-1">
