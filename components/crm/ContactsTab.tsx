@@ -221,11 +221,11 @@ export default function ContactsTab({
         <AddButton saving={form.saving} label="Add contact" />
         <AddNoteLine note={form.note} />
         {dupe && (
-          <div role="alert" className="flex basis-full flex-wrap items-center gap-3 rounded-xl border border-amber-400/20 bg-amber-500/[0.07] px-4 py-2.5 text-[12px] text-amber-100/90">
+          <div role="alert" className="flex basis-full flex-wrap items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-2.5 text-[13px] text-white/80">
             <span className="min-w-[200px] flex-1">
-              <Link href={crmHref("contact", dupe.id)} className="font-medium underline decoration-amber-200/30 underline-offset-2">{dupe.name}</Link> already has this {dupe.by === "email" ? "email" : "phone number"}.
+              <Link href={crmHref("contact", dupe.id)} className="font-medium underline decoration-white/30 underline-offset-2">{dupe.name}</Link> already has this {dupe.by === "email" ? "email" : "phone number"}.
             </span>
-            <button type="button" onClick={() => create(true)} className="rounded-full border border-amber-200/25 px-3 py-1 hover:bg-amber-200/10">
+            <button type="button" onClick={() => create(true)} className="rounded-full bg-white/[0.08] px-3 py-1 hover:bg-white/[0.12]">
               Add anyway
             </button>
             <button type="button" onClick={() => setDupe(null)} className="text-amber-100/60 hover:text-amber-100">

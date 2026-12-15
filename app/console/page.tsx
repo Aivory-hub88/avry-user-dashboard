@@ -9,6 +9,8 @@ import Image from "next/image"
 import ChatMessage from "@/components/ChatMessage"
 import ChatInput, { SendArrowIcon } from "@/components/ChatInput"
 import CreditUsageRing from "@/components/credits/CreditUsageRing"
+import IosConsoleHeader from "@/components/app/IosConsoleHeader"
+import { useIosApp } from "@/components/app/IosDock"
 import ConsoleTopBar, { type ConsoleChatMode } from "@/components/console/ConsoleTopBar"
 import AgentMentionMenu from "@/components/console/AgentMentionMenu"
 import MicButton from "@/components/console/MicButton"
@@ -141,6 +143,12 @@ function RoomMembers({ candidates }: { candidates: MentionCandidate[] }) {
   )
 }
 
+/** The app greets in two words, by the hour. */
+function greeting(): string {
+  const h = new Date().getHours()
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
+}
+
 export default function ConsolePage() {
   const t = useTranslations('console')
   const router = useRouter()
@@ -191,6 +199,7 @@ export default function ConsolePage() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const chipsWrapRef = useRef<HTMLDivElement>(null)
+  const ios = useIosApp()
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // "With AI" entry from the workspace empty-state: a draft prompt stashed in
@@ -671,7 +680,8 @@ export default function ConsolePage() {
         />
       }
     >
-    <div className="flex flex-col h-full bg-surface-1">
+    <div data-console-root className="flex flex-col h-full bg-surface-1">
+      {ios && <IosConsoleHeader onNew={handleNewChat} />}
       {showMissionControl ? (
         <div className="flex h-12 shrink-0 items-center border-b border-transparent bg-surface-1/70 px-6 backdrop-blur-xl">
           {/* Not <h2> — a global `main h2` style overrides Tailwind's own
@@ -706,16 +716,17 @@ export default function ConsolePage() {
             onOpenAgent={openAgentFromMissionControl}
           />
         ) : messages.length === 0 ? (
-          <div className="flex min-h-full items-start justify-center px-6 pt-[12vh]">
-            <div className="flex w-full max-w-[800px] flex-col items-center">
+          <div data-console-empty className="flex min-h-full items-start justify-center px-6 pt-[12vh]">
+            <div data-console-empty-inner className="flex w-full max-w-[800px] flex-col items-center">
               <div
+                data-console-greeting
                 className="mb-8 flex items-center justify-center gap-3 [animation:fadeUp_0.55s_0s_cubic-bezier(0.22,1,0.36,1)_both]"
               >
                 {/* The new brand mark artwork is vertically centered in its
                     viewBox, so plain flex centering aligns it with the text —
                     no manual nudge (the old mark sat high and needed one). */}
                 <span className="inline-flex">
-                   <AgentAvatar type={agentTarget} size={48} />
+                   <AgentAvatar type={agentTarget} size={ios ? 80 : 48} />
                 </span>
                 <h1
                   className="font-light"
@@ -729,11 +740,11 @@ export default function ConsolePage() {
                     margin: 0,
                   }}
                 >
-                  {t(welcomeKey)}
+                  {ios ? greeting() : t(welcomeKey)}
                 </h1>
               </div>
 
-              <div className="relative w-full [animation:fadeUp_0.55s_0.13s_cubic-bezier(0.22,1,0.36,1)_both]">
+              <div data-console-composer className="relative w-full [animation:fadeUp_0.55s_0.13s_cubic-bezier(0.22,1,0.36,1)_both]">
                 {inRoom && <RoomMembers candidates={mentionCandidates} />}
                 {inRoom && roomTeam && mentionCandidates.length > 1 && !isStreaming && (
                   // A fresh group: one tap has the members say hi and introduce
@@ -897,7 +908,7 @@ export default function ConsolePage() {
                 </button>
               </div>
               {/* Footer under the composer: monthly credit usage, like Claude's. */}
-              <div className="flex justify-end px-2 pt-1.5">
+              <div data-console-credit className="flex justify-end px-2 pt-1.5">
                 <CreditUsageRing />
               </div>
               <UploadMenu
@@ -913,6 +924,7 @@ export default function ConsolePage() {
 
             <div
               ref={chipsWrapRef}
+              data-console-chips
               className="relative mt-3 flex w-full flex-col gap-4 [animation:fadeUp_0.55s_0.20s_cubic-bezier(0.22,1,0.36,1)_both]"
             >
                 <div className="flex w-full flex-wrap justify-center gap-2">
@@ -965,7 +977,7 @@ export default function ConsolePage() {
           </div>
         ) : (
           <>
-            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-8 py-8 pb-44">
+            <div ref={scrollContainerRef} data-console-messages className="flex-1 overflow-y-auto px-8 py-8 pb-44">
               <div className="max-w-[800px] mx-auto gap-0 flex flex-col">
                 {messages.map(m => {
                   const displayAgentName = m.agentName ?? activeAgentName
@@ -1036,7 +1048,7 @@ export default function ConsolePage() {
                 )}
               </div>
             </div>
-            <div className="sticky bottom-0 z-10 px-8 pt-2 pb-4" style={{ background: 'linear-gradient(to bottom, transparent, var(--color-surface-1) 24px)' }}>
+            <div data-console-dock className="sticky bottom-0 z-10 px-8 pt-2 pb-4" style={{ background: 'linear-gradient(to bottom, transparent, var(--color-surface-1) 24px)' }}>
               <div className="max-w-[800px] mx-auto">
                 {inRoom && <RoomMembers candidates={mentionCandidates} />}
                 <ChatInput
@@ -1061,7 +1073,7 @@ export default function ConsolePage() {
 
       {/* Toast container — capped width so a long message can never span
           the header like the old room-mode toast did. */}
-      <div className="fixed top-4 right-4 z-50 max-w-[min(400px,calc(100vw-2rem))] space-y-2">
+      <div data-toasts className="fixed top-4 right-4 z-50 max-w-[min(400px,calc(100vw-2rem))] space-y-2">
         {toasts.map(toast => (
           <div key={toast.id} className={`px-4 py-2 rounded-lg text-sm break-words ${
             toast.type === "success"

@@ -11,6 +11,7 @@ import { asset } from "@/lib/asset"
 import { crmApi, type Grant } from "@/lib/crmClient"
 import { AUTO_GRANT_LABEL, CRM_SERVER_NAME, LEX_AGENT, connectAgent, disconnectAgent, type ConnectDeps } from "@/lib/crmConnect"
 import { deleteTenantMcpServer, listTenantMcpServers, registerTenantMcpServer, type TenantMcpServer } from "@/lib/tenantMcpServers"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 const deps: ConnectDeps = {
   createGrant: () => crmApi.grants.create({ label: AUTO_GRANT_LABEL, scopes: ["crm.read", "crm.write"] }),
@@ -96,9 +97,9 @@ export default function ConnectLex({ grants, onGrantsChanged }: { grants: Grant[
               : "One click: we create a token and add Aivory CRM to Lex's tools for you. You never handle the token."}
           </div>
           {server && !connected && server.last_verify_error && (
-            <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] text-amber-200">{server.last_verify_error}</div>
+            <ErrorNote className="mt-2">{server.last_verify_error}</ErrorNote>
           )}
-          {error && <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] text-amber-200">{error}</div>}
+          {error && <ErrorNote className="mt-2">{error}</ErrorNote>}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button tone={server ? "secondary" : "primary"} disabled={busy !== null || server === undefined} onClick={connect}>
               {busy === "connect" ? "Connecting…" : server ? "Reconnect with a new token" : "Connect Lex"}

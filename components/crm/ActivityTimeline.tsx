@@ -10,6 +10,7 @@ import { Button, fieldClass } from "@/components/requests/requestUi"
 import ActivityItem from "@/components/crm/ActivityItem"
 import { crmApi, type Activity } from "@/lib/crmClient"
 import { ACTIVITY_KINDS, isCompletable, KIND_META, localInputToIso, MAX_ACTIVITY_BODY, type ActivityKind, type SubjectType } from "@/lib/crmActivity"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 type Filter = "all" | "you" | "agents" | "open"
 
@@ -153,7 +154,7 @@ export default function ActivityTimeline({
         ))}
       </div>
 
-      {error && <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+      {error && <ErrorNote>{error}</ErrorNote>}
       {rows === null ? (
         !error && <div className="h-24 animate-pulse rounded-2xl bg-white/[0.03]" />
       ) : shown.length === 0 ? (

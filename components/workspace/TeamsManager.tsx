@@ -10,6 +10,7 @@ import { X } from "lucide-react"
 import { teamsApi, type TeamSummary } from "@/lib/requestsClient"
 import { TEAM_MODULES, effectiveModules } from "@/lib/workspaceModules"
 import { Button, inputClass } from "@/components/requests/requestUi"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 type Member = { user_id: string; role: string; modules: string[] | null; email: string | null; full_name: string | null }
 
@@ -51,7 +52,7 @@ export function TeamsManager() {
 
   return (
     <div className="space-y-6">
-          {error && <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
 
           {teams === null ? (
             <div className="h-32 animate-pulse rounded-2xl bg-white/[0.03]" />

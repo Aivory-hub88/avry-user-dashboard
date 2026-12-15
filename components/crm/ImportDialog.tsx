@@ -11,6 +11,7 @@ import { Button } from "@/components/requests/requestUi"
 import { runImport, type ImportResult } from "@/components/crm/onboardingActions"
 import type { Company, Contact } from "@/lib/crmClient"
 import { buildImportPlan, guessMapping, IMPORT_FIELD_LABEL, IMPORT_FIELDS, MAX_IMPORT_ROWS, parseCsv, type ImportField } from "@/lib/crmOnboarding"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024
 
@@ -73,7 +74,7 @@ export default function ImportDialog({ companies, contacts, onClose, onImported 
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-          {error && <div className="mb-4 rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+          {error && <ErrorNote className="mb-4">{error}</ErrorNote>}
 
           {step.kind === "pick" && (
             <div className="space-y-4">
@@ -154,7 +155,7 @@ export default function ImportDialog({ companies, contacts, onClose, onImported 
                 </table>
               </div>
               {!hasPerson && !hasCompany ? (
-                <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">Pick at least a name, email or company column.</div>
+                <ErrorNote>Pick at least a name, email or company column.</ErrorNote>
               ) : (
                 <div className="rounded-xl bg-white/[0.04] px-4 py-3 text-[13px] text-white/80">
                   Will create <span className="font-medium text-white">{plan.contacts.length}</span> {plan.contacts.length === 1 ? "person" : "people"} and{" "}

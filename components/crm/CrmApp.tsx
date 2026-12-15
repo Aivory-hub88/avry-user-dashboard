@@ -31,6 +31,7 @@ import { crmApi, DEAL_STAGES, type Activity, type Company, type Contact, type De
 import { agentRecent, isSample, setupChecklist, type ChecklistItem } from "@/lib/crmOnboarding"
 import { getLabels, getSource, hasLabel, isPlausiblePhone, labelCounts, SOURCES, telHref, whatsappHref, withLabels, withSource } from "@/lib/crmLabels"
 import { daysUntil, formatMoney, isPastClose, OPEN_STAGES, pipelineSummary, sharedCurrency, stageTotals } from "@/lib/crmPipeline"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 function ownerInitial(o: { owner_agent: string | null }): { label: string; title: string; agent: boolean } {
   if (!o.owner_agent) return { label: "You", title: "Owner: you", agent: false }
@@ -347,7 +348,7 @@ export default function CrmApp() {
 
       {showWelcome ? (
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
-          {error && <div className="mx-auto mb-4 max-w-[1040px] rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+          {error && <ErrorNote className="mx-auto mb-4 max-w-[1040px]">{error}</ErrorNote>}
           <CrmWelcome
             checklist={checklist}
             sampleBusy={sampleBusy === "load"}
@@ -384,7 +385,7 @@ export default function CrmApp() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-        {error && <div className="mb-4 rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+        {error && <ErrorNote className="mb-4">{error}</ErrorNote>}
         {empty && (
           <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white/[0.03] px-4 py-2.5">
             <span className="min-w-[200px] flex-1 text-[13px] text-white/75">Your CRM is empty. Bring in your contacts, or look around with sample data first.</span>
@@ -513,7 +514,7 @@ function AgentDrawer({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null)
   return (
     <Drawer title="Agent access" onClose={onClose}>
-      {error && <div className="mb-4 rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+      {error && <ErrorNote className="mb-4">{error}</ErrorNote>}
       <AgentAccess onError={setError} />
     </Drawer>
   )

@@ -13,6 +13,7 @@ import { requestsApi, teamsApi, type RequestWithTeam, type TeamSummary } from "@
 import { Button, StatusPill, formatDate, inputClass } from "@/components/requests/requestUi"
 import { WORKSPACE_NEW_REQUEST_EVENT } from "@/components/workspace/WorkspaceNav"
 import { ROADMAP_DRAFT_KEY, type RequestDraft } from "@/lib/roadmapRequest"
+import ErrorNote from "@/components/shared/ErrorNote"
 
 type Tab = "mine" | "inbox"
 
@@ -112,7 +113,7 @@ export default function RequestsPage() {
     <>
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-8">
-          {error && <div className="mb-4 rounded-xl bg-amber-500/10 px-4 py-3 text-[12px] text-amber-200">{error}</div>}
+          {error && <ErrorNote className="mb-4">{error}</ErrorNote>}
 
           {teams !== null && teams.length === 0 && (
             <div className="mb-8 rounded-2xl border border-line bg-white/[0.02] p-6">

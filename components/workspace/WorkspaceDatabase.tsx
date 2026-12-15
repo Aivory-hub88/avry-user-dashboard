@@ -1830,7 +1830,7 @@ export default function WorkspaceDatabase({
 
       {/* Insights — lightweight SVG charts (no extra deps): donut by status + bars by priority */}
       {notice && (
-        <div className="mb-3 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-2.5 text-[12px] text-amber-200">
+        <div className="mb-3 rounded-xl bg-white/[0.05] px-4 py-2.5 text-[13px] text-white/75">
           {notice}
         </div>
       )}

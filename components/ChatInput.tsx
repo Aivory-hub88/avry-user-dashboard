@@ -276,7 +276,7 @@ export default function ChatInput({ onSend, disabled = false, prefill, insertTex
           query={mention.mentionQuery}
         />
       )}
-      <div className="bg-[#1f1f22] border border-line rounded-[20px] overflow-hidden">
+      <div data-chat-card className="bg-[#1f1f22] border border-line rounded-[20px] overflow-hidden">
         {/* Replying-to bar — WhatsApp-style quote above the composer */}
         {replyTo && (
           <div className="flex items-start gap-2 px-4 pt-3 pb-2 border-b border-line/60">
@@ -300,7 +300,7 @@ export default function ChatInput({ onSend, disabled = false, prefill, insertTex
         )}
         {/* One row, Claude-style: + on the left, the message growing in the
             middle, send on the right. */}
-        <div className="flex items-end gap-2 px-3 py-[10px]">
+        <div data-chat-row className="flex items-end gap-2 px-3 py-[10px]">
           {/* Attach / upload button — + icon */}
           <button
             className="console-icon-btn mb-[2px]"
@@ -356,7 +356,7 @@ export default function ChatInput({ onSend, disabled = false, prefill, insertTex
 
       {/* Footer under the composer: monthly credit usage, like Claude's. */}
       {showCreditRing && (
-        <div className="flex justify-end px-2 pt-1.5">
+        <div data-console-credit className="flex justify-end px-2 pt-1.5">
           <CreditUsageRing />
         </div>
       )}
