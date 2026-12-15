@@ -143,6 +143,9 @@ function RoomMembers({ candidates }: { candidates: MentionCandidate[] }) {
   )
 }
 
+/** The phone has no agent list: agents are called with @. */
+const IOS_PLACEHOLDER = "Message, or @ an agent"
+
 /** The app greets in two words, by the hour. */
 function greeting(): string {
   const h = new Date().getHours()
@@ -310,7 +313,7 @@ export default function ConsolePage() {
   const emptyMention = useAgentMention({
     textareaRef,
     candidates: mentionCandidates,
-    enabled: inRoom,
+    enabled: inRoom || ios,
   })
 
   const selectEmptyMention = useCallback((c: MentionCandidate) => {
@@ -416,6 +419,22 @@ export default function ConsolePage() {
         clearComposer()
         return
       }
+      // iOS app: no agent list on the phone, so an agent is called with @ (or by name), and a bare
+      // follow-up stays with the agent that just answered. Anything else goes to the Console.
+      if (ios && !inRoom && !isConsoleMention(text)) {
+        const isDeployed = (t: string) => mentionCandidates.some((c) => c.type === t)
+        const mentioned = parseAgentMentions(text, mentionCandidates)
+        const named = mentioned.length === 0 ? resolveNamedAgents(text, mentionCandidates) : []
+        const holding = inferRoomFallback(messages).filter((t) => t !== "chief_of_staff" && isDeployed(t))
+        const targets = mentioned.length > 0 ? mentioned : named.length > 0 ? named : holding
+        if (targets.length > 0) {
+          emptyMention.closeMenu()
+          saveRoomSticky(targets)
+          clearComposer()
+          await handleSendRoom(text, atts, targets, await fetchLedgerHint(currentSessionId, targets))
+          return
+        }
+      }
       if (inRoom) {
         emptyMention.closeMenu()
         if (isConsoleMention(text)) {
@@ -495,7 +514,7 @@ export default function ConsolePage() {
       // inserted into it ("apa kabapa kabar?r?").
       clearComposer()
     },
-    [isFree, tryWorkspaceCreate, inRoom, emptyMention, mentionCandidates, handleSendRoom, handleSend, setAttachments, messages, sessions, currentSessionId],
+    [isFree, ios, tryWorkspaceCreate, inRoom, emptyMention, mentionCandidates, handleSendRoom, handleSend, setAttachments, messages, sessions, currentSessionId],
   )
 
   // Fetch connected integrations from store
@@ -811,7 +830,7 @@ export default function ConsolePage() {
                       e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`
                     }}
                     onKeyDown={handleEmptyKeyDown}
-                    placeholder={inRoom ? t('sendPlaceholderRoom') : t('sendPlaceholder')}
+                    placeholder={ios ? IOS_PLACEHOLDER : inRoom ? t('sendPlaceholderRoom') : t('sendPlaceholder')}
                     className="console-textarea w-full"
                     disabled={isStreaming}
                   />
@@ -996,7 +1015,7 @@ export default function ConsolePage() {
                         onAcceptRoute={acceptRoute}
                         onDismissRoute={dismissRoute}
                         agentName={displayAgentName}
-                        showAgentName={inRoom && m.role === 'assistant' && !!m.agentType}
+                        showAgentName={(inRoom || ios) && m.role === 'assistant' && !!m.agentType && m.agentType !== 'chief_of_staff'}
                         agentType={m.agentType ?? agentTarget}
                         replyPreview={m.replyPreview}
                         onReply={() => setReplyTo({ id: m.id, role: m.role, content: m.content, agentName: displayAgentName })}
@@ -1057,9 +1076,9 @@ export default function ConsolePage() {
                   pendingAttachments={attachments}
                   onClearPendingAttachments={() => setAttachments([])}
                   onRemoveAttachment={(i) => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
-                  enableMentions={inRoom}
+                  enableMentions={inRoom || ios}
                   mentionCandidates={mentionCandidates}
-                  placeholder={inRoom ? t('sendPlaceholderRoom') : undefined}
+                  placeholder={ios ? IOS_PLACEHOLDER : inRoom ? t('sendPlaceholderRoom') : undefined}
                   isStreaming={isStreaming}
                   onStop={stopStreaming}
                   replyTo={replyTo}

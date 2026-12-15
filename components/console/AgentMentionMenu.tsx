@@ -8,6 +8,7 @@
 
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { ALL_MENTION_TYPE, type MentionCandidate } from "@/lib/agentMentions"
+import { useIosApp } from "@/components/app/IosDock"
 
 interface AgentMentionMenuProps {
   candidates: MentionCandidate[]
@@ -36,6 +37,10 @@ export default function AgentMentionMenu({
   totalCandidates,
   query,
 }: AgentMentionMenuProps) {
+  const ios = useIosApp()
+  // The app has no agent setup (that is done on the web or the Mac), so when nothing but the
+  // Console's own agent is listed it says where agents come from instead of leaving a dead end.
+  const sparse = ios && totalCandidates <= 1
   if (candidates.length === 0) {
     // "@all" has its own row (withAllMention) that inserts the text "@all ";
     // the parser expands it to a broadcast. This is only the no-match hint.
@@ -52,7 +57,7 @@ export default function AgentMentionMenu({
           <>
             <div className="text-[13px] font-medium text-white/85">No deployed agents yet</div>
             <div className="mt-1 text-[12px] font-light leading-relaxed text-white/45">
-              Deploy an agent first — mentions only list agents that are actually running somewhere.
+              {ios ? "Agents are set up on aivory.uk or the Mac app. Until then the Console answers." : "Deploy an agent first — mentions only list agents that are actually running somewhere."}
             </div>
           </>
         )}
@@ -109,6 +114,16 @@ export default function AgentMentionMenu({
           </span>
         </button>
       ))}
+      {sparse && (
+        <a
+          href="https://aivory.uk/dashboard/agents"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 block rounded-xl px-3 py-2.5 text-[12.5px] leading-snug text-white/50 active:bg-white/[0.05]"
+        >
+          Your other agents are set up on aivory.uk or the Mac app. Open aivory.uk
+        </a>
+      )}
     </div>
   )
 }
