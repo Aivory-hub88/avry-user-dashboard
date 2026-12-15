@@ -68,7 +68,7 @@ function Pill({ children, tone }: { children: React.ReactNode; tone?: "warn" | "
   )
 }
 
-const card = "rounded-[18px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e]"
+const card = "ios-glass rounded-[18px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e]"
 
 function Row({ avatar, title, sub, right, onClick }: { avatar: React.ReactNode; title: string; sub: string; right: React.ReactNode; onClick?: () => void }) {
   const Tag = onClick ? "button" : "div"
@@ -263,7 +263,7 @@ export default function InboxPage() {
           <h1>Inbox</h1>
         </div>
       </header>
-      <div role="group" aria-label="Inbox view" className="mx-5 mb-3.5 flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
+      <div role="group" aria-label="Inbox view" className="ios-glass-seg mx-5 mb-3.5 flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
         {tabs.map(([id, label]) => (
           <button
             key={id}
