@@ -1,0 +1,146 @@
+"use client"
+
+import Link from "next/link"
+
+/** Small pieces shared by the iOS CRM and Deal screens (desktop/aivory-ios-design: CRM, Deal). */
+
+export const card = "ios-glass rounded-[18px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e]"
+
+const TILES = [
+  "radial-gradient(circle at 88% 94%,#e8a850 0%,transparent 62%),linear-gradient(160deg,#e58a5c,#a8431f)",
+  "radial-gradient(circle at 88% 94%,#c97248 0%,transparent 62%),linear-gradient(160deg,#5f8795,#2b4a55)",
+  "radial-gradient(circle at 88% 94%,#e6b49c 0%,transparent 62%),linear-gradient(160deg,#aab9bf,#617880)",
+  "radial-gradient(circle at 88% 94%,#c98f3f 0%,transparent 62%),linear-gradient(160deg,#478274,#1f443f)",
+  "radial-gradient(circle at 88% 94%,#b85f37 0%,transparent 62%),linear-gradient(160deg,#536b80,#22343f)",
+]
+
+/** The same record always gets the same tile colour. */
+export function tileFor(key: string): string {
+  let h = 0
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0
+  return TILES[h % TILES.length]
+}
+
+export function Tile({ id, size = 36, children }: { id: string; size?: number; children: React.ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex shrink-0 items-center justify-center text-white"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "32%",
+        background: tileFor(id),
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 14px -8px rgba(0,0,0,0.6)",
+      }}
+    >
+      {children}
+    </span>
+  )
+}
+
+export function Initials({ name }: { name: string }) {
+  const p = name.trim().split(/\s+/)
+  const t = ((p[0]?.[0] ?? "") + (p.length > 1 ? (p[p.length - 1]?.[0] ?? "") : "")).toUpperCase()
+  return (
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#26343a] text-xs font-bold text-[#f3f5f5]">
+      {t}
+    </span>
+  )
+}
+
+export function Row({
+  lead,
+  title,
+  sub,
+  right,
+  href,
+}: {
+  lead: React.ReactNode
+  title: string
+  sub: string
+  right?: React.ReactNode
+  href?: string
+}) {
+  const body = (
+    <>
+      {lead}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{title}</span>
+        <span className="block truncate text-xs text-[#9aabb1]">{sub}</span>
+      </span>
+      {right}
+    </>
+  )
+  const cls = "flex w-full items-center gap-3 border-b border-[rgb(214_234_240/0.09)] py-[13px] text-left text-[#f3f5f5] last:border-b-0"
+  return href ? (
+    <Link href={href} className={cls} style={{ textDecoration: "none" }}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  )
+}
+
+export function RoundButton({ label, children, onClick, href }: { label: string; children: React.ReactNode; onClick?: () => void; href?: string | null }) {
+  const cls =
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] text-[rgb(235_243_245/0.74)] active:scale-[0.97]"
+  return href ? (
+    <a href={href} aria-label={label} className={cls}>
+      {children}
+    </a>
+  ) : (
+    <button type="button" aria-label={label} onClick={onClick} className={cls}>
+      {children}
+    </button>
+  )
+}
+
+export function CallIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"
+      />
+    </svg>
+  )
+}
+
+export function Screen({ title, text, action }: { title: string; text: string; action?: { label: string; run: () => void } }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-8 pb-16 text-center">
+      <p className="text-[20px] font-semibold tracking-tight text-white/90">{title}</p>
+      <p className="mt-1.5 max-w-[280px] text-[15px] leading-snug text-white/50">{text}</p>
+      {action && (
+        <button type="button" onClick={action.run} className="mt-5 h-11 rounded-full bg-white/[0.1] px-6 text-[15px] font-medium text-white active:scale-[0.97]">
+          {action.label}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** "$18,400": the symbol for the deal's currency, no decimals; falls back to the code if the currency is not valid. */
+export function money(v: number, currency: string | null): string {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: currency || "USD", maximumFractionDigits: 0 }).format(v)
+  } catch {
+    return `${currency ?? ""} ${v.toLocaleString("en-US")}`.trim()
+  }
+}
+
+/** "4 min ago", "9 d ago". */
+export function ago(iso: string): string {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  if (!Number.isFinite(min)) return ""
+  if (min < 1) return "just now"
+  if (min < 60) return `${min} min ago`
+  const h = Math.round(min / 60)
+  if (h < 24) return `${h} h ago`
+  return `${Math.round(h / 24)} d ago`
+}

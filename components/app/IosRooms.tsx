@@ -1,0 +1,312 @@
+"use client"
+
+/**
+ * Rooms, the fourth tab of the iOS app. Follows desktop/aivory-ios-design (Rooms.html): a header
+ * with search, a strip of rooms (name, unread dot, New), and the chosen room's conversation with
+ * a "Message <room>" composer. Reads the same endpoints as the web room (`/api/workspace/...`).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { AgentAvatar } from "@/components/office/AgentAvatar"
+import { Initials, Screen, Tile } from "@/components/app/iosUi"
+import NewRoomDialog from "@/components/workspace/NewRoomDialog"
+import ErrorNote from "@/components/shared/ErrorNote"
+import { useDiscussionResource } from "@/hooks/useDiscussionResource"
+import { AGENT_ROSTER } from "@/lib/agentRoster"
+import { collabAuthHeaders } from "@/lib/collabClient"
+import { authedFetch } from "@/lib/deployAuth"
+import { displayBody, openTaskRows, personName, tokenizeMentions, type RoomAgent, type TimelineMessage } from "@/lib/roomChat"
+import { teamsApi, type TeamSummary } from "@/lib/requestsClient"
+import { agentDisplayName, type SpaceAgentTask } from "@/lib/spaceAgent"
+
+type Room = { id: string; title: string; teamName: string; waiting: number }
+type Pending = { id: string; body: string; failed: boolean }
+
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+
+/** The text with @mentions in the accent colour. */
+function Body({ text }: { text: string }) {
+  const parts = displayBody(text).split(/(@\w+)/g)
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.startsWith("@") ? (
+          <span key={i} className="font-bold text-[#9cc7d6]">
+            {p}
+          </span>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </>
+  )
+}
+
+function Conversation({ room }: { room: Room }) {
+  const timeline = useDiscussionResource<{ messages: TimelineMessage[]; tasks: SpaceAgentTask[] }>(`/api/workspace/${room.id}/timeline`)
+  const [members, setMembers] = useState<{ agents: { type: string }[] } | null>(null)
+  const [draft, setDraft] = useState("")
+  const [pending, setPending] = useState<Pending[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let live = true
+    fetch(`/api/workspace/${room.id}/members`, { headers: collabAuthHeaders(), cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => live && setMembers(m))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [room.id])
+
+  const messages = useMemo(() => (timeline.data?.messages ?? []).filter((m) => !m.deletedAt), [timeline.data])
+  const tasks = useMemo(() => openTaskRows(timeline.data?.tasks ?? [], messages), [timeline.data, messages])
+  const agents: RoomAgent[] = useMemo(() => {
+    const types = new Set((members?.agents ?? []).map((a) => a.type))
+    for (const m of messages) if (m.author.actingMode === "agent" && m.author.agentType) types.add(m.author.agentType)
+    return AGENT_ROSTER.filter((a) => types.has(a.type)).map((a) => ({ type: a.type, name: a.name }))
+  }, [members, messages])
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" })
+  }, [messages.length, pending.length, tasks.length])
+
+  const post = useCallback(
+    async (p: Pending) => {
+      try {
+        const r = await fetch(`/api/workspace/${room.id}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...collabAuthHeaders() },
+          body: JSON.stringify({ body: p.body }),
+        })
+        if (!r.ok) throw new Error(String(r.status))
+        setPending((cur) => cur.filter((x) => x.id !== p.id))
+        await timeline.refresh()
+      } catch {
+        setPending((cur) => cur.map((x) => (x.id === p.id ? { ...x, failed: true } : x)))
+        setError("That message wasn’t sent. Tap it to try again.")
+      }
+    },
+    [room.id, timeline],
+  )
+
+  const send = () => {
+    const raw = draft.trim()
+    if (!raw) return
+    const p: Pending = { id: `p-${Date.now()}`, body: tokenizeMentions(raw, agents), failed: false }
+    setDraft("")
+    setError(null)
+    setPending((cur) => [...cur, p])
+    void post(p)
+  }
+
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-auto px-4 pb-3">
+        {timeline.error && !timeline.data ? (
+          <Screen title="Can’t load this room" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
+        ) : messages.length === 0 && pending.length === 0 && !timeline.loading ? (
+          <p className="pb-4 text-center text-[15px] text-[#9aabb1]">No messages yet. Say something, or @ an agent.</p>
+        ) : null}
+        {messages.map((m) => {
+          const agent = m.author.actingMode === "agent" && m.author.agentType
+          const name = agent ? agentDisplayName(m.author.agentType as string) : personName(m.authorName)
+          return (
+            <div key={m.id} className="flex gap-2.5">
+              {agent ? <AgentAvatar type={m.author.agentType as string} size={32} /> : <Initials name={name} />}
+              <div className="min-w-0 flex-1">
+                <div className="text-xs">
+                  <span className="font-bold text-[#f3f5f5]">{name}</span> <span className="text-[#9aabb1]">{clock(m.createdAt)}</span>
+                </div>
+                <div className="whitespace-pre-wrap break-words text-[15px] leading-[1.6] text-[#f3f5f5]">
+                  <Body text={m.body} />
+                </div>
+              </div>
+            </div>
+          )
+        })}
+        {pending.map((p) => (
+          <button key={p.id} type="button" onClick={() => p.failed && void post({ ...p, failed: false })} className="flex gap-2.5 text-left" style={{ opacity: p.failed ? 1 : 0.6 }}>
+            <Initials name="You" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs">
+                <span className="font-bold text-[#f3f5f5]">You</span> <span className="text-[#9aabb1]">{p.failed ? "not sent" : "sending"}</span>
+              </div>
+              <div className="whitespace-pre-wrap break-words text-[15px] leading-[1.6] text-[#f3f5f5]">
+                <Body text={p.body} />
+              </div>
+            </div>
+          </button>
+        ))}
+        {tasks.map((t) => (
+          <div key={t.task.id} className="ml-[42px] text-[13px] text-[#9aabb1]">
+            {t.kind === "thinking" ? (
+              `${agentDisplayName(t.task.agentType)} is working…`
+            ) : t.kind === "approval" ? (
+              <Link href="/inbox" className="text-[#f3f5f5]" style={{ textDecoration: "none" }}>
+                {agentDisplayName(t.task.agentType)} is waiting for your approval. Open Inbox
+              </Link>
+            ) : (
+              `${agentDisplayName(t.task.agentType)} couldn’t finish this.`
+            )}
+          </div>
+        ))}
+        <div ref={endRef} />
+      </div>
+      <div className="px-4 pb-3">
+        {error && <ErrorNote className="mb-2">{error}</ErrorNote>}
+        <div className="ios-glass flex flex-col gap-2 rounded-3xl border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-2.5 pb-2.5 pt-3">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            aria-label={`Message ${room.title}`}
+            placeholder={`Message ${room.title}`}
+            className="min-w-0 border-0 bg-transparent px-2 py-1 text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
+          />
+          <div className="flex justify-end">
+            <button
+              type="button"
+              aria-label="Send"
+              onClick={send}
+              disabled={!draft.trim()}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f3f5f5] text-[#141a1d] active:scale-[0.97] disabled:opacity-40"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5.500 11.500L12 5l6.500 6.500" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default function IosRooms() {
+  const router = useRouter()
+  const [rooms, setRooms] = useState<Room[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [pick, setPick] = useState<string | null>(null)
+  const [teams, setTeams] = useState<TeamSummary[]>([])
+  const [creating, setCreating] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const [q, setQ] = useState("")
+
+  const load = useCallback(async () => {
+    try {
+      const r = await authedFetch("/api/workspace/rooms", { cache: "no-store" })
+      if (!r.ok) throw new Error(String(r.status))
+      setRooms(((await r.json()) as { rooms: Room[] }).rooms)
+      setFailed(false)
+    } catch {
+      setFailed(true)
+    }
+  }, [])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount, result lands in state
+    void load()
+  }, [load])
+
+  const shown = useMemo(() => (rooms ?? []).filter((r) => !q.trim() || r.title.toLowerCase().includes(q.trim().toLowerCase())), [rooms, q])
+  const current = (rooms ?? []).find((r) => r.id === pick) ?? shown[0] ?? null
+
+  const openNew = async () => {
+    try {
+      setTeams(await teamsApi.list())
+    } catch {
+      setTeams([])
+    }
+    setCreating(true)
+  }
+
+  return (
+    <div className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
+      <header className="ios-header" data-ios-screen>
+        <div className="ios-header__title">
+          <span className="ios-header__tile" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24">
+              <rect fill="currentColor" fillOpacity=".45" x="3" y="3" width="8" height="8" rx="2.500" />
+              <rect fill="currentColor" x="13" y="3" width="8" height="8" rx="2.500" />
+              <rect fill="currentColor" x="3" y="13" width="8" height="8" rx="2.500" />
+              <rect fill="currentColor" fillOpacity=".45" x="13" y="13" width="8" height="8" rx="2.500" />
+            </svg>
+          </span>
+          <h1>Rooms</h1>
+        </div>
+        <div className="ios-header__actions">
+          <button type="button" aria-label="Search rooms" onClick={() => { setSearching((s) => !s); setQ("") }} className="ios-header__btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" strokeWidth="2.200" />
+              <path d="M16 16l4.500 4.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      {searching && (
+        <div className="mx-4 mb-2">
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search rooms"
+            aria-label="Search rooms"
+            className="h-11 w-full rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-5 text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
+          />
+        </div>
+      )}
+      {failed && !rooms ? (
+        <Screen title="Can’t load your rooms" text="Your rooms are safe. Check your connection and try again." action={{ label: "Try again", run: () => void load() }} />
+      ) : rooms ? (
+        <>
+          <div className="mb-1.5 flex gap-1 overflow-x-auto border-b border-[rgb(214_234_240/0.09)] px-2.5 pb-2" role="tablist" aria-label="Rooms">
+            {shown.map((r) => {
+              const on = current?.id === r.id
+              return (
+                <button key={r.id} type="button" role="tab" aria-selected={on} onClick={() => setPick(r.id)} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 pt-1">
+                  <span className="relative">
+                    <Tile id={r.id} size={42}>
+                      <span className="text-[17px] font-bold">{r.title.trim().charAt(0).toUpperCase()}</span>
+                    </Tile>
+                    {r.waiting > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#c4562a] px-1 text-[11px] font-bold text-white">{r.waiting > 9 ? "9+" : r.waiting}</span>
+                    )}
+                  </span>
+                  <span className="w-full truncate text-center text-[11px]" style={{ fontWeight: on ? 700 : 500, color: on ? "#f3f5f5" : "#9aabb1" }}>{r.title}</span>
+                  <span aria-hidden="true" className="h-1 w-1 rounded-full" style={{ background: on ? "#f3f5f5" : "transparent" }} />
+                </button>
+              )
+            })}
+            <button type="button" aria-label="New room" onClick={() => void openNew()} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 pt-1 text-[#9aabb1]">
+              <span className="flex h-[42px] w-[42px] items-center justify-center rounded-[32%] border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" d="M12 5.500v13M5.500 12h13" />
+                </svg>
+              </span>
+              <span className="text-[11px]">New</span>
+            </button>
+          </div>
+          {current ? (
+            <Conversation key={current.id} room={current} />
+          ) : (
+            <Screen title={q ? "No matches" : "No rooms yet"} text={q ? "No room matches that." : "A room is where a team and its agents work on one project. Start one with New."} />
+          )}
+        </>
+      ) : null}
+      {creating && (
+        <NewRoomDialog
+          teams={teams}
+          onClose={() => setCreating(false)}
+          onOpened={(id) => {
+            setCreating(false)
+            void load().then(() => setPick(id))
+            router.refresh()
+          }}
+        />
+      )}
+    </div>
+  )
+}
