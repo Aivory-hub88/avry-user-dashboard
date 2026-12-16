@@ -1733,21 +1733,25 @@ function WorkflowsPageInner() {
           /* ── Expanded sidebar ── */
           <>
             <div className={styles.workflowListHeader}>
-              <span className={styles.workflowListTitle}>{t('title')}</span>
-              <span className={styles.workflowListCount}>{workflows.length}</span>
-              <button
-                className={styles.workflowListCollapseBtn}
-                onClick={handleNewBlankWorkflow}
-                aria-label="New blank workflow"
-                title="New blank canvas"
-                style={{ fontSize: 15, lineHeight: 1, paddingBottom: 2 }}
-              >
-                +
-              </button>
-              <button
-                className={styles.workflowListCollapseBtn}
-                onClick={() => setIsWorkflowListCollapsed(true)}
-                aria-label="Collapse workflow list"
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <span className={styles.workflowListTitle}>{t('title')}</span>
+                <span className={styles.workflowListCount}>{workflows.length}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                <button
+                  className={styles.workflowListCollapseBtn}
+                  onClick={handleNewBlankWorkflow}
+                  aria-label="New blank workflow"
+                  title="New blank canvas"
+                >
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                    <path d="M8 3.2v9.6M3.2 8h9.6" />
+                  </svg>
+                </button>
+                <button
+                  className={styles.workflowListCollapseBtn}
+                  onClick={() => setIsWorkflowListCollapsed(true)}
+                  aria-label="Collapse workflow list"
                 aria-expanded={true}
               >
                 ‹
