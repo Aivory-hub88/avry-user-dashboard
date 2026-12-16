@@ -86,10 +86,10 @@ const innerHeaderStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  height: 52,
-  padding: '0 16px',
-  borderBottom: '1px solid rgba(255,255,255,0.06)',
-  background: 'rgba(255,255,255,0.025)',
+  height: 48,
+  padding: '0 20px',
+  borderBottom: 'none',
+  background: 'transparent',
   flexShrink: 0,
   gap: 12,
 };
@@ -975,16 +975,87 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
               Preview
             </span>
           )}
-          {/* Tab pills */}
-          <div style={{ display: 'flex', gap: 4, marginLeft: 4 }}>
-            <button type="button" style={pillStyle(activeTab === 'canvas')} onClick={() => setActiveTab('canvas')}>
+          {/* Tab pills — iOS Liquid Glass sliding segmented control */}
+          <div
+            role="tablist"
+            aria-label="Workflow view"
+            style={{
+              position: 'relative',
+              display: 'inline-grid',
+              gridTemplateColumns: '1fr 1fr',
+              alignItems: 'center',
+              marginLeft: 4,
+              padding: 3,
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.14)',
+              background: 'rgba(255,255,255,0.055)',
+              backdropFilter: 'blur(20px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.28), 0 4px 16px rgba(0,0,0,0.28)',
+            }}
+          >
+            <span
+              aria-hidden
+              style={{
+                pointerEvents: 'none',
+                position: 'absolute',
+                top: 3,
+                bottom: 3,
+                left: 3,
+                width: 'calc(50% - 3px)',
+                borderRadius: 999,
+                border: '1px solid rgba(255,255,255,0.28)',
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.10) 58%, rgba(255,255,255,0.16) 100%)',
+                backdropFilter: 'blur(16px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+                boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(0,0,0,0.22), 0 2px 10px rgba(0,0,0,0.34)',
+                transform: activeTab === 'executions' ? 'translateX(100%)' : 'translateX(0)',
+                transition: 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
+              }}
+            />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'canvas'}
+              onClick={() => setActiveTab('canvas')}
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                border: 'none',
+                background: 'transparent',
+                borderRadius: 999,
+                padding: '5px 14px',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: activeTab === 'canvas' ? 'default' : 'pointer',
+                color: activeTab === 'canvas' ? '#ffffff' : 'rgba(255,255,255,0.58)',
+                whiteSpace: 'nowrap',
+                transition: 'color 0.2s ease',
+              }}
+            >
               Canvas
             </button>
             <button
               type="button"
-              style={{ ...pillStyle(activeTab === 'executions'), opacity: !isActive ? 0.4 : 1, cursor: !isActive ? 'not-allowed' : 'pointer' }}
+              role="tab"
+              aria-selected={activeTab === 'executions'}
               onClick={() => { if (!isActive) return; setActiveTab('executions'); if (!executions.length) loadExecutions(); }}
               title={!isActive ? 'Available after activation' : undefined}
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                border: 'none',
+                background: 'transparent',
+                borderRadius: 999,
+                padding: '5px 14px',
+                fontSize: 12,
+                fontWeight: 600,
+                opacity: !isActive ? 0.45 : 1,
+                cursor: !isActive ? 'not-allowed' : (activeTab === 'executions' ? 'default' : 'pointer'),
+                color: activeTab === 'executions' ? '#ffffff' : 'rgba(255,255,255,0.58)',
+                whiteSpace: 'nowrap',
+                transition: 'color 0.2s ease',
+              }}
             >
               Execution Logs
             </button>
