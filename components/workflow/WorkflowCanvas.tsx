@@ -1124,10 +1124,6 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
         {/* Canvas */}
         <div style={{
           flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative',
-          background: [
-            'radial-gradient(ellipse 70% 60% at 20% 10%, rgb(from var(--color-accent) r g b / 0.035) 0%, transparent 55%)',
-            'radial-gradient(ellipse 60% 50% at 90% 90%, rgba(156, 199, 214,0.03) 0%, transparent 55%)',
-          ].join(', '),
         }}>
           {/* ── Inspector toggle button — right edge ── */}
           <button
