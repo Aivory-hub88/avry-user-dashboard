@@ -1752,10 +1752,11 @@ function WorkflowsPageInner() {
                   className={styles.workflowListCollapseBtn}
                   onClick={() => setIsWorkflowListCollapsed(true)}
                   aria-label="Collapse workflow list"
-                aria-expanded={true}
-              >
-                ‹
-              </button>
+                  aria-expanded={true}
+                >
+                  ‹
+                </button>
+              </div>
             </div>
             {workflows.map(wf => (
               <div
