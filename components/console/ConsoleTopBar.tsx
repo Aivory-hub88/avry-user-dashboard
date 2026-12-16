@@ -54,7 +54,7 @@ function GroupBar({
         onClick={onNewGroup}
         aria-label="Create group"
         title="Create group"
-        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-white/25 px-2.5 py-1 text-[11px] font-medium text-white/70 transition-all duration-200 hover:border-solid hover:border-white/40 hover:bg-white/[0.06] hover:text-white active:scale-95"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-white/25 bg-white/[0.045] px-2.5 py-1 text-[11px] font-medium text-white/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_10px_rgba(0,0,0,0.22)] transition-all duration-200 hover:border-solid hover:border-white/35 hover:bg-white/[0.11] hover:text-white active:scale-[0.97]"
       >
         <Plus size={12} strokeWidth={2.5} />
         <span className="hidden xl:inline">Create group</span>
@@ -62,19 +62,32 @@ function GroupBar({
       {teams.map((t) => {
         const on = t.id === teamId
         return (
-          <span key={t.id} className="flex min-w-0 items-center gap-0.5">
+          <span
+            key={t.id}
+            className={`flex min-w-0 items-center rounded-full p-[3px] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              on
+                ? "border border-white/15 bg-white/[0.055] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.28)]"
+                : "gap-0.5"
+            }`}
+          >
             <button
               type="button"
               aria-pressed={on}
               onClick={() => onTeamChange(on ? null : t.id)}
               title={on ? "Back to all agents" : `Use ${t.name} in this room`}
-              className={`flex min-w-0 max-w-[11rem] items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-all duration-200 active:scale-95 ${
+              className={`flex min-w-0 max-w-[11rem] items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-all duration-200 active:scale-[0.97] ${
                 on
-                  ? "border-white bg-white text-black shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
-                  : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/20 hover:bg-white/[0.06] hover:text-white/90"
+                  ? "border-white/30 bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0.10)_58%,rgba(255,255,255,0.16)_100%)] text-white backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_2px_rgba(0,0,0,0.22),0_2px_10px_rgba(0,0,0,0.3)]"
+                  : "border-white/12 bg-white/[0.045] text-white/65 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_2px_8px_rgba(0,0,0,0.2)] hover:border-white/25 hover:bg-white/[0.10] hover:text-white/95"
               }`}
             >
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${on ? "bg-black/60" : "bg-white/25"}`} />
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                  on
+                    ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]"
+                    : "bg-white/30"
+                }`}
+              />
               <span className="truncate">{t.name}</span>
             </button>
             {on && onEditGroup && (
@@ -82,7 +95,7 @@ function GroupBar({
                 type="button"
                 onClick={onEditGroup}
                 aria-label="Group info"
-                className="shrink-0 whitespace-nowrap rounded-full px-2 py-[3px] text-[11px] text-white/45 hover:bg-white/[0.06] hover:text-white/85"
+                className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium text-white/60 transition-colors duration-150 hover:bg-white/[0.08] hover:text-white active:scale-[0.97]"
               >
                 Info
               </button>
@@ -116,10 +129,14 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
           </span>
         )}
         {onChatModeChange && (
-          <span className="relative ml-2 grid shrink-0 grid-cols-3 items-center rounded-full border border-white/10 bg-black/30 p-[3px] shadow-inner" role="tablist" aria-label="Chat mode">
+          <span
+            className="relative ml-2 grid shrink-0 grid-cols-3 items-center rounded-full border border-white/15 bg-white/[0.055] p-[3px] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(0,0,0,0.28),0_4px_16px_rgba(0,0,0,0.28)]"
+            role="tablist"
+            aria-label="Chat mode"
+          >
             <span
               aria-hidden
-              className="absolute inset-y-[3px] left-[3px] w-[calc((100%-6px)/3)] rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+              className="pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc((100%-6px)/3)] rounded-full border border-white/30 bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0.10)_58%,rgba(255,255,255,0.16)_100%)] backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-1px_2px_rgba(0,0,0,0.22),0_2px_10px_rgba(0,0,0,0.34)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
               style={{ transform: `translateX(${Math.max(0, MODES.findIndex((m) => m.key === chatMode)) * 100}%)` }}
             />
             {MODES.map((m) => (
@@ -129,8 +146,10 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
                 aria-selected={chatMode === m.key}
                 onClick={() => onChatModeChange(m.key)}
                 title={m.title}
-                className={`relative z-10 whitespace-nowrap rounded-full px-3.5 py-1 text-center text-[11px] font-semibold transition-colors duration-200 ${
-                  chatMode === m.key ? "text-black" : "text-white/50 hover:text-white/85"
+                className={`relative z-10 whitespace-nowrap rounded-full px-3.5 py-1 text-center text-[11px] font-semibold transition-all duration-200 active:scale-[0.97] ${
+                  chatMode === m.key
+                    ? "text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]"
+                    : "text-white/55 hover:text-white/85"
                 }`}
               >
                 {m.key === "direct" ? "Direct" : m.key === "agents" ? "Agents" : `Group${roomCount > 0 ? ` · ${roomCount}` : ""}`}

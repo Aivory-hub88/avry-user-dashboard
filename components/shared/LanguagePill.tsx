@@ -24,7 +24,13 @@ export default function LanguagePill({ collapsed = false }: { collapsed?: boolea
 
   return (
     <div className={styles.pill} role="radiogroup" aria-label="Language">
+      <span
+        aria-hidden
+        className={styles.thumb}
+        style={{ transform: locale === "id" ? "translateX(100%)" : "translateX(0)" }}
+      />
       <button
+        type="button"
         className={`${styles.segment} ${locale === "en" ? styles.active : ""}`}
         onClick={() => setLocale("en")}
         role="radio"
@@ -34,6 +40,7 @@ export default function LanguagePill({ collapsed = false }: { collapsed?: boolea
         ENG
       </button>
       <button
+        type="button"
         className={`${styles.segment} ${locale === "id" ? styles.active : ""}`}
         onClick={() => setLocale("id")}
         role="radio"
