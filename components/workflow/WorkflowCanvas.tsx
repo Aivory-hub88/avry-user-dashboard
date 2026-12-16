@@ -15,6 +15,7 @@ import {
   type Edge,
   type Connection as RFConnection,
   type ReactFlowInstance,
+  Background,
   Controls,
   MiniMap,
   ConnectionLineType,
@@ -1241,6 +1242,7 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
                   minZoom={0.05}
                   maxZoom={2}
                 >
+                  <Background color="rgba(255,255,255,0.08)" gap={24} size={1} />
                   <Controls />
                   <MiniMap
                     pannable

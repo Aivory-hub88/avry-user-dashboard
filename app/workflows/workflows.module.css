@@ -302,6 +302,8 @@
   height: 100%;
   position: relative;
   background-color: var(--bg-main);
+  background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* ── Canvas header / toolbar ────────────────────────────── */
@@ -1262,6 +1264,8 @@
 /* ── React Flow customisation ────────────────────────────── */
 .canvasBody :global(.react-flow__container) {
   background-color: var(--bg-main);
+  background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 .canvasBody :global(.react-flow__controls) {
   background: rgba(255,255,255,0.04);
@@ -1779,6 +1783,8 @@
   width: 100%;
   height: 100vh;
   background-color: var(--bg-main);
+  background-image: radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
   overflow: hidden;
 }
 
@@ -2394,10 +2400,11 @@
   .appItem:hover, .onboardingWorkflowBuilderBtn:hover { transform: none; }
 }
 
-/* ── Welcome screen (matte canvas) ───────────────────────── */
+/* ── Welcome screen (matte + dots) ───────────────────────── */
 .onboardingOverlay {
   background-color: var(--bg-main);
-  background-image: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 .onboardingContent {
   max-width: 640px;
