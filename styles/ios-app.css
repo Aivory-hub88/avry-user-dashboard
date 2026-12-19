@@ -418,3 +418,27 @@ html[data-app="ios"] .ios-glass-seg > button[aria-pressed="true"] {
 @media (prefers-reduced-motion: reduce) {
   html[data-app="ios"] .ios-glass-seg > button { transition: none; }
 }
+
+/* ---- Conversation history panel (components/app/IosHistoryPanel.tsx): flat, slides in from the left over everything, dock included. ---- */
+.ios-panel { position: fixed; inset: 0; z-index: 80; visibility: hidden; transition: visibility 0s linear 0.3s; }
+.ios-panel[data-open] { visibility: visible; transition-delay: 0s; }
+.ios-panel__scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); opacity: 0; transition: opacity 0.3s ease; }
+.ios-panel[data-open] .ios-panel__scrim { opacity: 1; }
+.ios-panel__sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(86vw, 340px);
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+  background: #0e1315;
+  border-right: 1px solid rgb(214 234 240 / 0.09);
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ios-panel[data-open] .ios-panel__sheet { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ios-panel, .ios-panel__scrim, .ios-panel__sheet { transition: none; }
+}

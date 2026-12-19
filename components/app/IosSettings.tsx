@@ -8,28 +8,9 @@
  * side (APNs, LocalAuthentication) that is not built yet. A switch that stores nothing would be a lie.
  */
 import Link from "next/link"
-import { useSyncExternalStore } from "react"
 import { useLocaleContext } from "@/hooks/useLocale"
-import { Initials, card } from "@/components/app/iosUi"
+import { Initials, card, useAccount } from "@/components/app/iosUi"
 import { logout } from "@/lib/auth"
-import { AuthManager } from "@/lib/authManager"
-
-const noSubscribe = () => () => {}
-
-type Who = { name: string; email: string; company: string }
-
-let cached: { key: string; value: Who } | null = null
-/** One stable object per user, because useSyncExternalStore compares snapshots by identity. */
-function readWho(): Who {
-  const u = AuthManager.getUser() as { name?: string; email?: string; company_name?: string } | null
-  const key = `${u?.name ?? ""}|${u?.email ?? ""}|${u?.company_name ?? ""}`
-  if (cached?.key === key) return cached.value
-  const email = u?.email ?? ""
-  const value = { name: u?.name || email.split("@")[0] || "Account", email, company: u?.company_name ?? "" }
-  cached = { key, value }
-  return value
-}
-const SERVER_WHO: Who = { name: "", email: "", company: "" }
 
 const LANGUAGES = [
   { id: "en", label: "English" },
@@ -54,7 +35,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 export default function IosSettings() {
-  const who = useSyncExternalStore(noSubscribe, readWho, () => SERVER_WHO)
+  const who = useAccount()
   const { locale, setLocale } = useLocaleContext()
 
   return (

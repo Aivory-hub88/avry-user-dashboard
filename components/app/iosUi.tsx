@@ -1,6 +1,30 @@
 "use client"
 
 import Link from "next/link"
+import { useSyncExternalStore } from "react"
+import { AuthManager } from "@/lib/authManager"
+
+export type Account = { name: string; email: string; company: string }
+
+const noSubscribe = () => () => {}
+const SERVER_ACCOUNT: Account = { name: "", email: "", company: "" }
+let cachedAccount: { key: string; value: Account } | null = null
+
+/** One stable object per user, because useSyncExternalStore compares snapshots by identity. */
+function readAccount(): Account {
+  const u = AuthManager.getUser() as { name?: string; email?: string; company_name?: string } | null
+  const key = `${u?.name ?? ""}|${u?.email ?? ""}|${u?.company_name ?? ""}`
+  if (cachedAccount?.key === key) return cachedAccount.value
+  const email = u?.email ?? ""
+  const value = { name: u?.name || email.split("@")[0] || "Account", email, company: u?.company_name ?? "" }
+  cachedAccount = { key, value }
+  return value
+}
+
+/** Who is signed in (empty on the server render, filled in on the client). */
+export function useAccount(): Account {
+  return useSyncExternalStore(noSubscribe, readAccount, () => SERVER_ACCOUNT)
+}
 
 /** Small pieces shared by the iOS CRM and Deal screens (desktop/aivory-ios-design: CRM, Deal). */
 
