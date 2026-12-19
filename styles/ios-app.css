@@ -45,7 +45,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: 48px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -114,7 +114,7 @@
 /* ---- App layout ---- */
 html[data-app="ios"] main {
   /* Room for the floating dock. */
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
 }
 
 /* Console: one column. Agents and the side panel are not part of the phone layout. */
@@ -190,7 +190,7 @@ html[data-app="ios"] [data-console-composer] .console-send-btn { background: #f3
 
 /* The dock floats over the page: Console reserves its own room so the composer stays above it. */
 html[data-app="ios"] main:has([data-console-root]) { padding-bottom: 0; }
-html[data-app="ios"] [data-console-root] { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+html[data-app="ios"] [data-console-root] { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 /* The Direct / Agents / Group switch and "New" are not part of the phone layout (New lives in the header). */
 html[data-app="ios"] [data-console-topbar] { display: none; }
 
@@ -227,7 +227,7 @@ html[data-app="ios"] [data-console-composer] {
   left: 16px;
   right: 16px;
   width: auto; /* the element carries w-full, which with left: 16px pushed its right edge off screen */
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
 }
 html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 150px; }
 
@@ -235,7 +235,7 @@ html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 150px; }
 
 /* ---- Chat (design: Chat.html) ---- */
 /* Messages: the person's words in a raised bubble on the right, the agent's answer plain beside its avatar. */
-html[data-app="ios"] [data-console-messages] { padding: 6px 16px 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px + 150px); }
+html[data-app="ios"] [data-console-messages] { padding: 6px 16px 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px + 150px); }
 html[data-app="ios"] [data-console-messages] > div { max-width: none; width: 100%; }
 html[data-app="ios"] [data-console-messages] .mb-8 { margin-bottom: 14px; }
 html[data-app="ios"] [data-msg="user"] {
@@ -261,7 +261,7 @@ html[data-app="ios"] [data-console-dock] {
   z-index: 30;
   left: 16px;
   right: 16px;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
   padding: 0;
   background: none !important;
 }
