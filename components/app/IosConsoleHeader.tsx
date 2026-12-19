@@ -1,9 +1,10 @@
 "use client"
 
 /**
- * Header of Console in the iOS app (see desktop/aivory-ios-design, Main): the app tile and title on
- * the left, new conversation and the account on the right. It replaces the web's hamburger bar and
- * the Direct / Agents / Group switch, which the phone layout does not use.
+ * Header of Console in the iOS app (see desktop/aivory-ios-design, Main): the menu button that opens
+ * the conversation history panel, the app tile and title on the left, new conversation and the
+ * account on the right. It replaces the web's hamburger bar and the Direct / Agents / Group switch,
+ * which the phone layout does not use.
  */
 import { useRouter } from "next/navigation"
 import { useSyncExternalStore } from "react"
@@ -26,6 +27,11 @@ export default function IosConsoleHeader({ onNew, onHistory }: { onNew: () => vo
   return (
     <header className="ios-header">
       <div className="ios-header__title">
+        <button type="button" onClick={onHistory} aria-label="Open conversation history" className="ios-header__btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+        </button>
         <span className="ios-header__tile" aria-hidden="true">
           <svg width="19" height="19" viewBox="0 0 24 24">
             <path fill="currentColor" fillOpacity=".45" d="M10 3h8a4 4 0 014 4v5a4 4 0 01-4 4v2.500L14.500 16H10a4 4 0 01-4-4V7a4 4 0 014-4z" />
@@ -35,12 +41,6 @@ export default function IosConsoleHeader({ onNew, onHistory }: { onNew: () => vo
         <h1>Console</h1>
       </div>
       <div className="ios-header__actions">
-        <button type="button" onClick={onHistory} aria-label="Conversation history" className="ios-header__btn">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <circle fill="currentColor" fillOpacity=".45" cx="12" cy="12" r="9.500" />
-            <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M12 7v5.500l3.500 2" />
-          </svg>
-        </button>
         <button type="button" onClick={onNew} aria-label="New conversation" className="ios-header__btn">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M12 5.500v13M5.500 12h13" />
