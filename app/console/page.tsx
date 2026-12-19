@@ -291,6 +291,43 @@ export default function ConsolePage() {
     retryApprovals: refetchApprovals,
     resolveApproval,
   } = useNotificationFeed({ sessionsByAgent, currentSessionId, excludeApprovalIds: inlineApprovalIds })
+  // The conversation rests on its last message: opening a thread, coming back to the app, a new
+  // reply and every streamed chunk land at the bottom, unless the person has scrolled up to read.
+  const stickToBottom = useRef(true)
+  const hasMessages = messages.length > 0
+  const jumpToBottom = useCallback(() => {
+    requestAnimationFrame(() => {
+      const el = scrollContainerRef.current
+      if (el) el.scrollTop = el.scrollHeight
+    })
+  }, [])
+  useEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    const onScroll = () => {
+      stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+    }
+    el.addEventListener("scroll", onScroll, { passive: true })
+    return () => el.removeEventListener("scroll", onScroll)
+  }, [hasMessages])
+  useEffect(() => {
+    stickToBottom.current = true
+    jumpToBottom()
+  }, [currentSessionId, hasMessages, jumpToBottom])
+  useEffect(() => {
+    if (messages[messages.length - 1]?.role === "user") stickToBottom.current = true
+    if (stickToBottom.current) jumpToBottom()
+  }, [messages, jumpToBottom])
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        stickToBottom.current = true
+        jumpToBottom()
+      }
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => document.removeEventListener("visibilitychange", onVisible)
+  }, [jumpToBottom])
   const { byAgentType: activeRunsByAgentType } = useActiveRuns()
   const {
     stuck: stuckTasks,
