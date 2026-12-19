@@ -12,6 +12,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
+import { refreshPushRegistration } from "@/lib/iosPush"
 
 type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
 
@@ -127,6 +128,10 @@ function useKeyboardState(active: boolean) {
 export default function IosDock() {
   const ios = useIosApp()
   useKeyboardState(ios)
+  // If the user switched notifications on here, register again: APNs may have issued a new token.
+  useEffect(() => {
+    if (ios) void refreshPushRegistration()
+  }, [ios])
   const pathname = usePathname() ?? ""
   if (!ios) return null
 

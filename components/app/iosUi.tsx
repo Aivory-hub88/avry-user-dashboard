@@ -168,3 +168,25 @@ export function ago(iso: string): string {
   if (h < 24) return `${h} h ago`
   return `${Math.round(h / 24)} d ago`
 }
+
+/** The design's switch (Settings.html): a 51×31 track in a 44pt-high touch target. */
+export function Switch({ label, on, disabled, onChange }: { label: string; on: boolean; disabled?: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-label={label}
+      aria-checked={on}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className="flex h-11 w-[51px] flex-none items-center border-0 bg-transparent p-0 disabled:opacity-50"
+    >
+      <span
+        className="flex h-[31px] w-[51px] box-border rounded-full p-[2px] transition-colors"
+        style={{ background: on ? "#4f717c" : "rgb(214 234 240 / 0.16)", justifyContent: on ? "flex-end" : "flex-start" }}
+      >
+        <span className="h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.3)]" />
+      </span>
+    </button>
+  )
+}
