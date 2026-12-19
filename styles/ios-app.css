@@ -148,6 +148,9 @@ html[data-app="ios"]:has(.ios-header) [data-mobile-topbar] { display: none; }
   background: radial-gradient(circle at 88% 94%, #c97248 0%, transparent 62%), linear-gradient(160deg, #5f8795, #2b4a55);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 6px 14px -8px rgb(0 0 0 / 0.6);
 }
+.ios-header__who { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ios-header__who:active { opacity: 0.7; }
+.ios-header__chev { color: #9aabb1; margin-left: -4px; }
 .ios-header__actions { display: flex; gap: 8px; }
 .ios-header__btn {
   width: 44px;

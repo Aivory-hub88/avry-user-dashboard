@@ -8,6 +8,7 @@
  */
 import { useRouter } from "next/navigation"
 import { useSyncExternalStore } from "react"
+import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { AuthManager } from "@/lib/authManager"
 
 const noSubscribe = () => () => {}
@@ -20,7 +21,21 @@ function initials(): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase()
 }
 
-export default function IosConsoleHeader({ onNew, onHistory }: { onNew: () => void; onHistory: () => void }) {
+export default function IosConsoleHeader({
+  onNew,
+  onHistory,
+  onPickAgent,
+  agentType,
+  agentName,
+}: {
+  onNew: () => void
+  onHistory: () => void
+  /** Opens the agent switcher. The title is the button: it names who you are talking to. */
+  onPickAgent: () => void
+  /** The agent the open conversation is with; null for the regular Console chat. */
+  agentType: string | null
+  agentName: string
+}) {
   const router = useRouter()
   const who = useSyncExternalStore(noSubscribe, initials, () => "")
 
@@ -32,13 +47,28 @@ export default function IosConsoleHeader({ onNew, onHistory }: { onNew: () => vo
             <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" d="M4 7h16M4 12h16M4 17h10" />
           </svg>
         </button>
-        <span className="ios-header__tile" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24">
-            <path fill="currentColor" fillOpacity=".45" d="M10 3h8a4 4 0 014 4v5a4 4 0 01-4 4v2.500L14.500 16H10a4 4 0 01-4-4V7a4 4 0 014-4z" />
-            <path fill="currentColor" d="M6 8h7a4 4 0 014 4v3a4 4 0 01-4 4H9.500L5 22v-3.300A4 4 0 012 15v-3a4 4 0 014-4z" />
+        <button
+          type="button"
+          onClick={onPickAgent}
+          aria-label={`Talking to ${agentName}. Switch agent`}
+          aria-haspopup="dialog"
+          className="ios-header__who"
+        >
+          {agentType ? (
+            <AgentAvatar type={agentType} size={34} />
+          ) : (
+            <span className="ios-header__tile" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24">
+                <path fill="currentColor" fillOpacity=".45" d="M10 3h8a4 4 0 014 4v5a4 4 0 01-4 4v2.500L14.500 16H10a4 4 0 01-4-4V7a4 4 0 014-4z" />
+                <path fill="currentColor" d="M6 8h7a4 4 0 014 4v3a4 4 0 01-4 4H9.500L5 22v-3.300A4 4 0 012 15v-3a4 4 0 014-4z" />
+              </svg>
+            </span>
+          )}
+          <h1>{agentType ? agentName : "Console"}</h1>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" className="ios-header__chev">
+            <path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
           </svg>
-        </span>
-        <h1>Console</h1>
+        </button>
       </div>
       <div className="ios-header__actions">
         <button type="button" onClick={onNew} aria-label="New conversation" className="ios-header__btn">

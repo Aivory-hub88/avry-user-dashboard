@@ -13,6 +13,7 @@ import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, ago, useAccount } from "@/components/app/iosUi"
 import type { ChatSession } from "@/hooks/useChat"
 import { isRoomThread } from "@/lib/agentThreads"
+import { PREBUILT_AGENTS } from "@/lib/agentChat"
 
 type Group = "Today" | "Yesterday" | "Earlier"
 const GROUPS: Group[] = ["Today", "Yesterday", "Earlier"]
@@ -60,12 +61,28 @@ export default function IosHistoryPanel({
   const [query, setQuery] = useState("")
   const [confirming, setConfirming] = useState<string | null>(null)
 
+  // Who a conversation is with: an agent's type, "room" for the group chat, "console" for the regular chat.
+  const [picked, setPicked] = useState<string | null>(null)
+  const keyOf = (s: ChatSession) => (isRoomThread(s) ? "room" : s.agentType || "console")
+
+  const withMessages = useMemo(() => sessions.filter((s) => s.messages.length > 0), [sessions])
+  // One chip per kind of conversation that exists, most recently active first. Not shown for a single kind.
+  const kinds = useMemo(() => {
+    const seen = new Map<string, number>()
+    for (const s of withMessages) {
+      const k = keyOf(s)
+      seen.set(k, Math.max(seen.get(k) ?? 0, s.updatedAt))
+    }
+    return [...seen.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k)
+  }, [withMessages])
+  const filter = picked && kinds.includes(picked) ? picked : null
+
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return sessions
-      .filter((s) => s.messages.length > 0 && (!q || (s.title || "").toLowerCase().includes(q)))
+    return withMessages
+      .filter((s) => (!filter || keyOf(s) === filter) && (!q || (s.title || "").toLowerCase().includes(q)))
       .sort((a, b) => b.updatedAt - a.updatedAt)
-  }, [sessions, query])
+  }, [withMessages, query, filter])
 
   const close = () => {
     setConfirming(null)
@@ -85,6 +102,26 @@ export default function IosHistoryPanel({
             aria-label="Search conversations"
             className="h-11 w-full rounded-[14px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-3.5 text-[16px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
+          {kinds.length > 1 && (
+            <div role="group" aria-label="Filter by agent" className="-mx-4 flex gap-2.5 overflow-x-auto px-4 py-1">
+              {kinds.map((k) => {
+                const on = filter === k
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={k === "room" ? "Group chats" : k === "console" ? "Console" : `${PREBUILT_AGENTS.find((x) => x.type === k)?.name ?? k}`}
+                    onClick={() => setPicked(on ? null : k)}
+                    className="shrink-0 rounded-full p-[3px] active:scale-[0.95]"
+                    style={{ boxShadow: on ? "0 0 0 2px #f3f5f5" : "none", opacity: filter && !on ? 0.45 : 1 }}
+                  >
+                    {k === "room" ? <GroupGlyph /> : <AgentAvatar type={k === "console" ? null : k} size={32} />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -104,7 +141,7 @@ export default function IosHistoryPanel({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
           {rows.length === 0 ? (
-            <p className="px-3 pt-8 text-center text-sm text-[#9aabb1]">{query ? "No conversations match." : "No conversations yet."}</p>
+            <p className="px-3 pt-8 text-center text-sm text-[#9aabb1]">{query || filter ? "No conversations match." : "No conversations yet."}</p>
           ) : (
             GROUPS.map((g) => {
               const list = rows.filter((s) => groupOf(s.updatedAt) === g)

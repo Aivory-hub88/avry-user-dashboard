@@ -10,6 +10,7 @@ import ChatMessage from "@/components/ChatMessage"
 import ChatInput, { SendArrowIcon } from "@/components/ChatInput"
 import CreditUsageRing from "@/components/credits/CreditUsageRing"
 import IosConsoleHeader from "@/components/app/IosConsoleHeader"
+import IosAgentSheet from "@/components/app/IosAgentSheet"
 import IosHistoryPanel from "@/components/app/IosHistoryPanel"
 import { useIosApp } from "@/components/app/IosDock"
 import ConsoleTopBar, { type ConsoleChatMode } from "@/components/console/ConsoleTopBar"
@@ -159,6 +160,7 @@ export default function ConsolePage() {
   const { openSettingsModal } = useSettingsModal()
   const { agentTarget, setAgentTarget } = useMode()
   const [iosTab, setIosTab] = useState<"chat" | "agents">("chat")
+  const [agentSheetOpen, setAgentSheetOpen] = useState(false)
   const { activeWorkspaceId } = useWorkspaceContext()
 
   // UI-only state
@@ -703,7 +705,24 @@ export default function ConsolePage() {
       }
     >
     <div data-console-root className="flex flex-col h-full bg-surface-1">
-      {ios && <IosConsoleHeader onNew={handleNewChat} onHistory={() => setHistoryOpen(true)} />}
+      {ios && (
+        <IosConsoleHeader
+          onNew={handleNewChat}
+          onHistory={() => setHistoryOpen(true)}
+          onPickAgent={() => setAgentSheetOpen(true)}
+          agentType={inRoom ? null : agentTarget}
+          agentName={inRoom ? "Room" : activeAgentName}
+        />
+      )}
+      {ios && (
+        <IosAgentSheet
+          open={agentSheetOpen}
+          agents={mentionCandidates.filter((c) => c.type !== "chief_of_staff").map((c) => ({ type: c.type, name: c.name, title: c.title }))}
+          current={inRoom ? null : agentTarget}
+          onPick={openAgentFromMissionControl}
+          onClose={() => setAgentSheetOpen(false)}
+        />
+      )}
       {ios && (
         <IosHistoryPanel
           open={historyOpen}
