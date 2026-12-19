@@ -249,6 +249,9 @@ html[data-app="ios"] [data-msg="user"] {
 }
 html[data-app="ios"] [data-msg="ai"] { gap: 10px; }
 html[data-app="ios"] [data-msg="ai"] > :first-child { width: 32px !important; height: 32px !important; flex: none; }
+/* The Aivory "A" mark (no portrait) is a glyph, not a face: it sits at 18px, left-aligned with the text column above. */
+html[data-app="ios"] [data-msg="ai"] > :first-child:not(.overflow-hidden) { justify-content: flex-start; }
+html[data-app="ios"] [data-msg="ai"] > :first-child:not(.overflow-hidden) img { width: 18px !important; height: 18px !important; }
 html[data-app="ios"] [data-msg="ai"] [class*="text-base"],
 html[data-app="ios"] [data-msg="ai"] .prose-aivory { font-size: 15px; line-height: 1.6; }
 
