@@ -130,7 +130,7 @@ export default function IosHistoryPanel({
             }}
             className="flex h-11 items-center gap-2.5 rounded-[14px] px-1.5 text-[15px] font-medium text-[#f3f5f5] active:scale-[0.98]"
           >
-            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f3f5f5] text-[#141a1d]">
+            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] text-[rgb(235_243_245/0.74)]">
               <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} strokeWidth={2.4}>
                 <path d="M12 5.500v13M5.500 12h13" />
               </svg>
