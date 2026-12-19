@@ -402,8 +402,8 @@ html[data-app="ios"] .ios-glass {
   background: #141b1e;
 }
 html[data-app="ios"] .ios-glass-seg {
-  border: 1px solid rgb(214 234 240 / 0.09);
-  background: rgb(0 0 0 / 0.28);
+  border: 0;
+  background: #141b1e;
 }
 
 /* One flat matte base behind every app screen (the design's #0e1315), so the status bar area and the page are the same colour. */
@@ -416,7 +416,8 @@ html[data-app="ios"] body {
 /* Screens without the shared header (a deal, a room) still drop the web top bar. */
 html[data-app="ios"]:has([data-ios-screen]) [data-mobile-topbar] { display: none; }
 
-/* The Inbox / CRM / language switch: a flat track, the chosen segment a solid light block. */
+/* The Inbox / CRM / language switch, as in the Claude app: one tone. The track is the card surface, the chosen
+   segment one step lighter in the same hue, and the text stays light on both. */
 html[data-app="ios"] .ios-glass-seg { padding: 3px; }
 html[data-app="ios"] .ios-glass-seg > button {
   color: rgb(235 243 245 / 0.7);
@@ -424,8 +425,8 @@ html[data-app="ios"] .ios-glass-seg > button {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 html[data-app="ios"] .ios-glass-seg > button[aria-pressed="true"] {
-  color: #141a1d;
-  background: #f3f5f5 !important;
+  color: #f3f5f5;
+  background: #26323a !important;
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-app="ios"] .ios-glass-seg > button { transition: none; }
