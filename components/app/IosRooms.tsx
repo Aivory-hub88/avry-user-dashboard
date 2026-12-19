@@ -224,7 +224,7 @@ export default function IosRooms() {
   }
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
+    <div data-rooms-root className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
       <header className="ios-header" data-ios-screen>
         <div className="ios-header__title">
           <span className="ios-header__tile" aria-hidden="true">

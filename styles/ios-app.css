@@ -451,3 +451,17 @@ html[data-app="ios"] .ios-glass-seg > button[aria-pressed="true"] {
 @media (prefers-reduced-motion: reduce) {
   .ios-panel, .ios-panel__scrim, .ios-panel__sheet { transition: none; }
 }
+
+/* Rooms: the screen is pinned between the top of the page and the dock, measured from the bottom of the
+   screen exactly as the dock is, so the message box can never slide under it (a static layout relies on
+   100vh, which the web view can report taller than what is visible). With the keyboard up the dock is
+   gone and the box rests on the keyboard. */
+html[data-app="ios"] [data-rooms-root] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  width: auto;
+}
+html[data-app="ios"][data-kbd] [data-rooms-root] { bottom: calc(var(--kbd, 0px) + 8px); }
