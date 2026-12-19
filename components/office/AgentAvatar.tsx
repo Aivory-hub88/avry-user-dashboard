@@ -14,6 +14,7 @@
  */
 import Image from "next/image"
 import { asset } from "@/lib/asset"
+import RetryImage from "@/components/shared/RetryImage"
 import type { AgentType } from "@/lib/agentRoster"
 
 const CONSOLE_ICON_SRC = "/Aivory_Avatar.svg?v=20261104"
@@ -69,7 +70,7 @@ export function AgentAvatar({ type, size = 32, className = "" }: AgentAvatarProp
         className={`relative shrink-0 overflow-hidden rounded-full ${className}`}
         style={{ width: size, height: size }}
       >
-        <Image
+        <RetryImage
           src={`${asset(v.portraitSrc)}?v=${PORTRAIT_VERSION}`}
           alt=""
           fill
