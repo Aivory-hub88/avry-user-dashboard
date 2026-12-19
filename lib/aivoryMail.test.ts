@@ -25,7 +25,7 @@ describe('Mail prices come from lib/tiers', () => {
     expect(mailExtraOffers().map((o) => [o.productId, o.title, o.priceLabel])).toEqual([
       ['mail_extra_1', '+1 mailbox', '$1/year'],
       ['mail_extra_5', '+5 mailboxes', '$5/year'],
-      ['mail_extra_10', '+10 mailboxes', '$9/year'],
+      ['mail_extra_10', '+10 mailboxes', '$10/year'],
     ])
   })
 
