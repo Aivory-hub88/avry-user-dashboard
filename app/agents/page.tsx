@@ -1,6 +1,7 @@
 'use client';
 import { authedFetch } from '@/lib/deployAuth'
 import { asset } from "@/lib/asset";
+import RetryImage from "@/components/shared/RetryImage";
 import GrainHeader from '@/components/ui/GrainHeader';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -367,7 +368,7 @@ function AgentCard({ agent, deployments, onConfigure, onDisconnect }: { agent: t
       
       {/* Top Half: Aivory-branded colour header */}
       <div className="relative w-full aspect-[602.5/207.2] shrink-0 overflow-hidden bg-white/5">
-        <Image
+        <RetryImage
           src={asset((agent as any).headerImage)}
           alt=""
           fill

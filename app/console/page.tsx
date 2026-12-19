@@ -10,6 +10,7 @@ import ChatMessage from "@/components/ChatMessage"
 import ChatInput, { SendArrowIcon } from "@/components/ChatInput"
 import CreditUsageRing from "@/components/credits/CreditUsageRing"
 import IosConsoleHeader from "@/components/app/IosConsoleHeader"
+import IosHistoryPanel from "@/components/app/IosHistoryPanel"
 import { useIosApp } from "@/components/app/IosDock"
 import ConsoleTopBar, { type ConsoleChatMode } from "@/components/console/ConsoleTopBar"
 import AgentMentionMenu from "@/components/console/AgentMentionMenu"
@@ -204,6 +205,7 @@ export default function ConsolePage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const chipsWrapRef = useRef<HTMLDivElement>(null)
   const ios = useIosApp()
+  const [historyOpen, setHistoryOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // "With AI" entry from the workspace empty-state: a draft prompt stashed in
@@ -701,7 +703,18 @@ export default function ConsolePage() {
       }
     >
     <div data-console-root className="flex flex-col h-full bg-surface-1">
-      {ios && <IosConsoleHeader onNew={handleNewChat} />}
+      {ios && <IosConsoleHeader onNew={handleNewChat} onHistory={() => setHistoryOpen(true)} />}
+      {ios && (
+        <IosHistoryPanel
+          open={historyOpen}
+          sessions={sessions}
+          currentSessionId={currentSessionId}
+          onClose={() => setHistoryOpen(false)}
+          onNew={handleNewChat}
+          onOpen={switchSession}
+          onDelete={deleteThread}
+        />
+      )}
       {showMissionControl ? (
         <div className="flex h-12 shrink-0 items-center border-b border-transparent bg-surface-1/70 px-6 backdrop-blur-xl">
           {/* Not <h2> — a global `main h2` style overrides Tailwind's own
