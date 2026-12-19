@@ -158,7 +158,7 @@ function Conversation({ room }: { room: Room }) {
       </div>
       <div className="px-4 pb-3">
         {error && <ErrorNote className="mb-2">{error}</ErrorNote>}
-        <div className="ios-glass flex flex-col gap-2 rounded-3xl border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-2.5 pb-2.5 pt-3">
+        <div data-ios-composer className="ios-glass flex flex-col gap-2 rounded-3xl border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-2.5 pb-2.5 pt-3">
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -167,9 +167,10 @@ function Conversation({ room }: { room: Room }) {
             placeholder={`Message ${room.title}`}
             className="min-w-0 border-0 bg-transparent px-2 py-1 text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
-          <div className="flex justify-end">
+          <div data-ios-composer-actions className="flex justify-end">
             <button
               type="button"
+              data-ios-composer-send
               aria-label="Send"
               onClick={send}
               disabled={!draft.trim()}

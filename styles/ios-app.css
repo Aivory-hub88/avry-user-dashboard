@@ -468,3 +468,22 @@ html[data-app="ios"] [data-rooms-root] {
   width: auto;
 }
 html[data-app="ios"][data-kbd] [data-rooms-root] { bottom: calc(var(--kbd, 0px) + 8px); }
+
+/* ---- One composer, everywhere ----
+   Every message box in the app (Console, Rooms, a deal's note) follows the same rules:
+   - at rest: a flat rounded card, the field on one line, a 44px light send button;
+   - keyboard up: the dock steps aside and the box becomes one slim pill resting on the keyboard.
+   Console has its own markup (data-console-composer); any other screen marks its box with
+   data-ios-composer and its send button with data-ios-composer-send, and gets the rest from here. */
+html[data-app="ios"] [data-ios-composer-send] { width: 44px; height: 44px; min-width: 44px; background: #f3f5f5; border: 0; color: #141a1d; }
+html[data-app="ios"] [data-ios-composer] input { font-size: 16px; line-height: 22px; }
+html[data-app="ios"][data-kbd] [data-ios-composer] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+}
+html[data-app="ios"][data-kbd] [data-ios-composer] input { flex: 1 1 0; min-width: 0; padding: 4px 12px; }
+html[data-app="ios"][data-kbd] [data-ios-composer] [data-ios-composer-actions] { display: contents; }

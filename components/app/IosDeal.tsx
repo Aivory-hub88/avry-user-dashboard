@@ -175,7 +175,7 @@ export default function IosDeal({ id }: { id: string }) {
         )}
       </div>
       <div className="px-4 pb-3.5">
-        <div className="flex items-center gap-2 rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] py-1.5 pl-[18px] pr-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.24)]">
+        <div data-ios-composer className="flex items-center gap-2 rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] py-1.5 pl-[18px] pr-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.24)]">
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -186,11 +186,11 @@ export default function IosDeal({ id }: { id: string }) {
           />
           <button
             type="button"
+            data-ios-composer-send
             aria-label="Save note"
             onClick={() => void addNote()}
             disabled={!note.trim() || busy}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white active:scale-[0.97] disabled:opacity-40"
-            style={{ background: "radial-gradient(circle at 80% 85%,#c4562a 0%,rgba(196,86,42,0) 62%),radial-gradient(circle at 20% 15%,#4f717c 0%,#213c45 64%)" }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full active:scale-[0.97] disabled:opacity-40"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5.500 11.500L12 5l6.500 6.500" />
