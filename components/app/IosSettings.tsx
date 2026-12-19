@@ -3,14 +3,26 @@
 /**
  * Settings in the iOS app. Follows desktop/aivory-ios-design (Settings.html): back to Console, the
  * account, language, sign out, plus a "More" list (not in the design) so the web menu's other pages
- * stay reachable now that the account button no longer opens that menu. The design's Appearance, notification and Face ID rows are left out
- * on purpose: the dashboard has no light theme, and push notifications and Face ID need the native
- * side (APNs, LocalAuthentication) that is not built yet. A switch that stores nothing would be a lie.
+ * stay reachable now that the account button no longer opens that menu. The design's Appearance and Face ID rows are left out
+ * on purpose: the dashboard has no light theme, and Face ID needs the native side (LocalAuthentication)
+ * that is not built yet. A switch that stores nothing would be a lie. Notifications are real: the
+ * switches register this device with the backend through the shell's push command (lib/iosPush.ts).
  */
+import { useCallback, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useLocaleContext } from "@/hooks/useLocale"
-import { Initials, card, useAccount } from "@/components/app/iosUi"
+import { Initials, Switch, card, useAccount } from "@/components/app/iosUi"
 import { logout } from "@/lib/auth"
+import {
+  PUSH_KINDS,
+  disablePush,
+  enablePush,
+  pushEnabled,
+  pushSupported,
+  setPushKinds,
+  storedKinds,
+  type PushKind,
+} from "@/lib/iosPush"
 
 const LANGUAGES = [
   { id: "en", label: "English" },
@@ -29,6 +41,73 @@ const MORE = [
   { href: "/blueprint", label: "Blueprint" },
   { href: "/roadmap", label: "Roadmap" },
 ]
+
+const KIND_LABELS: Record<PushKind, string> = {
+  approvals: "Approvals waiting",
+  runs: "Failed missions",
+  mentions: "Mentions in rooms",
+}
+
+function noSubscribe() {
+  return () => {}
+}
+
+/** Notification switches: the master one registers this device, the rest choose what is sent. */
+function Notifications() {
+  const supported = useSyncExternalStore(noSubscribe, pushSupported, () => false)
+  const [enabled, setEnabled] = useState(() => pushEnabled())
+  const [kinds, setKinds] = useState<PushKind[]>(() => storedKinds())
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const run = useCallback(async (work: () => Promise<void>) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await work()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Try again.")
+    } finally {
+      setBusy(false)
+    }
+  }, [])
+
+  if (!supported) return null
+
+  const toggleMaster = (next: boolean) =>
+    run(async () => {
+      if (next) await enablePush(kinds)
+      else await disablePush()
+      setEnabled(next)
+    })
+
+  const toggleKind = (kind: PushKind, next: boolean) =>
+    run(async () => {
+      const updated = PUSH_KINDS.filter((k) => (k === kind ? next : kinds.includes(k)))
+      await setPushKinds(updated)
+      setKinds(updated)
+    })
+
+  return (
+    <>
+      <Label>Notifications</Label>
+      <div className={`${card} px-4`}>
+        <div className={`flex min-h-[52px] items-center justify-between gap-3 ${enabled ? "border-b border-[rgb(214_234_240/0.09)]" : ""}`}>
+          <span className="text-sm text-[#f3f5f5]">Push notifications</span>
+          <Switch label="Push notifications" on={enabled} disabled={busy} onChange={toggleMaster} />
+        </div>
+        {enabled &&
+          PUSH_KINDS.map((k) => (
+            <div key={k} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[rgb(214_234_240/0.09)] last:border-b-0">
+              <span className="text-sm text-[#f3f5f5]">{KIND_LABELS[k]}</span>
+              <Switch label={KIND_LABELS[k]} on={kinds.includes(k)} disabled={busy} onChange={(next) => toggleKind(k, next)} />
+            </div>
+          ))}
+      </div>
+      {error && <p className="m-0 px-1 text-xs text-[#eea079]">{error}</p>}
+    </>
+  )
+}
 
 function Label({ children }: { children: React.ReactNode }) {
   return <div className="px-1 pt-2 text-xs text-[#9aabb1]">{children}</div>
@@ -84,6 +163,8 @@ export default function IosSettings() {
             </button>
           ))}
         </div>
+
+        <Notifications />
 
         <Label>More</Label>
         <nav aria-label="More" className={`${card} px-4`}>
