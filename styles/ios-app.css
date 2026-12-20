@@ -373,7 +373,7 @@ html[data-app="ios"] [data-console-tabs] > button[aria-selected="true"] {
   color: #f3f5f5;
 }
 html[data-app="ios"][data-kbd] [data-console-tabs] { display: none; }
-html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 205px; }
+html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 58px; }
 html[data-app="ios"] [data-console-agents] {
   order: 1;
   margin: auto 0;
