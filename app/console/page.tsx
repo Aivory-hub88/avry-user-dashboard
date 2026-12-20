@@ -339,17 +339,37 @@ export default function ConsolePage() {
       if (el) scrollToEnd(el)
     })
   }, [scrollToEnd])
+  // Only a finger or wheel on the thread can end the sticking. The scrolls the system makes on its own
+  // (the keyboard opening after the focus call, the composer resizing, content settling) used to be
+  // mistaken for "the person scrolled up", which left a freshly opened conversation above its last message.
+  const lastGesture = useRef(0)
   useEffect(() => {
     const el = scrollContainerRef.current
     if (!el) return
+    const mark = () => {
+      lastGesture.current = Date.now()
+    }
     const onScroll = () => {
       if (autoScrollTop.current !== null && Math.abs(el.scrollTop - autoScrollTop.current) < 1) return
+      // A gesture plus its momentum; anything else is not the person scrolling.
+      if (Date.now() - lastGesture.current > 1500) return
       stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
     }
+    el.addEventListener("touchstart", mark, { passive: true })
+    el.addEventListener("touchmove", mark, { passive: true })
+    el.addEventListener("wheel", mark, { passive: true })
     el.addEventListener("scroll", onScroll, { passive: true })
-    return () => el.removeEventListener("scroll", onScroll)
+    return () => {
+      el.removeEventListener("touchstart", mark)
+      el.removeEventListener("touchmove", mark)
+      el.removeEventListener("wheel", mark)
+      el.removeEventListener("scroll", onScroll)
+    }
   }, [hasMessages])
+  // Opening any conversation (agent grid, switcher, history, restart) rests on its last message, and
+  // stays there while the screen settles: the pending gesture is cleared so nothing can unstick it.
   useEffect(() => {
+    lastGesture.current = 0
     stickToBottom.current = true
     jumpToBottom()
   }, [currentSessionId, hasMessages, jumpToBottom])
