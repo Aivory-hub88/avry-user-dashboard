@@ -281,8 +281,9 @@ html[data-app="ios"] [data-chat-card] {
   backdrop-filter: none;
   box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.55);
 }
-html[data-app="ios"] [data-chat-row] { flex-wrap: wrap; padding: 12px 10px 10px; gap: 8px; align-items: center; }
-html[data-app="ios"] [data-chat-row] textarea { order: -1; flex: 1 0 100%; min-height: 28px; padding: 4px 8px; font-size: 16px; }
+/* One line like the Claude app: + on the left, the message in the middle (grows with the text), send on the right. */
+html[data-app="ios"] [data-chat-row] { flex-wrap: nowrap; padding: 8px; gap: 6px; align-items: flex-end; }
+html[data-app="ios"] [data-chat-row] textarea { display: block; order: 0; flex: 1 1 0; min-width: 0; min-height: 22px; padding: 8px 4px; font-size: 16px; }
 /* The start screen field is rows={2} on the web; on the phone it starts one line tall and grows with the text. */
 html[data-app="ios"] [data-console-composer] textarea {
   field-sizing: content;
@@ -293,8 +294,7 @@ html[data-app="ios"] [data-console-composer] textarea {
   padding: 4px 8px;
 }
 html[data-app="ios"] [data-chat-row] .console-icon-btn,
-html[data-app="ios"] [data-chat-row] .console-send-btn { width: 44px; height: 44px; min-width: 44px; margin: 0; }
-html[data-app="ios"] [data-chat-row] > button:first-of-type { margin-right: auto; }
+html[data-app="ios"] [data-chat-row] .console-send-btn { width: 38px; height: 38px; min-width: 38px; margin: 0; }
 html[data-app="ios"] [data-chat-row] .console-send-btn { background: rgb(214 234 240 / 0.08); border: 0; color: #f3f5f5; }
 
 /* Copy and reply sit behind a hover on the web; there is no hover on a phone, and the hidden strip pushed the bubble off the edge. */
@@ -373,7 +373,7 @@ html[data-app="ios"] [data-console-tabs] > button[aria-selected="true"] {
   color: #f3f5f5;
 }
 html[data-app="ios"][data-kbd] [data-console-tabs] { display: none; }
-html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 205px; }
+html[data-app="ios"] [data-console-empty-inner] { padding-bottom: 58px; }
 html[data-app="ios"] [data-console-agents] {
   order: 1;
   margin: auto 0;
@@ -519,3 +519,24 @@ html[data-app="ios"] .ios-no-scrollbar { scrollbar-width: none; }
 html[data-app="ios"] .ios-no-scrollbar::-webkit-scrollbar { display: none; }
 /* Cold start: the website's full-screen "Loading your dashboard..." spinner never shows in the app. */
 html[data-app="ios"] [data-entry-loading] { display: none; }
+
+/* Start screen composer, same single line: + | message | send. The markup stacks the field above a footer row;
+   the footer and its right-hand group dissolve into the grid so the buttons sit either side of the field. */
+html[data-app="ios"] [data-console-composer] .console-input-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: end;
+  column-gap: 6px;
+  padding: 8px;
+}
+html[data-app="ios"] [data-console-composer] .console-input-card > div { min-width: 0; }
+html[data-app="ios"] [data-console-composer] .console-input-card > div.flex-wrap { grid-column: 1 / -1; padding: 4px 8px 8px; }
+html[data-app="ios"] [data-console-composer] .console-input-card > [data-tour="console-composer"] { grid-column: 2; grid-row: 2; padding: 0; }
+html[data-app="ios"] [data-console-composer] .console-input-card > div.justify-between { display: contents; }
+html[data-app="ios"] [data-console-composer] .console-input-card > div.justify-between > button:first-child { grid-column: 1; grid-row: 2; }
+html[data-app="ios"] [data-console-composer] .console-input-card > div.justify-between > div { display: contents; }
+html[data-app="ios"] [data-console-composer] .console-input-card > div.justify-between .console-icon-btn { grid-column: 3; grid-row: 2; }
+html[data-app="ios"] [data-console-composer] .console-input-card > div.justify-between .console-send-btn { grid-column: 4; grid-row: 2; }
+html[data-app="ios"] [data-console-composer] .console-textarea { display: block; padding: 8px 4px; min-height: 22px; }
+html[data-app="ios"] [data-console-composer] .console-icon-btn,
+html[data-app="ios"] [data-console-composer] .console-send-btn { width: 38px; height: 38px; min-width: 38px; }
