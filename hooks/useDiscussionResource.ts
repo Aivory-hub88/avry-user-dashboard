@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { collabAuthHeaders } from "@/lib/collabClient"
+import { readCached, writeCached } from "@/lib/swrCache"
 
-function createRequest<T>(url: string | null, publish: (data: T | null, error: boolean) => void) {
+function createRequest<T>(url: string | null, publish: (data: T | null, error: boolean) => void, remember?: (data: T) => void) {
   let active = false
   let controller: AbortController | null = null
   let pending = false
@@ -21,7 +22,10 @@ function createRequest<T>(url: string | null, publish: (data: T | null, error: b
       })
       if (!response.ok) throw new Error("Could not refresh discussion")
       const data = await response.json() as T
-      if (active && !current.signal.aborted) publish(data, false)
+      if (active && !current.signal.aborted) {
+        remember?.(data)
+        publish(data, false)
+      }
     } catch {
       if (active && !current.signal.aborted) publish(null, true)
     } finally {
@@ -40,7 +44,12 @@ function createRequest<T>(url: string | null, publish: (data: T | null, error: b
   }
 }
 
-export function useDiscussionResource<T>(url: string | null) {
+/**
+ * `cache: true` (client-only screens, the iOS app): start from the last copy of this URL and reconcile
+ * when the fetch lands, so an opened room does not start empty. Leave it off for anything the server renders.
+ */
+export function useDiscussionResource<T>(url: string | null, opts: { cache?: boolean } = {}) {
+  const cache = !!opts.cache
   const [snapshot, setSnapshot] = useState<{
     identity: object
     data: T | null
@@ -50,13 +59,17 @@ export function useDiscussionResource<T>(url: string | null) {
     const identity = {}
     return {
       identity,
-      ...createRequest<T>(url, (data, error) => setSnapshot((previous) => ({
-        identity,
-        data: error && previous?.identity === identity ? previous.data : data,
-        error,
-      }))),
+      ...createRequest<T>(
+        url,
+        (data, error) => setSnapshot((previous) => ({
+          identity,
+          data: error && previous?.identity === identity ? previous.data : data,
+          error,
+        })),
+        cache && url ? (data) => writeCached(`disc:${url}`, data) : undefined,
+      ),
     }
-  }, [url])
+  }, [url, cache])
 
   useEffect(() => {
     request.start()
@@ -72,9 +85,10 @@ export function useDiscussionResource<T>(url: string | null) {
   }, [request])
 
   const current = snapshot?.identity === request.identity ? snapshot : null
+  const cached = cache && url && !current ? readCached<T>(`disc:${url}`) : null
   return {
-    data: current?.data ?? null,
-    loading: !!url && !current,
+    data: current?.data ?? cached,
+    loading: !!url && !current && !cached,
     error: current?.error ?? false,
     refresh: request.refresh,
   }
