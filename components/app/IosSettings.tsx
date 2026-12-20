@@ -44,6 +44,7 @@ const KIND_LABELS: Record<PushKind, string> = {
   approvals: "Approvals waiting",
   runs: "Failed missions",
   mentions: "Mentions in rooms",
+  whatsapp: "WhatsApp messages",
 }
 
 function noSubscribe() {

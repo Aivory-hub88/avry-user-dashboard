@@ -150,3 +150,20 @@ describe('iosPush', () => {
     expect(pushEnabled()).toBe(true)
   })
 })
+
+describe('whatsapp kind for existing installs', () => {
+  it('adds whatsapp once to kinds saved before it existed, but not to a device with everything off', () => {
+    localStorage.setItem('aivory_push_kinds', JSON.stringify(['approvals']))
+    expect(storedKinds()).toEqual(['approvals', 'whatsapp'])
+    localStorage.setItem('aivory_push_kinds', JSON.stringify([]))
+    expect(storedKinds()).toEqual([])
+  })
+  it('respects a later choice to switch it off', async () => {
+    w.__AIVORY_APP__ = { platform: 'ios' }
+    localStorage.setItem('aivory_push_kinds', JSON.stringify(['approvals', 'whatsapp']))
+    localStorage.setItem('aivory_push_token', 'ab'.repeat(32))
+    localStorage.setItem('aivory_push_kinds_v', '2')
+    localStorage.setItem('aivory_push_kinds', JSON.stringify(['approvals']))
+    expect(storedKinds()).toEqual(['approvals'])
+  })
+})

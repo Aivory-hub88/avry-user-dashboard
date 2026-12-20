@@ -5,6 +5,8 @@ import { crmFor } from '@/lib/crmServer'
 import { askAssistant } from '@/lib/aivoryAssistantServer'
 import { AGENT_NAMES } from '@/lib/agentRoster'
 import { runAgentTurn } from '@/lib/agentTurnServer'
+import { notifyWhatsApp } from '@/lib/pushNotifyServer'
+import { draftNote, inboundNotes } from '@/lib/whatsappPush'
 import { sentBody } from '@/lib/crmWhatsapp'
 import { getProvider } from '@/lib/whatsapp/providers'
 import { aivoryTenant, getConnection } from '@/lib/whatsappConnection'
@@ -48,12 +50,26 @@ export async function handleWebhook(req: NextRequest, target: WebhookTarget | nu
   try {
     const crm = crmFor(target.tenantId)
     const result = await logInbound(crm, msgs, seen)
+    schedulePush(target.tenantId, result.entries)
     scheduleDrafts(target.tenantId, crm, result.entries)
     return ok() ?? NextResponse.json({ ok: true, logged: result.logged, created: result.created, duplicates: result.duplicates })
   } catch (e) {
     // 5xx so the provider retries; messages already logged are skipped by id.
     console.error('[whatsapp webhook] CRM write failed:', (e as Error).message)
     return NextResponse.json({ error: 'crm_unavailable' }, { status: 502 })
+  }
+}
+
+/** Tell the owner's phones about new messages, after the response (a push must never hold the provider's 10 s). */
+function schedulePush(tenantId: string, entries: Parameters<typeof inboundNotes>[0]) {
+  if (entries.length === 0) return
+  const work = async () => {
+    for (const note of inboundNotes(entries)) await notifyWhatsApp(tenantId, note)
+  }
+  try {
+    after(work)
+  } catch {
+    void work() // outside a request scope (tests)
   }
 }
 
@@ -66,7 +82,9 @@ function scheduleDrafts(tenantId: string, crm: ReturnType<typeof crmFor>, entrie
   const work = async () => {
     for (const e of latestPerContact(entries)) {
       try {
-        await draftForEntry(tenantId, e, { mode: draftMode, notes: (id) => crm.listContactActivities(id), askAssistant, askAgent: (a) => runAgentTurn({ tenantId: a.tenantId, agentType: a.agent, conversationId: a.conversationId, text: a.text }), counts: countAutoReplies, autoSend: (t, entry, text, label) => autoSend(crm, t, entry, text, label), save: saveDraft })
+        const outcome = await draftForEntry(tenantId, e, { mode: draftMode, notes: (id) => crm.listContactActivities(id), askAssistant, askAgent: (a) => runAgentTurn({ tenantId: a.tenantId, agentType: a.agent, conversationId: a.conversationId, text: a.text }), counts: countAutoReplies, autoSend: (t, entry, text, label) => autoSend(crm, t, entry, text, label), save: saveDraft })
+        const note = draftNote(e, outcome)
+        if (note) await notifyWhatsApp(tenantId, note)
       } catch (err) {
         console.error('[whatsapp draft] failed:', (err as Error).message)
       }
