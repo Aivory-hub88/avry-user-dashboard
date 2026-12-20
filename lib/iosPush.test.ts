@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const authedFetch = vi.fn()
 vi.mock('./deployAuth', () => ({ authedFetch: (...a: unknown[]) => authedFetch(...a) }))
 
-import { PushError, disablePush, enablePush, pushEnabled, pushSupported, refreshPushRegistration, setPushKinds, storedKinds } from './iosPush'
+import { PushError, disablePush, enablePush, pushEnabled, pushSupported, refreshPushRegistration, setPushKinds, storedKinds, syncLiveActivityToken } from './iosPush'
 
 type W = Window & { __AIVORY_APP__?: unknown; __TAURI_INTERNALS__?: { invoke: (c: string) => Promise<unknown> } }
 const w = window as W
@@ -158,5 +158,25 @@ describe('pushOpenPath', () => {
     expect(pushOpenPath({ url: '//evil.com' })).toBeNull()
     expect(pushOpenPath({ url: 'https://evil.com' })).toBeNull()
     expect(pushOpenPath(null)).toBeNull()
+  })
+
+  it('sends the Live Activity token for this device once, and again only when it changes', async () => {
+    shell()
+    w.__TAURI_INTERNALS__ = { invoke: vi.fn(async (cmd: string) => (cmd === 'live_activity_token' ? 'cd34' : undefined)) }
+    localStorage.setItem('aivory_push_token', 'ab12')
+    await syncLiveActivityToken()
+    await syncLiveActivityToken()
+    const calls = authedFetch.mock.calls.filter((c) => String(c[0]).endsWith('/devices/live-activity'))
+    expect(calls).toHaveLength(1)
+    expect(JSON.parse((calls[0][1] as { body: string }).body)).toEqual({ token: 'ab12', live_activity_token: 'cd34' })
+  })
+
+  it('does nothing about the Live Activity when notifications are off or iOS issued no token', async () => {
+    shell()
+    w.__TAURI_INTERNALS__ = { invoke: vi.fn(async () => null) }
+    await syncLiveActivityToken()
+    localStorage.setItem('aivory_push_token', 'ab12')
+    await syncLiveActivityToken()
+    expect(authedFetch).not.toHaveBeenCalled()
   })
 })
