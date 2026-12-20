@@ -160,3 +160,16 @@ describe('pushOpenPath', () => {
     expect(pushOpenPath(null)).toBeNull()
   })
 })
+
+describe('takePushOpen', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('reads the tapped path from the shell, once, and ignores foreign urls', async () => {
+    const { takePushOpen } = await import('./iosPush')
+    const invoke = vi.fn().mockResolvedValueOnce('/inbox').mockResolvedValueOnce('https://evil.com').mockResolvedValueOnce(null)
+    vi.stubGlobal('window', { ...window, __AIVORY_APP__: { platform: 'ios' }, __TAURI_INTERNALS__: { invoke } })
+    expect(await takePushOpen()).toBe('/inbox')
+    expect(await takePushOpen()).toBeNull()
+    expect(await takePushOpen()).toBeNull()
+    expect(invoke).toHaveBeenCalledWith('push_take_open')
+  })
+})

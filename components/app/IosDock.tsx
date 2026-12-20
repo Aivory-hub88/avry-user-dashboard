@@ -13,7 +13,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
-import { pushOpenPath, refreshPushRegistration } from "@/lib/iosPush"
+import { takePushOpen, refreshPushRegistration } from "@/lib/iosPush"
 
 type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
 
@@ -138,12 +138,11 @@ export default function IosDock() {
   const router = useRouter()
   useEffect(() => {
     if (!ios) return
-    const onOpen = (e: Event) => {
-      const path = pushOpenPath((e as CustomEvent).detail)
-      if (path) router.push(path)
-    }
-    window.addEventListener("aivory-push-open", onOpen)
-    return () => window.removeEventListener("aivory-push-open", onOpen)
+    // The shell keeps the tapped notification's url until asked: ask on launch and whenever it reports a tap.
+    const go = () => void takePushOpen().then((path) => path && router.push(path))
+    go()
+    window.addEventListener("aivory-push-open", go)
+    return () => window.removeEventListener("aivory-push-open", go)
   }, [ios, router])
   const pathname = usePathname() ?? ""
   if (!ios) return null

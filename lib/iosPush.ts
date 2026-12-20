@@ -170,3 +170,18 @@ export function pushOpenPath(detail: unknown): string | null {
   const url = (detail as { url?: unknown } | null)?.url
   return typeof url === 'string' && /^\/(?![/\\])/.test(url) ? url : null
 }
+
+/**
+ * The path of the notification the user tapped, if any, read once from the shell (`push_take_open`).
+ * A tap that launches the app arrives before this page has loaded, so the shell keeps it until asked.
+ * Resolves null outside the app, in a shell without the command, or when nothing was tapped.
+ */
+export async function takePushOpen(): Promise<string | null> {
+  const b = bridge()
+  if (!b) return null
+  try {
+    return pushOpenPath({ url: await b.invoke('push_take_open') })
+  } catch {
+    return null
+  }
+}
