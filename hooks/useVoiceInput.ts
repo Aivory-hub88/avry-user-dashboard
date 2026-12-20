@@ -111,6 +111,7 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
   const chunksRef = useRef<Blob[]>([])
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cancelledRef = useRef(false)
+  const startingRef = useRef(false)
   // Stop asked for before the recorder existed (hold-to-talk released early).
   const stopRequestedRef = useRef(false)
   const cancelRequestedRef = useRef(false)
@@ -165,10 +166,12 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
   const getLevel = useCallback(() => levelRef.current, [])
 
   const start = useCallback(async () => {
-    if (state !== "idle") return
+    if (state !== "idle" || startingRef.current) return
+    startingRef.current = true
     stopRequestedRef.current = false
     cancelRequestedRef.current = false
     if (!supported) {
+      startingRef.current = false
       cbRef.current.onError?.("Voice input isn't supported in this browser.")
       return
     }
@@ -205,6 +208,11 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
           setState("idle")
           return
         }
+        if (blob.size < 100) {
+          cbRef.current.onError?.("Didn't hear anything — check your microphone and try again.")
+          setState("idle")
+          return
+        }
         // Nothing but silence or hum: don't pay to transcribe it (Whisper tends
         // to invent a phrase from silence). If the meter couldn't start, send.
         if (heardSpeech === false) {
@@ -216,7 +224,7 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
         try {
           const form = new FormData()
           form.append("file", blob, `voice.${extFor(type)}`)
-          const res = await fetch("/api/console/transcribe", { method: "POST", body: form })
+          const res = await fetch("/dashboard/api/console/transcribe", { method: "POST", body: form })
           const data = await res.json().catch(() => ({}))
           if (!res.ok) throw new Error(data?.error || "Transcription failed")
           const text = String(data?.text ?? "").trim()
@@ -229,11 +237,14 @@ export function useVoiceInput(onText: (text: string) => void, onError?: (message
         }
       }
 
-      rec.start()
+      // Flush chunks every 250ms so Safari/WKWebView don't drop short clips.
+      rec.start(250)
+      startingRef.current = false
       setState("recording")
       timerRef.current = setTimeout(stop, MAX_RECORD_MS)
       if (stopRequestedRef.current) stop()
     } catch (err) {
+      startingRef.current = false
       release()
       closeMic()
       setState("idle")
