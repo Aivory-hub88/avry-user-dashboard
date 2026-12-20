@@ -4,7 +4,8 @@ import { asset } from "@/lib/asset";
 import { authedFetch } from "@/lib/deployAuth";
 
 import Image from 'next/image'
-import { useEffect, useState, useCallback, useRef, Suspense } from 'react'
+import { useEffect, useLayoutEffect, useState, useCallback, useRef, Suspense } from 'react'
+import { readCached, writeCached } from '@/lib/swrCache'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import styles from './integrations.module.css'
@@ -301,10 +302,24 @@ function IntegrationsContent() {
     }
   }, [searchParams])
 
+  // In the app the last copies are drawn before the first paint and replaced when the fetches land.
+  useLayoutEffect(() => {
+    if (!ios) return
+    const a = readCached<AppWithEnabled[]>('ios-integrations-apps')
+    const c = readCached<AivoryConnection[]>('ios-integrations-conns')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- seeding from the saved copy before paint
+    if (a) { setApps(a); setLoadingApps(false) }
+    if (c) { setConnections(c); setLoadingConns(false) }
+  }, [ios])
+
   const fetchApps = useCallback(async () => {
     try {
       const res = await fetch(asset('/api/integrations/apps'))
-      if (res.ok) setApps(await res.json())
+      if (res.ok) {
+        const next = await res.json()
+        writeCached('ios-integrations-apps', next)
+        setApps(next)
+      }
     } finally {
       setLoadingApps(false)
     }
@@ -322,7 +337,10 @@ function IntegrationsContent() {
 
       // Merge: manual connections + OAuth connections
       const manualOnly = manualConns.filter((c: AivoryConnection) => c.authType !== 'oauth')
-      setConnections([...manualOnly, ...oauthConns])
+      const merged = [...manualOnly, ...oauthConns]
+      // The vault reference stays out of storage; the screen does not use it.
+      writeCached('ios-integrations-conns', merged.map((c: AivoryConnection) => ({ ...c, storageRef: '' })))
+      setConnections(merged)
     } finally {
       setLoadingConns(false)
     }

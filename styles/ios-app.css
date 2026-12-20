@@ -540,3 +540,11 @@ html[data-app="ios"] [data-console-composer] .console-input-card > div.justify-b
 html[data-app="ios"] [data-console-composer] .console-textarea { display: block; padding: 8px 4px; min-height: 22px; }
 html[data-app="ios"] [data-console-composer] .console-icon-btn,
 html[data-app="ios"] [data-console-composer] .console-send-btn { width: 38px; height: 38px; min-width: 38px; }
+
+/* iOS zooms the whole page when a field under 16px takes focus (the Rooms search and message fields were 15px:
+   the header slid sideways and the search button was cut off, until the next reload). Fields are never smaller. */
+html[data-app="ios"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+html[data-app="ios"] textarea,
+html[data-app="ios"] select {
+  font-size: 16px !important;
+}

@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { readCached, writeCached } from "@/lib/swrCache"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 import { formatDuration, formatWhen, type ActivityFeed, type ActivityItem } from "@/lib/activity"
@@ -20,13 +21,29 @@ export default function LogsPage() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<Filter>("all")
 
+  // In the app the last copy is drawn before the first paint and replaced when the fetch lands.
+  const hasFeed = useRef(false)
+  useLayoutEffect(() => {
+    if (!ios) return
+    const cached = readCached<ActivityFeed>("ios-logs")
+    if (!cached) return
+    hasFeed.current = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- seeding from the saved copy before paint
+    setFeed(cached)
+    setLoading(false)
+  }, [ios])
+
   const load = useCallback(async () => {
-    setLoading(true)
+    if (!hasFeed.current) setLoading(true)
     setFailed(false)
     try {
-      setFeed(await loadActivity())
+      const next = await loadActivity()
+      hasFeed.current = true
+      writeCached("ios-logs", next)
+      setFeed(next)
     } catch {
-      setFailed(true)
+      // A failed refresh keeps what is on screen; only an empty screen says it failed.
+      if (!hasFeed.current) setFailed(true)
     } finally {
       setLoading(false)
     }
