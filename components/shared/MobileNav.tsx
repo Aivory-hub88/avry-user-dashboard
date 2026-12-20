@@ -58,7 +58,8 @@ export function MobileTopBar() {
   const ios = useIosApp()
   const pathname = usePathname()
   if (ios) {
-    if (DOCK_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null
+    // "/" only exists for the instant before it redirects to the Console: no back bar over it.
+    if (pathname === "/" || DOCK_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null
     return (
       <div data-mobile-topbar className="flex shrink-0 items-center px-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
         <Link href="/settings" className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: "none" }}>

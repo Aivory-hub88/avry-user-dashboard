@@ -12,6 +12,7 @@ import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, Screen, Tile } from "@/components/app/iosUi"
 import NewRoomDialog from "@/components/workspace/NewRoomDialog"
 import ErrorNote from "@/components/shared/ErrorNote"
+import { useOpenAtBottom } from "@/hooks/useOpenAtBottom"
 import { useDiscussionResource } from "@/hooks/useDiscussionResource"
 import { AGENT_ROSTER } from "@/lib/agentRoster"
 import { collabAuthHeaders } from "@/lib/collabClient"
@@ -49,7 +50,7 @@ function Conversation({ room }: { room: Room }) {
   const [draft, setDraft] = useState("")
   const [pending, setPending] = useState<Pending[]>([])
   const [error, setError] = useState<string | null>(null)
-  const endRef = useRef<HTMLDivElement>(null)
+  const threadRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let live = true
@@ -70,9 +71,8 @@ function Conversation({ room }: { room: Room }) {
     return AGENT_ROSTER.filter((a) => types.has(a.type)).map((a) => ({ type: a.type, name: a.name }))
   }, [members, messages])
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" })
-  }, [messages.length, pending.length, tasks.length])
+  // Same rule as the Console: a room opens on its newest message and follows new ones until the reader scrolls up.
+  const { resume: followNewest } = useOpenAtBottom(threadRef, room.id)
 
   const post = useCallback(
     async (p: Pending) => {
@@ -100,12 +100,13 @@ function Conversation({ room }: { room: Room }) {
     setDraft("")
     setError(null)
     setPending((cur) => [...cur, p])
+    followNewest()
     void post(p)
   }
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-auto px-4 pb-3">
+      <div ref={threadRef} className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-auto px-4 pb-3">
         {timeline.error && !timeline.data ? (
           <Screen title="Can’t load this room" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
         ) : messages.length === 0 && pending.length === 0 && !timeline.loading ? (
@@ -154,7 +155,6 @@ function Conversation({ room }: { room: Room }) {
             )}
           </div>
         ))}
-        <div ref={endRef} />
       </div>
       <div className="px-4 pb-3">
         {error && <ErrorNote className="mb-2">{error}</ErrorNote>}
