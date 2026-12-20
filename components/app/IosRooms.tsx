@@ -10,6 +10,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, Screen, Tile } from "@/components/app/iosUi"
+import IosRoomMembers, { type RoomMembers } from "@/components/app/IosRoomMembers"
 import NewRoomDialog from "@/components/workspace/NewRoomDialog"
 import ErrorNote from "@/components/shared/ErrorNote"
 import { readCached, writeCached } from "@/lib/swrCache"
@@ -47,22 +48,25 @@ function Body({ text }: { text: string }) {
 
 function Conversation({ room }: { room: Room }) {
   const timeline = useDiscussionResource<{ messages: TimelineMessage[]; tasks: SpaceAgentTask[] }>(`/api/workspace/${room.id}/timeline`, { cache: true })
-  const [members, setMembers] = useState<{ agents: { type: string }[] } | null>(null)
+  const [members, setMembers] = useState<RoomMembers | null>(null)
+  const [showMembers, setShowMembers] = useState(false)
   const [draft, setDraft] = useState("")
   const [pending, setPending] = useState<Pending[]>([])
   const [error, setError] = useState<string | null>(null)
   const threadRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    let live = true
-    fetch(`/api/workspace/${room.id}/members`, { headers: collabAuthHeaders(), cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((m) => live && setMembers(m))
-      .catch(() => {})
-    return () => {
-      live = false
+  const loadMembers = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/workspace/${room.id}/members`, { headers: collabAuthHeaders(), cache: "no-store" })
+      setMembers(r.ok ? await r.json() : null)
+    } catch {
+      /* the list stays as it was */
     }
   }, [room.id])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount, result lands in state
+    void loadMembers()
+  }, [loadMembers])
 
   const messages = useMemo(() => (timeline.data?.messages ?? []).filter((m) => !m.deletedAt), [timeline.data])
   const tasks = useMemo(() => openTaskRows(timeline.data?.tasks ?? [], messages), [timeline.data, messages])
@@ -105,8 +109,16 @@ function Conversation({ room }: { room: Room }) {
     void post(p)
   }
 
+  const headcount = members ? 1 + members.users.length + members.agents.length + members.team.filter((p) => p.id !== members.owner?.id && !members.users.some((u) => u.id === p.id)).length : 0
+
   return (
     <>
+      <div className="flex items-center justify-between px-4 pb-1">
+        <span className="truncate text-[15px] font-bold text-[#f3f5f5]">{room.title}</span>
+        <button type="button" onClick={() => setShowMembers(true)} className="h-11 shrink-0 rounded-full px-3 text-[13px] font-bold text-[#9aabb1] active:opacity-60">
+          {members ? `${headcount} members` : "Members"}
+        </button>
+      </div>
       <div ref={threadRef} className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-auto px-4 pb-3">
         {timeline.error && !timeline.data ? (
           <Screen title="Can’t load this room" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
@@ -157,33 +169,33 @@ function Conversation({ room }: { room: Room }) {
           </div>
         ))}
       </div>
-      <div className="px-4 pb-3">
+      <div data-ios-composer-wrap className="px-4 pb-3">
         {error && <ErrorNote className="mb-2">{error}</ErrorNote>}
-        <div data-ios-composer className="ios-glass flex flex-col gap-2 rounded-3xl border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-2.5 pb-2.5 pt-3">
+        <div data-ios-composer className="ios-glass flex items-center gap-1.5 rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] p-1.5 pl-4">
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             aria-label={`Message ${room.title}`}
             placeholder={`Message ${room.title}`}
-            className="min-w-0 border-0 bg-transparent px-2 py-1 text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
+            enterKeyHint="send"
+            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-[16px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
-          <div data-ios-composer-actions className="flex justify-end">
-            <button
-              type="button"
-              data-ios-composer-send
-              aria-label="Send"
-              onClick={send}
-              disabled={!draft.trim()}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(214_234_240/0.08)] text-[#f3f5f5] active:scale-[0.97] disabled:opacity-40"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5.500 11.500L12 5l6.500 6.500" />
-              </svg>
-            </button>
-          </div>
+          <button
+            type="button"
+            data-ios-composer-send
+            aria-label="Send"
+            onClick={send}
+            disabled={!draft.trim()}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(214_234_240/0.08)] text-[#f3f5f5] active:scale-[0.97] disabled:opacity-40"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5.500 11.500L12 5l6.500 6.500" />
+            </svg>
+          </button>
         </div>
       </div>
+      {showMembers && <IosRoomMembers roomId={room.id} roomTitle={room.title} members={members} onClose={() => setShowMembers(false)} onChanged={() => void loadMembers()} />}
     </>
   )
 }

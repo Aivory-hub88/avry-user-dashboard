@@ -161,3 +161,12 @@ export async function refreshPushRegistration(): Promise<void> {
     }
   }
 }
+
+/**
+ * A tapped notification carries `url` (the backend sends "/inbox" for approvals). The shell reports it
+ * as an `aivory-push-open` event on `window` ({ url }); only a path inside this app is followed.
+ */
+export function pushOpenPath(detail: unknown): string | null {
+  const url = (detail as { url?: unknown } | null)?.url
+  return typeof url === 'string' && /^\/(?![/\\])/.test(url) ? url : null
+}
