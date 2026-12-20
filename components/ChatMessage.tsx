@@ -50,6 +50,7 @@ interface ChatMessageProps {
    *  Approve/Deny card under the text; the conversational "Ya" path and the
    *  rail resolve the same approval. Omit to render no card. */
   approval?: {
+    id?: string
     toolName: string
     riskTier: string
     outcome?: 'approved' | 'denied' | null

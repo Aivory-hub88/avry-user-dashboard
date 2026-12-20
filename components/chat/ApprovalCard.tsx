@@ -8,9 +8,12 @@
  * the decision itself is made by `useChat().decideApproval`.
  */
 
-import { describeTool } from '@/lib/agentApprovals'
+import { useEffect, useState } from 'react'
+import { listPendingApprovals, summarizeApproval } from '@/lib/agentApprovals'
 
 export interface ApprovalCardProps {
+  /** The approval's id: used to look up its arguments (recipient, subject…) for the card. */
+  id?: string
   toolName: string
   riskTier: string
   outcome?: 'approved' | 'denied' | null
@@ -20,43 +23,70 @@ export interface ApprovalCardProps {
   onDeny: () => void
 }
 
-export default function ApprovalCard({ toolName, riskTier, outcome, busy, error, onApprove, onDeny }: ApprovalCardProps) {
-  const what = describeTool(toolName)
+export default function ApprovalCard({ id, toolName, riskTier, outcome, busy, error, onApprove, onDeny }: ApprovalCardProps) {
+  const [args, setArgs] = useState<Record<string, unknown> | null>(null)
+  useEffect(() => {
+    if (!id || outcome) return
+    let cancelled = false
+    listPendingApprovals()
+      .then((all) => {
+        if (!cancelled) setArgs(all.find((a) => a.id === id)?.arguments ?? null)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [id, outcome])
+  const { title: what, rows } = summarizeApproval(toolName, args)
 
   if (outcome) {
     return (
-      <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white/60" role="status">
-        {outcome === 'approved' ? 'Approved' : 'Denied'}: {what}
+      <div className="mt-3 text-sm text-[#9aabb1]" role="status">
+        {outcome === 'approved' ? 'Approved' : 'Denied'} · {what}
       </div>
     )
   }
 
+  // Flat, one tone: the question, one quiet line when it cannot be undone, then two equal buttons.
   return (
-    <div className="mt-3 rounded-xl border border-white/[0.12] bg-white/[0.04] px-4 py-3" role="group" aria-label={`Approval needed: ${what}`}>
-      <p className="text-xs uppercase tracking-wide text-white/40">Waiting for your decision</p>
-      <p className="mt-1 text-sm text-white/90">{what}</p>
+    <div
+      className="mt-3 rounded-2xl border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] p-4"
+      role="group"
+      aria-label={`Approval needed: ${what}`}
+    >
+      <p className="m-0 text-[15px] leading-snug text-[#f3f5f5]">{what}</p>
+      {rows.length > 0 && (
+        <dl className="m-0 mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
+          {rows.map((r) => (
+            <div key={r.label} className="contents">
+              <dt className="text-[#9aabb1]">{r.label}</dt>
+              <dd className="m-0 min-w-0 break-words text-[#f3f5f5] [&]:line-clamp-4">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {riskTier === 'irreversible' && (
-        <p className="mt-1 text-xs text-amber-300/80">This action can&apos;t be undone once it runs.</p>
+        <p className="m-0 mt-1 text-[13px] text-[#9aabb1]">This action can&apos;t be undone once it runs.</p>
       )}
       {error && (
-        <p className="mt-2 text-xs text-red-300" role="alert">{error}</p>
+        <p className="m-0 mt-2 text-[13px] text-[#eea079]" role="alert">{error}</p>
       )}
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          onClick={onApprove}
-          disabled={busy}
-          className="rounded-lg bg-white/90 px-4 py-1.5 text-sm font-medium text-black hover:bg-white disabled:opacity-50"
-        >
-          Approve
-        </button>
+      <div className="mt-3.5 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={onDeny}
           disabled={busy}
-          className="rounded-lg border border-white/15 px-4 py-1.5 text-sm text-white/80 hover:bg-white/[0.06] disabled:opacity-50"
+          className="h-11 rounded-xl bg-[rgb(214_234_240/0.08)] text-[15px] text-[#f3f5f5] active:opacity-70 disabled:opacity-50"
         >
           Deny
+        </button>
+        <button
+          type="button"
+          onClick={onApprove}
+          disabled={busy}
+          className="h-11 rounded-xl bg-[#f3f5f5] text-[15px] font-medium text-[#141a1d] active:opacity-80 disabled:opacity-50"
+        >
+          Approve
         </button>
       </div>
     </div>

@@ -326,16 +326,24 @@ export default function ConsolePage() {
   // reply and every streamed chunk land at the bottom, unless the person has scrolled up to read.
   const stickToBottom = useRef(true)
   const hasMessages = messages.length > 0
+  // Where our own last scroll landed. Its scroll event can arrive after the content has grown again,
+  // when the gap looks large; that is not the person scrolling up, so it must not end the sticking.
+  const autoScrollTop = useRef<number | null>(null)
+  const scrollToEnd = useCallback((el: HTMLElement) => {
+    el.scrollTop = el.scrollHeight
+    autoScrollTop.current = el.scrollTop
+  }, [])
   const jumpToBottom = useCallback(() => {
     requestAnimationFrame(() => {
       const el = scrollContainerRef.current
-      if (el) el.scrollTop = el.scrollHeight
+      if (el) scrollToEnd(el)
     })
-  }, [])
+  }, [scrollToEnd])
   useEffect(() => {
     const el = scrollContainerRef.current
     if (!el) return
     const onScroll = () => {
+      if (autoScrollTop.current !== null && Math.abs(el.scrollTop - autoScrollTop.current) < 1) return
       stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
     }
     el.addEventListener("scroll", onScroll, { passive: true })
@@ -345,6 +353,19 @@ export default function ConsolePage() {
     stickToBottom.current = true
     jumpToBottom()
   }, [currentSessionId, hasMessages, jumpToBottom])
+  // Content that settles after the jump (markdown, images, fonts) or a screen that changes size
+  // (keyboard, rotation, the composer growing) used to leave the last message under the composer.
+  useEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const follow = () => {
+      if (stickToBottom.current) scrollToEnd(el)
+    }
+    const ro = new ResizeObserver(follow)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [hasMessages, currentSessionId, scrollToEnd])
   useEffect(() => {
     if (messages[messages.length - 1]?.role === "user") stickToBottom.current = true
     if (stickToBottom.current) jumpToBottom()
@@ -1163,6 +1184,7 @@ export default function ConsolePage() {
                         replyPreview={m.replyPreview}
                         onReply={() => setReplyTo({ id: m.id, role: m.role, content: m.content, agentName: displayAgentName })}
                         approval={m.pendingApproval ? {
+                          id: m.pendingApproval.id,
                           toolName: m.pendingApproval.tool_name,
                           riskTier: m.pendingApproval.risk_tier,
                           outcome: m.approvalOutcome,
