@@ -189,7 +189,7 @@ html[data-app="ios"] .console-input-card { border-radius: 24px; }
 html[data-app="ios"] .console-textarea { min-height: 28px; font-size: 16px; }
 html[data-app="ios"] [data-console-composer] .console-icon-btn,
 html[data-app="ios"] [data-console-composer] .console-send-btn { width: 44px; height: 44px; min-width: 44px; }
-html[data-app="ios"] [data-console-composer] .console-send-btn { background: #f3f5f5; border: 0; color: #141a1d; }
+html[data-app="ios"] [data-console-composer] .console-send-btn { background: rgb(214 234 240 / 0.08); border: 0; color: #f3f5f5; }
 
 /* The dock floats over the page: Console reserves its own room so the composer stays above it. */
 html[data-app="ios"] main:has([data-console-root]) { padding-bottom: 0; }
@@ -295,7 +295,7 @@ html[data-app="ios"] [data-console-composer] textarea {
 html[data-app="ios"] [data-chat-row] .console-icon-btn,
 html[data-app="ios"] [data-chat-row] .console-send-btn { width: 44px; height: 44px; min-width: 44px; margin: 0; }
 html[data-app="ios"] [data-chat-row] > button:first-of-type { margin-right: auto; }
-html[data-app="ios"] [data-chat-row] .console-send-btn { background: #f3f5f5; border: 0; color: #141a1d; }
+html[data-app="ios"] [data-chat-row] .console-send-btn { background: rgb(214 234 240 / 0.08); border: 0; color: #f3f5f5; }
 
 /* Copy and reply sit behind a hover on the web; there is no hover on a phone, and the hidden strip pushed the bubble off the edge. */
 html[data-app="ios"] [data-msg="user"] + div { display: none; }
@@ -482,7 +482,7 @@ html[data-app="ios"][data-kbd] [data-rooms-root] { bottom: calc(var(--kbd, 0px) 
    - keyboard up: the dock steps aside and the box becomes one slim pill resting on the keyboard.
    Console has its own markup (data-console-composer); any other screen marks its box with
    data-ios-composer and its send button with data-ios-composer-send, and gets the rest from here. */
-html[data-app="ios"] [data-ios-composer-send] { width: 44px; height: 44px; min-width: 44px; background: #f3f5f5; border: 0; color: #141a1d; }
+html[data-app="ios"] [data-ios-composer-send] { width: 44px; height: 44px; min-width: 44px; background: rgb(214 234 240 / 0.08); border: 0; color: #f3f5f5; }
 html[data-app="ios"] [data-ios-composer] input { font-size: 16px; line-height: 22px; }
 html[data-app="ios"][data-kbd] [data-ios-composer] {
   display: flex;

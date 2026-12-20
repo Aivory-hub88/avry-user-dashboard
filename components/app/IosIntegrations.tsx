@@ -102,7 +102,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
                     <span className="shrink-0 text-xs" style={{ color: st.color }}>{st.label}</span>
                   </div>
                   <div className="mt-2.5 flex gap-2 pl-[52px]">
-                    <button type="button" className={action} style={reauth ? { background: "#f3f5f5", color: "#141a1d", fontWeight: 500 } : undefined} onClick={() => p.onReconnect(c)}>
+                    <button type="button" className={action} style={reauth ? { fontWeight: 600 } : undefined} onClick={() => p.onReconnect(c)}>
                       {reauth ? "Re-authenticate" : p.labels.reconnect}
                     </button>
                     {confirming === c.id ? (

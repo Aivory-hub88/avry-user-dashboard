@@ -174,7 +174,7 @@ function Conversation({ room }: { room: Room }) {
               aria-label="Send"
               onClick={send}
               disabled={!draft.trim()}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f3f5f5] text-[#141a1d] active:scale-[0.97] disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(214_234_240/0.08)] text-[#f3f5f5] active:scale-[0.97] disabled:opacity-40"
             >
               <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5.500 11.500L12 5l6.500 6.500" />
