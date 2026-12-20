@@ -247,14 +247,14 @@ export default function IosCrm() {
           />
           {addError && <p role="alert" className="text-[13px] text-white/65">{addError}</p>}
           <div className="flex gap-3">
-            <button type="button" onClick={() => setAdding(false)} className="h-12 flex-1 rounded-full bg-white/[0.08] text-[15px] font-medium text-white active:scale-[0.97]">
+            <button type="button" onClick={() => setAdding(false)} className="h-12 flex-1 rounded-full bg-[rgb(214_234_240/0.08)] text-[15px] font-medium text-[#f3f5f5] active:scale-[0.97]">
               Cancel
             </button>
             <button
               type="button"
               onClick={() => void add()}
               disabled={!name.trim() || busy}
-              className="h-12 flex-1 rounded-full bg-[#f3f5f5] text-[15px] font-medium text-[#141a1d] active:scale-[0.97] disabled:opacity-40"
+              className="h-12 flex-1 rounded-full bg-[rgb(214_234_240/0.08)] text-[15px] font-semibold text-[#f3f5f5] active:scale-[0.97] disabled:opacity-40"
             >
               {busy ? "Adding…" : "Add"}
             </button>

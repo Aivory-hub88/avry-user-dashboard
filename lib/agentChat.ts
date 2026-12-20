@@ -10,6 +10,7 @@
  *   (Telegram chats + Slack workspaces) and disconnecting them.
  */
 
+import { getInitialLocale } from '@/hooks/useLocale'
 import { authedFetch } from './deployAuth'
 import { AGENT_ROSTER, type AgentRosterEntry, type AgentType } from './agentRoster'
 
@@ -38,10 +39,12 @@ export interface ToolProgress {
   status: 'running' | 'done'
 }
 
-/** "avry_mail__send_mail" -> "Menjalankan send mail…" (tool names are internal, so keep it generic). */
+/** "avry_mail__send_mail" -> "Running send mail…" (tool names are internal, so keep it generic). English unless the person chose Bahasa Indonesia. */
 export function toolStatusLabel(name: string): string {
+  const id = getInitialLocale() === 'id'
   const pretty = name.split('__').pop()!.replace(/[_-]+/g, ' ').trim().toLowerCase()
-  return pretty ? `Menjalankan ${pretty}…` : 'Menjalankan tool…'
+  const verb = id ? 'Menjalankan' : 'Running'
+  return pretty ? `${verb} ${pretty}…` : `${verb} ${id ? 'tool' : 'tool'}…`
 }
 
 export interface AgentChatResult {

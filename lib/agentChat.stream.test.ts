@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const { authedFetch } = vi.hoisted(() => ({ authedFetch: vi.fn() }))
@@ -89,8 +90,17 @@ describe('sendAgentMessage streaming', () => {
   })
 
   it('turns an internal tool name into a short status line', () => {
-    expect(toolStatusLabel('avry_mail__send_mail')).toBe('Menjalankan send mail…')
-    expect(toolStatusLabel('composio__GMAIL-FETCH_EMAILS')).toBe('Menjalankan gmail fetch emails…')
-    expect(toolStatusLabel('')).toBe('Menjalankan tool…')
+    expect(toolStatusLabel('avry_mail__send_mail')).toBe('Running send mail…')
+    expect(toolStatusLabel('composio__GMAIL-FETCH_EMAILS')).toBe('Running gmail fetch emails…')
+    expect(toolStatusLabel('')).toBe('Running tool…')
+  })
+
+  it('speaks Indonesian only when the person chose it', () => {
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'aivory_locale' ? 'id' : null) })
+    try {
+      expect(toolStatusLabel('avry_mail__send_mail')).toBe('Menjalankan send mail…')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

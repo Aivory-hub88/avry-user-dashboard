@@ -84,7 +84,7 @@ export default function ApprovalCard({ id, toolName, riskTier, outcome, busy, er
           type="button"
           onClick={onApprove}
           disabled={busy}
-          className="h-11 rounded-xl bg-[#f3f5f5] text-[15px] font-medium text-[#141a1d] active:opacity-80 disabled:opacity-50"
+          className="h-11 rounded-xl bg-[rgb(214_234_240/0.08)] text-[15px] font-medium text-[#f3f5f5] active:opacity-70 disabled:opacity-50"
         >
           Approve
         </button>
