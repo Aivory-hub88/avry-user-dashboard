@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
+import { readCached, writeCached } from "@/lib/swrCache"
 import { useLocale, useTranslations } from "next-intl"
 import { DashboardData } from "@/types/dashboard"
 import { loadOverviewData } from "@/lib/overviewData"
@@ -29,9 +30,28 @@ export default function DashboardPage() {
   const [routingNotice, setRoutingNotice] = useState<string | null>(null)
 
   // Declared before the effect that calls it
+  // In the app the last copy is drawn before the first paint and replaced when the fetch lands, so the
+  // screen neither shows "Loading" nor changes shape (docs/IOS-UI-RULES.md rule 8).
+  const hasData = useRef(false)
+  useLayoutEffect(() => {
+    if (!ios) return
+    const cached = readCached<DashboardData>(`ios-overview-${locale}`)
+    if (!cached) return
+    hasData.current = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- seeding from the saved copy before paint
+    setData(cached)
+    setLoading(false)
+  }, [ios, locale])
   const fetchDashboardData = async () => {
-    setLoading(true)
-    setData(await loadOverviewData(locale))
+    if (!hasData.current) setLoading(true)
+    const next = await loadOverviewData(locale)
+    if (next) {
+      hasData.current = true
+      writeCached(`ios-overview-${locale}`, next)
+      setData(next)
+    } else if (!hasData.current) {
+      setData(null)
+    }
     setLoading(false)
   }
 
