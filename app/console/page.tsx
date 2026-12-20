@@ -896,7 +896,9 @@ export default function ConsolePage() {
                         type="button"
                         role="listitem"
                         onClick={() => {
-                          setAgentTarget(c.type)
+                          // Back into the conversation this agent already has (or a new one if it has none),
+                          // the same rule the agent switcher uses; only setAgentTarget left a fresh empty thread.
+                          openAgentFromMissionControl(c.type)
                           textareaRef.current?.focus()
                         }}
                       >
