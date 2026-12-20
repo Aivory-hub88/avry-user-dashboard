@@ -16,7 +16,7 @@ import { authedFetch } from './deployAuth'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend.aivory.id'
 
-export const PUSH_KINDS = ['approvals', 'runs', 'mentions'] as const
+export const PUSH_KINDS = ['approvals', 'runs', 'mentions', 'whatsapp'] as const
 export type PushKind = (typeof PUSH_KINDS)[number]
 
 export type PushFailure = 'denied' | 'unsupported' | 'timeout' | 'error'
@@ -30,6 +30,9 @@ export class PushError extends Error {
 
 const TOKEN_KEY = 'aivory_push_token'
 const KINDS_KEY = 'aivory_push_kinds'
+// Kinds saved before 'whatsapp' existed (no version) get it once, matching the backend's one-time backfill.
+const KINDS_VERSION_KEY = 'aivory_push_kinds_v'
+const KINDS_VERSION = '2'
 const TOKEN_TIMEOUT_MS = 20_000
 
 type Bridge = { invoke: (cmd: string, args?: unknown) => Promise<unknown> }
@@ -53,7 +56,10 @@ export function pushSupported(): boolean {
 export function storedKinds(): PushKind[] {
   try {
     const raw = JSON.parse(localStorage.getItem(KINDS_KEY) || 'null')
-    if (Array.isArray(raw)) return PUSH_KINDS.filter((k) => raw.includes(k))
+    if (Array.isArray(raw)) {
+      const legacy = raw.length > 0 && localStorage.getItem(KINDS_VERSION_KEY) !== KINDS_VERSION
+      return PUSH_KINDS.filter((k) => raw.includes(k) || (legacy && k === 'whatsapp'))
+    }
   } catch {
     /* fall through */
   }
@@ -119,6 +125,7 @@ export async function enablePush(kinds: PushKind[] = storedKinds()): Promise<voi
   await putDevice(token, environment, kinds)
   localStorage.setItem(TOKEN_KEY, token)
   localStorage.setItem(KINDS_KEY, JSON.stringify(kinds))
+  localStorage.setItem(KINDS_VERSION_KEY, KINDS_VERSION)
 }
 
 /** Change which kinds are sent, keeping the device registered. */
@@ -130,6 +137,7 @@ export async function setPushKinds(kinds: PushKind[]): Promise<void> {
   await putDevice(fresh, environment, kinds)
   localStorage.setItem(TOKEN_KEY, fresh)
   localStorage.setItem(KINDS_KEY, JSON.stringify(kinds))
+  localStorage.setItem(KINDS_VERSION_KEY, KINDS_VERSION)
 }
 
 /** Switch notifications off for this device. */
