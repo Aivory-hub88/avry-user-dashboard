@@ -18,6 +18,8 @@ import { useSettingsModal } from '@/contexts/SettingsModalContext';
 import CustomizeAgentModal from '@/components/agents/CustomizeAgentModal';
 import { AgentAvatar } from '@/components/office/AgentAvatar';
 import { groupByDepartment } from '@/lib/departments';
+import IosAgents, { type IosAgentRow } from '@/components/app/IosAgents';
+import { useIosApp } from '@/components/app/IosDock';
 
 const NoiseOverlay = () => (
   <>
@@ -686,6 +688,10 @@ function CreditsPill() {
 
 export default function AgentsPage() {
   const t = useTranslations('agents');
+  const ios = useIosApp();
+  const tNav = useTranslations('nav');
+  const tInt = useTranslations('integrations');
+  const credits = useCreditStatus();
   const [customizingAgent, setCustomizingAgent] = useState<{ title: string, agentType: TelegramAgentType } | null>(null);
   // "Kustomisasi {name}" reads as the agent's own first-name identity
   // everywhere else in the office (Console top bar, AgentRail header) — this
@@ -737,6 +743,46 @@ export default function AgentsPage() {
       .catch(() => {});
   }, []);
   const allAgents = [...AGENTS, ...dynamicAgents];
+
+  if (ios) {
+    const rows: IosAgentRow[] = groupByDepartment(allAgents as Array<{ agentType?: string }>)
+      .flatMap((group) => group.items)
+      .map((a) => {
+        const agent = a as any;
+        return {
+          agentType: agent.agentType,
+          name: agent.name ?? agent.title,
+          title: agent.titleKey ? t(agent.titleKey) : agent.title,
+          description: agent.descKey ? t(agent.descKey) : agent.description,
+          plan: agent.minTier === 'business' ? t('businessBadge') : agent.enterprise || agent.minTier ? t('enterpriseBadge') : null,
+        };
+      });
+    return (
+      <>
+        <IosAgents
+          title={tNav('agents')}
+          rows={rows}
+          deployments={deployments}
+          credits={credits ? (credits.unlimited ? t('creditsUnlimited') : t('creditsBalance', { balance: credits.balance ?? 0 })) : null}
+          labels={{
+            configure: t('configure'),
+            disconnect: tInt('disconnect'),
+            consoleDeployment: t('consoleDeployment'),
+            teams: 'Agent teams',
+            channel: { telegram: t('channelTelegram'), whatsapp: t('channelWhatsapp'), slack: t('channelSlack'), api: 'API' },
+          }}
+          onConfigure={(row) => setCustomizingAgent({ title: row.title, agentType: row.agentType as TelegramAgentType })}
+          onDisconnect={handleDisconnect}
+        />
+        <CustomizeAgentModal
+          isOpen={!!customizingAgent}
+          onClose={() => { setCustomizingAgent(null); refreshDeployments(); }}
+          agentName={customizingAgentFirstName}
+          agentType={customizingAgent?.agentType ?? null}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-white p-8 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">

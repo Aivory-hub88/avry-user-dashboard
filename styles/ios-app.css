@@ -494,3 +494,22 @@ html[data-app="ios"][data-kbd] [data-ios-composer] {
 }
 html[data-app="ios"][data-kbd] [data-ios-composer] input { flex: 1 1 0; min-width: 0; padding: 4px 12px; }
 html[data-app="ios"][data-kbd] [data-ios-composer] [data-ios-composer-actions] { display: contents; }
+
+/* One tone for every control, everywhere in the app (docs/IOS-UI-RULES.md). Website components tint their
+   buttons with the accent colour and wrap errors in pink boxes; inside the app they read as the one control
+   surface and plain text. */
+html[data-app="ios"] button[class*="bg-accent/"],
+html[data-app="ios"] a[class*="bg-accent/"] {
+  background: rgb(214 234 240 / 0.08) !important;
+  border-color: transparent !important;
+  color: #f3f5f5 !important;
+}
+html[data-app="ios"] div[class*="bg-red-500/10"],
+html[data-app="ios"] div[class*="bg-amber/10"],
+html[data-app="ios"] div[class*="bg-amber-warn/"] {
+  background: transparent !important;
+  border: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  color: #eea079 !important;
+}
