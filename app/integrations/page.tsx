@@ -10,6 +10,8 @@ import styles from './integrations.module.css'
 import type { AivoryApp, AivoryConnection, CreateConnectionPayload } from '@/types/integrations'
 import { useRouterContext } from '@/contexts/RouterContext'
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole'
+import IosIntegrations from '@/components/app/IosIntegrations'
+import { useIosApp } from '@/components/app/IosDock'
 
 // ── Helpers ──────────────────────────────────────────────
 
@@ -29,6 +31,10 @@ function relativeTime(iso: string | null): string {
 interface ProviderButtonProps {
   app: AivoryApp & { providerEnabled?: boolean }
   onPopupOpened?: (appId: string) => void
+  /** Replaces the website's button style (the iOS rows draw their own). */
+  className?: string
+  /** Replaces the default "Connect <app>" text. */
+  label?: string
 }
 
 async function readApiError(res: Response, fallback: string): Promise<string> {
@@ -41,7 +47,7 @@ async function readApiError(res: Response, fallback: string): Promise<string> {
   return `${fallback} (${res.status})`
 }
 
-function ProviderButton({ app, onPopupOpened }: ProviderButtonProps) {
+function ProviderButton({ app, onPopupOpened, className, label }: ProviderButtonProps) {
   const [loading, setLoading] = useState(false)
 
   const handleClick = async () => {
@@ -79,11 +85,11 @@ function ProviderButton({ app, onPopupOpened }: ProviderButtonProps) {
 
   return (
     <button
-      className={styles.providerBtn}
+      className={className ?? styles.providerBtn}
       onClick={handleClick}
       disabled={loading}
     >
-      {loading ? 'Connecting...' : (app.connectLabel ?? `Connect ${app.name}`)}
+      {loading ? 'Connecting...' : (label ?? app.connectLabel ?? `Connect ${app.name}`)}
     </button>
   )
 }
@@ -236,6 +242,7 @@ function StatusBadge({ status }: { status: AivoryConnection['status'] }) {
 type AppWithEnabled = AivoryApp & { providerEnabled?: boolean }
 
 function IntegrationsContent() {
+  const ios = useIosApp()
   const searchParams = useSearchParams()
   const [apps, setApps] = useState<AppWithEnabled[]>([])
   const [connections, setConnections] = useState<AivoryConnection[]>([])
@@ -428,6 +435,51 @@ function IntegrationsContent() {
   const connectedAppIds = new Set(
     connections.filter(c => c.status === 'connected').map(c => c.appId)
   )
+
+  const modals = (
+    <>
+      {connectingApp && (
+        <ConnectModal app={connectingApp} onClose={() => setConnectingApp(null)} onSaved={fetchConnections} />
+      )}
+      {reconnectTarget && (
+        <ConnectModal app={reconnectTarget.app} existingId={reconnectTarget.connId} onClose={() => setReconnectTarget(null)} onSaved={fetchConnections} />
+      )}
+    </>
+  )
+
+  if (ios) {
+    return (
+      <>
+        <IosIntegrations
+          title={t("title")}
+          labels={{
+            connected: t("connected"),
+            available: t("available"),
+            none: t("noIntegrations"),
+            loading: `${tCommon("loading")}...`,
+            reconnect: t("reconnect"),
+            revoke: t("revoke"),
+            connect: t("connect"),
+            addAnother: t("addAnother"),
+          }}
+          apps={apps}
+          connections={connections}
+          loadingApps={loadingApps}
+          loadingConns={loadingConns}
+          connectedAppIds={connectedAppIds}
+          feedback={feedback}
+          onDismissFeedback={() => setFeedback(null)}
+          onReconnect={handleReconnect}
+          onRevoke={handleRevoke}
+          onConnectManual={setConnectingApp}
+          renderOAuth={(app, className) => (
+            <ProviderButton app={app} onPopupOpened={startConnectionPolling} className={className} label={t("connect")} />
+          )}
+        />
+        {modals}
+      </>
+    )
+  }
 
   return (
     <div className={`${styles.page} font-manrope`}>
