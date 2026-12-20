@@ -517,3 +517,5 @@ html[data-app="ios"] div[class*="bg-amber-warn/"] {
 /* Horizontal strips (tab rows) scroll without a visible bar. */
 html[data-app="ios"] .ios-no-scrollbar { scrollbar-width: none; }
 html[data-app="ios"] .ios-no-scrollbar::-webkit-scrollbar { display: none; }
+/* Cold start: the website's full-screen "Loading your dashboard..." spinner never shows in the app. */
+html[data-app="ios"] [data-entry-loading] { display: none; }
