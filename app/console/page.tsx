@@ -208,6 +208,37 @@ export default function ConsolePage() {
   const chipsWrapRef = useRef<HTMLDivElement>(null)
   const ios = useIosApp()
   const [historyOpen, setHistoryOpen] = useState(false)
+
+  // iOS: drag from the left edge to open the history panel, like the Claude app.
+  useEffect(() => {
+    if (!ios) return
+    let start: { x: number; y: number } | null = null
+    const down = (e: TouchEvent) => {
+      const t = e.touches[0]
+      start = t.clientX <= 32 ? { x: t.clientX, y: t.clientY } : null
+    }
+    const move = (e: TouchEvent) => {
+      if (!start) return
+      const t = e.touches[0]
+      const dx = t.clientX - start.x
+      const dy = Math.abs(t.clientY - start.y)
+      if (dx > 56 && dx > dy * 1.5) {
+        start = null
+        setHistoryOpen(true)
+      } else if (dy > 40) start = null
+    }
+    const end = () => {
+      start = null
+    }
+    document.addEventListener("touchstart", down, { passive: true })
+    document.addEventListener("touchmove", move, { passive: true })
+    document.addEventListener("touchend", end, { passive: true })
+    return () => {
+      document.removeEventListener("touchstart", down)
+      document.removeEventListener("touchmove", move)
+      document.removeEventListener("touchend", end)
+    }
+  }, [ios])
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // "With AI" entry from the workspace empty-state: a draft prompt stashed in
