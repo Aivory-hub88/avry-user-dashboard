@@ -242,7 +242,7 @@ html[data-app="ios"] [data-console-messages] { padding: 6px 16px 0; padding-bott
 html[data-app="ios"] [data-console-messages] > div { max-width: none; width: 100%; }
 html[data-app="ios"] [data-console-messages] .mb-8 { margin-bottom: 14px; }
 html[data-app="ios"] [data-msg="user"] {
-  max-width: 78%;
+  max-width: 88%;
   padding: 11px 15px;
   border: 0;
   border-radius: 20px 20px 6px 20px;
@@ -251,6 +251,9 @@ html[data-app="ios"] [data-msg="user"] {
   line-height: 1.5;
 }
 html[data-app="ios"] [data-msg="ai"] { gap: 10px; }
+/* The hover-only action strip (copy, reply...) still takes ~148px of the row on a phone, squeezing the answer to a third of the screen. */
+html[data-app="ios"] [data-msg="ai"] > .group-hover\:opacity-100, html[data-app="ios"] [data-msg="ai"] > [class*="opacity-0"] { display: none; }
+html[data-app="ios"] [data-msg="ai"] > :nth-child(2) { max-width: none; }
 html[data-app="ios"] [data-msg="ai"] > :first-child { width: 32px !important; height: 32px !important; flex: none; }
 /* The Aivory "A" mark (no portrait) is a glyph, not a face: it sits at 18px, left-aligned with the text column above. */
 html[data-app="ios"] [data-msg="ai"] > :first-child:not(.overflow-hidden) { justify-content: flex-start; }

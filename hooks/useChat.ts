@@ -1,7 +1,7 @@
 'use client'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { isRoomThread } from '@/lib/agentThreads'
-import { getSessionId, clearSession, generateSessionId, saveSession, getRoomSessionId, saveRoomSessionId } from '@/lib/session'
+import { getSessionId, clearSession, generateSessionId, saveSession, getRoomSessionId, saveRoomSessionId, getLastAgent, saveLastAgent } from '@/lib/session'
 import { streamConsoleResponse, typewriterStream } from '@/lib/streaming'
 import { saveSessionMessages, loadSessionMessages, listSessions, getSession, deleteSession, ChatStorageError } from '@/lib/chatPersistence'
 import { normalizeAssistantText } from '@/lib/normalizeAssistantText'
@@ -218,11 +218,20 @@ export function useChat({
     if (restored.length > 0) setMessages(restored)
     // Restore which agent this thread belongs to — otherwise a refresh
     // always lands back on the Generalist regardless of what was selected.
-    setAgentTarget(restoredType)
+    // An agent picked on a thread that has no message yet is not stored with any thread; fall back
+    // to the agent that was last selected so a restart comes back to the same agent.
+    const inRoomThread = isRoomThread({ id: sid, agentType: restoredType, messages: restored })
+    setAgentTarget(restoredType ?? (restored.length === 0 && !inRoomThread ? getLastAgent() : null))
     setSessions(listSessions())
     // Only ever runs once, on mount — setAgentTarget is stable from context.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Remember the selected agent (after the restore above has read it).
+  useEffect(() => {
+    if (!currentSessionId || roomSessionId === currentSessionId) return
+    saveLastAgent(agentTarget)
+  }, [agentTarget, currentSessionId, roomSessionId])
 
   const handleSend = useCallback(async (text: string, atts: Attachment[]) => {
     if (!text.trim() && atts.length === 0) return
@@ -893,6 +902,9 @@ export function useChat({
     }
     const loaded = session.load(targetSessionId)
     const targetType = session.getAgentType(targetSessionId)
+    // The open thread is what the app comes back to after a restart. Without this the pointer
+    // stayed on whichever thread was created last (usually an empty General one).
+    saveSession(targetSessionId)
     setMessages(loaded)
     setCurrentSessionId(targetSessionId)
     if (isRoomThread({ id: targetSessionId, agentType: targetType, messages: loaded }, roomSessionId)) {

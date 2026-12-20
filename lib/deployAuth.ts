@@ -139,7 +139,28 @@ export function keepSessionFresh(minRemainingMs = 30 * 60_000): Promise<string |
   return keepAliveInFlight
 }
 
-export async function authedFetch(
+const inFlightGets = new Map<string, Promise<Response>>()
+
+/**
+ * Identical GETs issued at the same moment (the console mounts several hooks that each ask for
+ * credits or approvals) share one request; every caller gets its own clone of the response.
+ * On a weak connection this keeps the duplicates from queueing ahead of the calls that differ.
+ */
+export function authedFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const method = (init.method || 'GET').toUpperCase()
+  if (method !== 'GET' || init.signal || init.body || init.headers) return authedFetchOnce(input, init)
+  const pending = inFlightGets.get(input)
+  if (pending) return pending.then((r) => r.clone())
+  const p = authedFetchOnce(input, init)
+  inFlightGets.set(input, p)
+  const clear = () => {
+    if (inFlightGets.get(input) === p) inFlightGets.delete(input)
+  }
+  p.then(clear, clear)
+  return p.then((r) => r.clone())
+}
+
+async function authedFetchOnce(
   input: string,
   init: RequestInit = {}
 ): Promise<Response> {
