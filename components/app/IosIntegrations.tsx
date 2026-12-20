@@ -7,7 +7,7 @@
  */
 import Image from "next/image"
 import Link from "next/link"
-import { useState, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { asset } from "@/lib/asset"
 import { card } from "@/components/app/iosUi"
 import type { AivoryApp, AivoryConnection } from "@/types/integrations"
@@ -53,8 +53,7 @@ export interface IosIntegrationsProps {
 }
 
 export default function IosIntegrations(p: IosIntegrationsProps) {
-  // No window.confirm on iOS: Revoke asks again in place before it does anything.
-  const [confirming, setConfirming] = useState<string | null>(null)
+  // Revoke asks first via askConfirm (window.confirm does not work in the app); the page owns that.
   const action = "inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] text-[#f3f5f5] bg-[rgb(214_234_240/0.08)] active:opacity-70"
 
   return (
@@ -89,7 +88,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
             {p.connections.map((c) => {
               const app = p.apps.find((a) => a.id === c.appId)
               const who = c.authType === "oauth" && c.accountIdentifier ? c.accountIdentifier : c.displayName
-              const st = STATUS[c.status]
+              const st = STATUS[c.status] ?? STATUS.connected
               const reauth = c.status === "needs_reauth"
               return (
                 <div key={c.id} className="border-b py-3 last:border-b-0" style={{ borderColor: quiet }}>
@@ -105,13 +104,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
                     <button type="button" className={action} style={reauth ? { fontWeight: 600 } : undefined} onClick={() => p.onReconnect(c)}>
                       {reauth ? "Re-authenticate" : p.labels.reconnect}
                     </button>
-                    {confirming === c.id ? (
-                      <button type="button" className={action} style={{ color: "#eea079" }} onClick={() => { setConfirming(null); p.onRevoke(c) }}>
-                        Tap again to {p.labels.revoke.toLowerCase()}
-                      </button>
-                    ) : (
-                      <button type="button" className={action} onClick={() => setConfirming(c.id)}>{p.labels.revoke}</button>
-                    )}
+                    <button type="button" className={action} onClick={() => p.onRevoke(c)}>{p.labels.revoke}</button>
                   </div>
                 </div>
               )

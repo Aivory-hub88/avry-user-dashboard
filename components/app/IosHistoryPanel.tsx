@@ -108,7 +108,7 @@ export default function IosHistoryPanel({
   return (
     <div className="ios-panel" data-open={open || undefined} aria-hidden={!open}>
       <div className="ios-panel__scrim" onClick={close} />
-      <aside className="ios-panel__sheet" aria-label="Conversation history" onTouchStart={swipeStart} onTouchMove={swipeMove}>
+      <aside className="ios-panel__sheet" data-no-swipe="" aria-label="Conversation history" onTouchStart={swipeStart} onTouchMove={swipeMove}>
         <div className="flex flex-col gap-2 px-4 pb-2 pt-3">
           <input
             type="search"

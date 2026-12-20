@@ -10,6 +10,7 @@
  * node here is a <span>/<div>, never <p>/<h1-6> — see
  * [dashboard-global-main-heading-css-gotcha] memory for why.
  */
+import { askConfirm } from '@/lib/askConfirm'
 import { useEffect, useState } from "react"
 import { X, Pencil, Trash2, Check } from "lucide-react"
 import {
@@ -92,7 +93,7 @@ export function MemoryModal({ agentType, agentTitle, open, onClose }: MemoryModa
   }
 
   const remove = async (entry: MemoryEntry) => {
-    if (!confirm(`Forget "${entry.key}"? This can't be undone.`)) return
+    if (!(await askConfirm(`Forget "${entry.key}"? This can't be undone.`))) return
     setBusyKey(entry.key)
     try {
       await deleteMemory(entry)

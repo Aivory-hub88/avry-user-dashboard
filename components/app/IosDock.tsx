@@ -8,6 +8,7 @@
  * The glass itself lives in `styles/ios-app.css` (`.ios-dock`). Glyphs are the two-layer
  * solid icons from the design source (desktop/aivory-ios-design).
  */
+import { useIosSwipeNav } from "@/components/app/useIosSwipeNav"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useSyncExternalStore, type ReactNode } from "react"
@@ -128,6 +129,7 @@ function useKeyboardState(active: boolean) {
 export default function IosDock() {
   const ios = useIosApp()
   useKeyboardState(ios)
+  useIosSwipeNav(ios)
   // If the user switched notifications on here, register again: APNs may have issued a new token.
   useEffect(() => {
     if (ios) void refreshPushRegistration()

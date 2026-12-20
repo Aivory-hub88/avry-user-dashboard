@@ -1,4 +1,5 @@
 'use client'
+import { askConfirm } from '@/lib/askConfirm'
 import { asset } from "@/lib/asset";
 import { authedFetch } from "@/lib/deployAuth";
 
@@ -377,7 +378,7 @@ function IntegrationsContent() {
 
   // Revoke: OAuth connections use Express backend, manual use Next.js API
   const handleRevoke = async (conn: AivoryConnection) => {
-    if (!confirm(`Revoke "${conn.displayName}"? Workflows using this connection will stop working.`)) return
+    if (!(await askConfirm(`Revoke "${conn.displayName}"? Workflows using this connection will stop working.`, { yes: 'Revoke' }))) return
 
     try {
       if (conn.authType === 'oauth' && conn.oauthProvider) {
