@@ -30,6 +30,7 @@
  * Tailwind's font-size, colour and margin on those tags regardless of the
  * class on the element.
  */
+import { askConfirm } from '@/lib/askConfirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { getCredits, type CreditStatus } from '@/lib/agentProfiles'
@@ -252,7 +253,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
   }
 
   const handleDelete = async (run: ScheduledRun) => {
-    if (!window.confirm(t('scheduleRemoveConfirm', { name: run.name }))) return
+    if (!(await askConfirm(t('scheduleRemoveConfirm', { name: run.name })))) return
     setBusyId(run.id)
     setListError(null)
     try {

@@ -1,5 +1,6 @@
 'use client';
 
+import { askConfirm } from '@/lib/askConfirm'
 import GlassSwitch from '@/components/shared/GlassSwitch';
 import Image from 'next/image';
 import { ChevronDown, ChevronRight, Plug } from 'lucide-react';
@@ -7,6 +8,7 @@ import QRCode from 'react-qr-code';
 import { useTranslations } from 'next-intl';
 import CopySecretRow from '@/components/ui/CopySecretRow';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIosApp } from '@/components/app/IosDock';
 import {
   AgentProfile,
   getAgentProfile,
@@ -374,6 +376,8 @@ export default function CustomizeAgentModal({
   agentType: string | null;
 }) {
   const t = useTranslations('customizeAgent');
+  const tNav = useTranslations('nav');
+  const ios = useIosApp();
   const [tab, setTab] = useState<'identity' | 'integrations' | 'mcp' | 'skills' | 'schedules' | 'deploy'>('identity');
   const [fields, setFields] = useState<Record<FieldKey, string>>(EMPTY);
   const [hasProfile, setHasProfile] = useState(false);
@@ -825,7 +829,7 @@ export default function CustomizeAgentModal({
 
   const handleRevoke = async (conn: ConnectedApp) => {
     if (connectBusyId) return;
-    if (!confirm(t('revokeConfirm', { name: conn.displayName || conn.appName }))) return;
+    if (!(await askConfirm(t('revokeConfirm', { name: conn.displayName || conn.appName })))) return;
     setConnectBusyId(conn.appId);
     setConnectFeedback(null);
     try {
@@ -1026,7 +1030,7 @@ export default function CustomizeAgentModal({
 
   const handleDeleteMcpServer = async (id: string, name: string) => {
     if (mcpBusyId) return;
-    if (!window.confirm(t('mcpRemoveConfirm', { name }))) return;
+    if (!(await askConfirm(t('mcpRemoveConfirm', { name })))) return;
     setMcpBusyId(id);
     setMcpListError(null);
     try {
@@ -1107,7 +1111,7 @@ export default function CustomizeAgentModal({
 
   const handleReset = async () => {
     if (!agentType || saving) return;
-    if (!window.confirm(t('resetConfirm'))) return;
+    if (!(await askConfirm(t('resetConfirm')))) return;
     setSaving(true);
     setError(null);
     try {
@@ -1123,22 +1127,36 @@ export default function CustomizeAgentModal({
   };
 
   return (
-    <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div
+      className={ios ? 'fixed inset-0 z-50 flex bg-[#0e1315]' : 'glass-scrim fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm'}
+      onClick={ios ? undefined : onClose}
+    >
       <div
-        className="glass-panel bg-[#242424] border border-white/10 rounded-[24px] w-full max-w-lg shadow-2xl relative flex flex-col max-h-[88vh]"
+        className={ios
+          ? 'relative flex h-full w-full flex-col'
+          : 'glass-panel bg-[#242424] border border-white/10 rounded-[24px] w-full max-w-lg shadow-2xl relative flex flex-col max-h-[88vh]'}
         style={MINT_THEME}
         onClick={(e) => e.stopPropagation()}
+        data-ios-screen={ios ? '' : undefined}
+        data-no-swipe=""
       >
-        <div className="px-8 pt-8 pb-4 shrink-0">
-          <button onClick={onClose} className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-          <h3 style={{ fontSize: 20, fontWeight: 300, color: '#fff', margin: '0 0 8px', lineHeight: 1.3 }}>
+        <div className={ios ? 'shrink-0 px-5 pb-2' : 'px-8 pt-8 pb-4 shrink-0'} style={ios ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 6px)' } : undefined}>
+          {ios ? (
+            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              {tNav('agents')}
+            </button>
+          ) : (
+            <button onClick={onClose} className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+          <h3 style={{ fontSize: ios ? 24 : 20, fontWeight: 300, color: '#fff', margin: '0 0 8px', lineHeight: 1.3, letterSpacing: ios ? '-0.02em' : undefined }}>
             {t('title', { name: agentName ?? '' })}
           </h3>
-          <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, margin: '0 0 16px' }}>
+          <p style={{ fontSize: 13, color: ios ? '#9aabb1' : 'rgba(255,255,255,0.6)', lineHeight: 1.5, margin: '0 0 12px' }}>
             {tab === 'identity' && t('descIdentity')}
             {tab === 'integrations' && t('descIntegrations')}
             {tab === 'mcp' && t('descMcp')}
@@ -1146,13 +1164,15 @@ export default function CustomizeAgentModal({
             {tab === 'schedules' && t('descSchedules')}
             {tab === 'deploy' && t('descDeploy')}
           </p>
-          <div className="flex items-center gap-1 border-b border-white/[0.06] -mb-4">
+          <div className={ios ? 'flex items-center gap-1.5 overflow-x-auto pb-1 ios-no-scrollbar' : 'flex items-center gap-1 border-b border-white/[0.06] -mb-4'}>
             {(['identity', 'integrations', 'mcp', 'skills', 'schedules', 'deploy'] as const).map((tabKey) => (
               <button
                 key={tabKey}
                 type="button"
                 onClick={() => setTab(tabKey)}
-                className={`px-3.5 py-2.5 text-[12.5px] font-medium transition-colors border-b-2 -mb-px ${
+                className={ios
+                  ? `min-h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] ${tabKey === 'mcp' ? '' : 'capitalize'} ${tab === tabKey ? 'bg-[rgb(214_234_240/0.08)] font-medium text-[#f3f5f5]' : 'text-[#9aabb1]'}`
+                  : `px-3.5 py-2.5 text-[12.5px] font-medium transition-colors border-b-2 -mb-px ${
                   tabKey === 'mcp' ? '' : 'capitalize'
                 } ${
                   tab === tabKey
@@ -1166,7 +1186,7 @@ export default function CustomizeAgentModal({
           </div>
         </div>
 
-        <div className="px-8 overflow-y-auto flex-1 space-y-4 py-5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+        <div className={`${ios ? 'px-5' : 'px-8'} overflow-y-auto flex-1 space-y-4 py-5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent`}>
           {tab === 'identity' && (
             loading ? (
               <div className="py-10 text-center text-white/40 text-[13px]">{t('loadingIdentity')}</div>
@@ -2386,7 +2406,10 @@ export default function CustomizeAgentModal({
         </div>
 
         {tab === 'identity' && (
-        <div className="px-8 py-6 shrink-0 border-t border-white/[0.06]">
+        <div
+          className={ios ? 'shrink-0 px-5 pt-3' : 'px-8 py-6 shrink-0 border-t border-white/[0.06]'}
+          style={ios ? { paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' } : undefined}
+        >
           {error && (
             <div className="mb-3 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
               {error}

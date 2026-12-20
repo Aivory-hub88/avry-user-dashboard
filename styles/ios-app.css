@@ -513,3 +513,17 @@ html[data-app="ios"] div[class*="bg-amber-warn/"] {
   padding-right: 0 !important;
   color: #eea079 !important;
 }
+
+/* Horizontal strips (tab rows) scroll without a visible bar. */
+html[data-app="ios"] .ios-no-scrollbar { scrollbar-width: none; }
+html[data-app="ios"] .ios-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Website badges inside full-screen sheets: no uppercase labels, no outlined pills, no tinted cards. */
+html[data-app="ios"] [data-ios-screen] .uppercase { text-transform: none; letter-spacing: 0; }
+html[data-app="ios"] [data-ios-screen] span.uppercase[class*="border"] { border: 0; padding: 0; font-size: 12px; color: #9aabb1; }
+html[data-app="ios"] [data-ios-screen] .uppercase[class*="text-accent"] { color: #9aabb1; }
+html[data-app="ios"] [data-ios-screen] .uppercase[class*="text-accent"] > span[class*="bg-accent"] { display: none; }
+html[data-app="ios"] [data-ios-screen] div[class*="bg-accent/["] {
+  background: rgb(214 234 240 / 0.05) !important;
+  border-color: rgb(214 234 240 / 0.09) !important;
+}

@@ -1,5 +1,6 @@
 'use client'
 
+import { askConfirm } from '@/lib/askConfirm'
 import { useCallback, useEffect, useState } from 'react'
 import {
   Passkey,
@@ -66,7 +67,7 @@ export function PasskeysSection() {
   }
 
   const remove = async (p: Passkey) => {
-    if (!window.confirm(`Remove "${p.name}"? You will no longer be able to sign in with it.`)) return
+    if (!(await askConfirm(`Remove "${p.name}"? You will no longer be able to sign in with it.`))) return
     setBusy(true)
     setNotice(null)
     try {
