@@ -1184,6 +1184,7 @@ export default function ConsolePage() {
                         replyPreview={m.replyPreview}
                         onReply={() => setReplyTo({ id: m.id, role: m.role, content: m.content, agentName: displayAgentName })}
                         approval={m.pendingApproval ? {
+                          id: m.pendingApproval.id,
                           toolName: m.pendingApproval.tool_name,
                           riskTier: m.pendingApproval.risk_tier,
                           outcome: m.approvalOutcome,

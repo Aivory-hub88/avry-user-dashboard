@@ -187,3 +187,43 @@ export function toolkitIconPath(toolName: string): string | null {
   const slug = toolName.split('__')[0].replace(/^composio-/, '')
   return APP_CATALOG.find((app) => app.id === slug)?.iconPath || null
 }
+
+
+export interface ApprovalSummary {
+  title: string
+  /** What the person is agreeing to, as label/value pairs. Empty when the arguments say nothing readable. */
+  rows: { label: string; value: string }[]
+}
+
+function asText(v: unknown): string {
+  if (Array.isArray(v)) return v.filter((x) => typeof x === 'string' && x).join(', ')
+  return typeof v === 'string' ? v : ''
+}
+
+const MAIL_TITLES: Record<string, string> = {
+  request_send_confirmation: 'Send an email',
+  send_mail: 'Send an email',
+  reply_mail: 'Send a reply',
+  forward_mail: 'Forward an email',
+}
+
+/**
+ * What an approval card says. Mail sends read as a sentence the person can act on (who gets what)
+ * instead of the tool's internal name; every other tool keeps "Toolkit — action".
+ */
+export function summarizeApproval(toolName: string, args?: Record<string, unknown> | null): ApprovalSummary {
+  const action = toolName.includes('__') ? toolName.split('__').pop()! : toolName
+  const mailTitle = /mail/i.test(toolName) ? MAIL_TITLES[action] : undefined
+  if (!mailTitle) return { title: describeTool(toolName), rows: [] }
+  const a = args ?? {}
+  const rows: ApprovalSummary['rows'] = []
+  const to = asText(a.to)
+  const subject = asText(a.subject)
+  const body = asText(a.text) || asText(a.body)
+  if (to) rows.push({ label: 'To', value: to })
+  const cc = asText(a.cc)
+  if (cc) rows.push({ label: 'Cc', value: cc })
+  if (subject) rows.push({ label: 'Subject', value: subject })
+  if (body) rows.push({ label: 'Message', value: body.length > 280 ? `${body.slice(0, 280)}…` : body })
+  return { title: mailTitle, rows }
+}

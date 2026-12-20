@@ -8,9 +8,12 @@
  * the decision itself is made by `useChat().decideApproval`.
  */
 
-import { describeTool } from '@/lib/agentApprovals'
+import { useEffect, useState } from 'react'
+import { listPendingApprovals, summarizeApproval } from '@/lib/agentApprovals'
 
 export interface ApprovalCardProps {
+  /** The approval's id: used to look up its arguments (recipient, subject…) for the card. */
+  id?: string
   toolName: string
   riskTier: string
   outcome?: 'approved' | 'denied' | null
@@ -20,8 +23,21 @@ export interface ApprovalCardProps {
   onDeny: () => void
 }
 
-export default function ApprovalCard({ toolName, riskTier, outcome, busy, error, onApprove, onDeny }: ApprovalCardProps) {
-  const what = describeTool(toolName)
+export default function ApprovalCard({ id, toolName, riskTier, outcome, busy, error, onApprove, onDeny }: ApprovalCardProps) {
+  const [args, setArgs] = useState<Record<string, unknown> | null>(null)
+  useEffect(() => {
+    if (!id || outcome) return
+    let cancelled = false
+    listPendingApprovals()
+      .then((all) => {
+        if (!cancelled) setArgs(all.find((a) => a.id === id)?.arguments ?? null)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [id, outcome])
+  const { title: what, rows } = summarizeApproval(toolName, args)
 
   if (outcome) {
     return (
@@ -39,6 +55,16 @@ export default function ApprovalCard({ toolName, riskTier, outcome, busy, error,
       aria-label={`Approval needed: ${what}`}
     >
       <p className="m-0 text-[15px] leading-snug text-[#f3f5f5]">{what}</p>
+      {rows.length > 0 && (
+        <dl className="m-0 mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
+          {rows.map((r) => (
+            <div key={r.label} className="contents">
+              <dt className="text-[#9aabb1]">{r.label}</dt>
+              <dd className="m-0 min-w-0 break-words text-[#f3f5f5] [&]:line-clamp-4">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {riskTier === 'irreversible' && (
         <p className="m-0 mt-1 text-[13px] text-[#9aabb1]">This action can&apos;t be undone once it runs.</p>
       )}
