@@ -52,6 +52,7 @@ import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { stopTask } from "@/components/office/MissionTimeline"
 import { NotificationCard } from "@/components/office/NotificationCard"
 import { FloatingNotifications, useIncomingNotifications } from "@/components/office/FloatingNotifications"
+import { ContactSendApprovals } from "@/components/office/ContactSendApprovals"
 import { MemoryModal } from "@/components/office/MemoryModal"
 import { useWorkspaceAwareness } from "@/hooks/useWorkspaceAwareness"
 import { CHANNEL_ICON, relativeTime, formatBadgeCount } from "@/lib/officeRows"
@@ -372,6 +373,7 @@ export default function AgentRail({
 
       <div className="flex-1 overflow-y-auto px-[14px] py-[14px]">
         <ElsewhereSection items={elsewhere} onOpenAgent={onOpenAgent} onOpenThread={onOpenThread} />
+        {agentTarget !== null && <ContactSendApprovals agentType={agentTarget} />}
         {/* Console itself isn't approval-gated, but an approval whose
             `_agent_type` is missing (an older Cerveau) is grouped under this
             same `null` key rather than a made-up bucket no row reads — see
