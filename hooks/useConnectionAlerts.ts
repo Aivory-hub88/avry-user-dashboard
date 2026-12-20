@@ -10,6 +10,7 @@
  * alert must never break the rail.
  */
 import { useEffect, useMemo, useState } from 'react'
+import { afterFirstPaint } from '@/lib/afterFirstPaint'
 import { credentialDaysLeft, listAllTenantMcpServers, type TenantMcpServer } from '@/lib/tenantMcpServers'
 
 const POLL_MS = 10 * 60_000
@@ -50,11 +51,15 @@ export function useConnectionAlerts(): { alertsByAgent: Record<string, Connectio
           if (!cancelled) setAlerts(connectionAlertsFrom(servers))
         })
         .catch(() => {})
-    load()
-    const t = setInterval(load, POLL_MS)
+    let t: ReturnType<typeof setInterval> | undefined
+    const cancelDefer = afterFirstPaint(() => {
+      load()
+      t = setInterval(load, POLL_MS)
+    })
     return () => {
       cancelled = true
-      clearInterval(t)
+      cancelDefer()
+      if (t) clearInterval(t)
     }
   }, [])
 
