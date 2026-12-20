@@ -26,21 +26,25 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { listScheduledRuns, type ScheduledRun } from '@/lib/tenantScheduledRuns'
+import { afterFirstPaint } from '@/lib/afterFirstPaint'
 
 export function useScheduleAlerts(): { failedByAgent: Record<string, ScheduledRun[]> } {
   const [failed, setFailed] = useState<ScheduledRun[]>([])
 
   useEffect(() => {
     let cancelled = false
-    listScheduledRuns()
-      .then(({ runs }) => {
-        if (!cancelled) setFailed(runs.filter((r) => r.status === 'failed'))
-      })
-      .catch(() => {
-        // Deliberately swallowed — see the module doc.
-      })
+    const cancelDefer = afterFirstPaint(() => {
+      listScheduledRuns()
+        .then(({ runs }) => {
+          if (!cancelled) setFailed(runs.filter((r) => r.status === 'failed'))
+        })
+        .catch(() => {
+          // Deliberately swallowed — see the module doc.
+        })
+    })
     return () => {
       cancelled = true
+      cancelDefer()
     }
   }, [])
 
