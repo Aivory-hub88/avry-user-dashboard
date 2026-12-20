@@ -68,7 +68,7 @@ function Pill({ children, tone }: { children: React.ReactNode; tone?: "warn" | "
   )
 }
 
-const card = "ios-glass rounded-[18px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e]"
+const card = "ios-glass rounded-[18px] border border-[rgb(214_234_240/0.14)]"
 
 function Row({ avatar, title, sub, right, onClick }: { avatar: React.ReactNode; title: string; sub: string; right: React.ReactNode; onClick?: () => void }) {
   const Tag = onClick ? "button" : "div"
@@ -118,12 +118,12 @@ function Approvals() {
   if (error) return <Empty title="Can’t load your Inbox" text="Nothing was approved or denied. Check your connection and try again." action={{ label: "Try again", run: refetch }} />
   if (total === 0 || !current) return <Empty title="Nothing waiting" text="When an agent needs a decision from you, it shows up here." />
 
-  const decide = async (decision: "approve" | "deny") => {
+  const decide = async (target: PendingApproval, decision: "approve" | "deny") => {
     setBusy(decision)
     setFailed(null)
     try {
-      await resolve(current, decision)
-      setPickId(null)
+      await resolve(target, decision)
+      if (target.id === current.id) setPickId(null)
     } catch {
       setFailed("That didn’t go through, so nothing was sent. Check your connection and try again.")
     } finally {
@@ -144,7 +144,7 @@ function Approvals() {
           </span>
           <Pill>{describeTool(current.tool_name)}</Pill>
         </div>
-        {text && <p className="m-0 rounded-xl bg-[#0e1315] px-3.5 py-3 text-[14px] leading-relaxed text-[rgb(235_243_245/0.74)]">{text}</p>}
+        {text && <p className="m-0 rounded-xl bg-white/[0.04] px-3.5 py-3 text-[14px] leading-relaxed text-[rgb(235_243_245/0.82)]">{text}</p>}
         {to && (
           <div className="flex items-center gap-2 text-xs text-[#9aabb1]">
             {icon && (
@@ -164,7 +164,7 @@ function Approvals() {
             type="button"
             aria-label="Reject"
             disabled={busy !== null}
-            onClick={() => decide("deny")}
+            onClick={() => decide(current, "deny")}
             className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl border border-[rgb(214_234_240/0.09)] bg-[#1c262a] text-[rgb(235_243_245/0.74)] active:scale-[0.96] disabled:opacity-50"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -174,7 +174,7 @@ function Approvals() {
           <button
             type="button"
             disabled={busy !== null}
-            onClick={() => decide("approve")}
+            onClick={() => decide(current, "approve")}
             className="flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-2xl text-[15px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_8px_20px_rgb(71_103_115/0.32)] active:scale-[0.98] disabled:opacity-60"
             style={{ background: "radial-gradient(circle at 80% 85%, #c4562a 0%, rgb(196 86 42 / 0) 62%), radial-gradient(circle at 20% 15%, #4f717c 0%, #213c45 64%)" }}
           >
@@ -189,19 +189,43 @@ function Approvals() {
       {rest.length > 0 && (
         <div className={`${card} px-4`}>
           {rest.map((a) => (
-            <Row
-              key={a.id}
-              onClick={() => setPickId(a.id)}
-              avatar={
+            <div key={a.id} className="flex items-center gap-2 border-b border-[rgb(214_234_240/0.09)] py-[13px] last:border-b-0">
+              <button
+                type="button"
+                onClick={() => setPickId(a.id)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              >
                 <span className="relative h-9 w-9 flex-none">
                   <AgentAvatar type={a._agent_type} size={36} />
                   <Badge tool={a.tool_name} />
                 </span>
-              }
-              title={describeTool(a.tool_name)}
-              sub={`${nameOf(a._agent_type)} · ${ago(a.requested_at)}`}
-              right={<Pill>Review</Pill>}
-            />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{describeTool(a.tool_name)}</span>
+                  <span className="block truncate text-xs text-[#9aabb1]">{`${nameOf(a._agent_type)} · ${ago(a.requested_at)}`}</span>
+                </span>
+              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={`Reject ${describeTool(a.tool_name)}`}
+                  disabled={busy !== null}
+                  onClick={() => void decide(a, "deny")}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white/75 active:scale-[0.96] disabled:opacity-50"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => void decide(a, "approve")}
+                  className="h-9 rounded-xl bg-white/90 px-3 text-xs font-semibold text-black active:scale-[0.96] disabled:opacity-50"
+                >
+                  Approve
+                </button>
+              </div>
+            </div>
           ))}
         </div>
       )}

@@ -50,7 +50,7 @@ export default function ApprovalCard({ id, toolName, riskTier, outcome, busy, er
   // Flat, one tone: the question, one quiet line when it cannot be undone, then two equal buttons.
   return (
     <div
-      className="mt-3 rounded-2xl border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] p-4"
+      className="ios-glass mt-3 rounded-2xl border border-[rgb(214_234_240/0.14)] bg-[rgb(24_32_36/0.58)] p-4 backdrop-blur-xl shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_12px_32px_-12px_rgb(0_0_0/0.45)]"
       role="group"
       aria-label={`Approval needed: ${what}`}
     >
