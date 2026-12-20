@@ -12,6 +12,7 @@ import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, Screen, Tile } from "@/components/app/iosUi"
 import NewRoomDialog from "@/components/workspace/NewRoomDialog"
 import ErrorNote from "@/components/shared/ErrorNote"
+import { readCached, writeCached } from "@/lib/swrCache"
 import { useOpenAtBottom } from "@/hooks/useOpenAtBottom"
 import { useDiscussionResource } from "@/hooks/useDiscussionResource"
 import { AGENT_ROSTER } from "@/lib/agentRoster"
@@ -45,7 +46,7 @@ function Body({ text }: { text: string }) {
 }
 
 function Conversation({ room }: { room: Room }) {
-  const timeline = useDiscussionResource<{ messages: TimelineMessage[]; tasks: SpaceAgentTask[] }>(`/api/workspace/${room.id}/timeline`)
+  const timeline = useDiscussionResource<{ messages: TimelineMessage[]; tasks: SpaceAgentTask[] }>(`/api/workspace/${room.id}/timeline`, { cache: true })
   const [members, setMembers] = useState<{ agents: { type: string }[] } | null>(null)
   const [draft, setDraft] = useState("")
   const [pending, setPending] = useState<Pending[]>([])
@@ -189,7 +190,8 @@ function Conversation({ room }: { room: Room }) {
 
 export default function IosRooms() {
   const router = useRouter()
-  const [rooms, setRooms] = useState<Room[] | null>(null)
+  // Drawn from the last list at once, then reconciled: nothing appears or moves when the fetch lands.
+  const [rooms, setRooms] = useState<Room[] | null>(() => readCached<Room[]>("ios-rooms"))
   const [failed, setFailed] = useState(false)
   const [pick, setPick] = useState<string | null>(null)
   const [teams, setTeams] = useState<TeamSummary[]>([])
@@ -201,7 +203,9 @@ export default function IosRooms() {
     try {
       const r = await authedFetch("/api/workspace/rooms", { cache: "no-store" })
       if (!r.ok) throw new Error(String(r.status))
-      setRooms(((await r.json()) as { rooms: Room[] }).rooms)
+      const next = ((await r.json()) as { rooms: Room[] }).rooms
+      writeCached("ios-rooms", next)
+      setRooms(next)
       setFailed(false)
     } catch {
       setFailed(true)

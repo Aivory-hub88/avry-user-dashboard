@@ -6,6 +6,7 @@
  * the deal screen; people carry a call button. Reads the same data as the web CRM (`crmApi`).
  */
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { readCached, writeCached } from "@/lib/swrCache"
 import { Initials, RoundButton, Row, Screen, Tile, CallIcon, card, money } from "@/components/app/iosUi"
 import { STAGE_LABEL, crmHref } from "@/components/crm/crmUi"
 import { crmApi, type Activity, type Company, type Contact, type Deal } from "@/lib/crmClient"
@@ -41,9 +42,9 @@ function quiet(deal: Deal, last: Map<string, string>): string {
 
 export default function IosCrm() {
   const [tab, setTab] = useState<Tab>("deals")
-  const [deals, setDeals] = useState<Deal[] | null>(null)
-  const [companies, setCompanies] = useState<Company[] | null>(null)
-  const [contacts, setContacts] = useState<Contact[] | null>(null)
+  const [deals, setDeals] = useState<Deal[] | null>(() => readCached<Deal[]>("ios-crm-deals"))
+  const [companies, setCompanies] = useState<Company[] | null>(() => readCached<Company[]>("ios-crm-companies"))
+  const [contacts, setContacts] = useState<Contact[] | null>(() => readCached<Contact[]>("ios-crm-contacts"))
   const [activities, setActivities] = useState<Activity[]>([])
   const [failed, setFailed] = useState(false)
   const [searching, setSearching] = useState(false)
@@ -61,6 +62,9 @@ export default function IosCrm() {
         crmApi.contacts.list(),
         crmApi.activities.list().catch(() => [] as Activity[]),
       ])
+      writeCached("ios-crm-deals", d)
+      writeCached("ios-crm-companies", c)
+      writeCached("ios-crm-contacts", p)
       setDeals(d)
       setCompanies(c)
       setContacts(p)
