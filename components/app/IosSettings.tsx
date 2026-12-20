@@ -29,17 +29,15 @@ const LANGUAGES = [
   { id: "id", label: "Bahasa Indonesia" },
 ] as const
 
-/** The web menu's pages that have no tab in the dock. They open as the website's own pages inside the app. */
+/**
+ * The web menu's pages that have no tab in the dock. Workflows, Automation Templates, Diagnostics,
+ * Blueprint and Roadmap are left out on purpose: they are for the Mac app and the website only.
+ */
 const MORE = [
   { href: "/overview", label: "Overview" },
   { href: "/agents", label: "Agents" },
-  { href: "/workflows", label: "Workflows" },
-  { href: "/templates", label: "Automation Templates" },
   { href: "/integrations", label: "Integrations" },
   { href: "/logs", label: "Execution Logs" },
-  { href: "/diagnostics", label: "Diagnostics" },
-  { href: "/blueprint", label: "Blueprint" },
-  { href: "/roadmap", label: "Roadmap" },
 ]
 
 const KIND_LABELS: Record<PushKind, string> = {

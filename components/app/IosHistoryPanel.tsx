@@ -8,7 +8,7 @@
  * the panel itself, so the content follows the Claude app's: history first, nothing else.
  */
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, ago, useAccount } from "@/components/app/iosUi"
 import type { ChatSession } from "@/hooks/useChat"
@@ -89,10 +89,26 @@ export default function IosHistoryPanel({
     onClose()
   }
 
+  // Swipe left on the panel to close it.
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const swipeStart = (e: React.TouchEvent) => {
+    swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+  }
+  const swipeMove = (e: React.TouchEvent) => {
+    const s = swipe.current
+    if (!s) return
+    const dx = e.touches[0].clientX - s.x
+    const dy = Math.abs(e.touches[0].clientY - s.y)
+    if (dx < -56 && -dx > dy * 1.5) {
+      swipe.current = null
+      close()
+    }
+  }
+
   return (
     <div className="ios-panel" data-open={open || undefined} aria-hidden={!open}>
       <div className="ios-panel__scrim" onClick={close} />
-      <aside className="ios-panel__sheet" aria-label="Conversation history">
+      <aside className="ios-panel__sheet" aria-label="Conversation history" onTouchStart={swipeStart} onTouchMove={swipeMove}>
         <div className="flex flex-col gap-2 px-4 pb-2 pt-3">
           <input
             type="search"
