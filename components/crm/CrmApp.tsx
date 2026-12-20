@@ -16,6 +16,7 @@ import { AddButton, AddNoteLine, useAddForm } from "@/components/crm/AddForm"
 import AgentAccess from "@/components/crm/AgentAccess"
 import WhatsappIcon from "@/components/crm/WhatsappIcon"
 import WhatsappSettings from "@/components/crm/WhatsappSettings"
+import WhatsappOutbound from "@/components/crm/WhatsappOutbound"
 import { useWhatsappStatus } from "@/lib/whatsappClient"
 import ActivityFeed from "@/components/crm/ActivityFeed"
 import CrmWelcome, { SetupChecklist } from "@/components/crm/CrmWelcome"
@@ -481,6 +482,7 @@ export default function CrmApp() {
       {waOpen && (
         <Drawer title="WhatsApp" onClose={() => setWaOpen(false)}>
           <WhatsappSettings status={wa.status} onChanged={wa.refresh} />
+          {wa.status && <div className="mt-5"><WhatsappOutbound /></div>}
         </Drawer>
       )}
       {importOpen && companies && <ImportDialog companies={companies} contacts={contacts ?? []} onClose={() => setImportOpen(false)} onImported={() => void load()} />}
