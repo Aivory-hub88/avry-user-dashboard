@@ -212,7 +212,21 @@
       "description": "Deploy and manage automation workflows generated from your blueprints.",
       "viewWorkflows": "View Workflows"
     },
-    "recentActivity": "Recent Activity"
+    "recentActivity": "Recent Activity",
+    "ios": {
+      "scoreOf": "Score {score}/100",
+      "notStarted": "Not started",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "noBlueprint": "No blueprint yet",
+      "workflowsLine": "{active} active · {total} total",
+      "recent": "Recent activity",
+      "noActivity": "No recent activity yet",
+      "openConsole": "Open Console",
+      "loading": "Loading…",
+      "loadError": "Couldn't load your overview.",
+      "retry": "Try again"
+    }
   },
   "blueprint": {
     "title": "Transformation Blueprint",

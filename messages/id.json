@@ -212,7 +212,21 @@
       "description": "Kelola dan jalankan alur kerja otomasi yang dihasilkan dari cetak biru Anda.",
       "viewWorkflows": "Lihat Alur Kerja"
     },
-    "recentActivity": "Aktivitas Terbaru"
+    "recentActivity": "Aktivitas Terbaru",
+    "ios": {
+      "scoreOf": "Skor {score}/100",
+      "notStarted": "Belum dimulai",
+      "inProgress": "Sedang berjalan",
+      "completed": "Selesai",
+      "noBlueprint": "Belum ada blueprint",
+      "workflowsLine": "{active} aktif · {total} total",
+      "recent": "Aktivitas terbaru",
+      "noActivity": "Belum ada aktivitas",
+      "openConsole": "Buka Console",
+      "loading": "Memuat…",
+      "loadError": "Ringkasan belum bisa dimuat.",
+      "retry": "Coba lagi"
+    }
   },
   "blueprint": {
     "title": "Cetak Biru Transformasi",
