@@ -11,7 +11,7 @@
  *
  * Requirements: 8.1, 8.4
  */
-import { claimLegacyKey } from './userScopedStorage'
+import { claimLegacyKey, scopedKey } from './userScopedStorage'
 
 const SESSION_STORAGE_KEY_BASE = 'console_session_id';
 
@@ -122,5 +122,28 @@ export function saveRoomSessionId(sessionId: string): void {
     localStorage.setItem(claimLegacyKey(ROOM_SESSION_KEY_BASE), sessionId)
   } catch (error) {
     console.warn('Failed to save room session to localStorage:', error)
+  }
+}
+
+const LAST_AGENT_KEY_BASE = 'console_last_agent'
+
+/** The agent last selected in Console (null = Aivory Console). Per user, like the thread pointer. */
+export function getLastAgent(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return localStorage.getItem(scopedKey(LAST_AGENT_KEY_BASE)) || null
+  } catch {
+    return null
+  }
+}
+
+export function saveLastAgent(agent: string | null): void {
+  if (typeof window === 'undefined') return
+  try {
+    const key = scopedKey(LAST_AGENT_KEY_BASE)
+    if (agent) localStorage.setItem(key, agent)
+    else localStorage.removeItem(key)
+  } catch {
+    // Storage unavailable: the agent is simply not remembered.
   }
 }
