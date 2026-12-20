@@ -23,6 +23,7 @@ import { useAgenticStream } from "@/hooks/useAgenticStream"
 import { useIntentRouter } from "@/hooks/useIntentRouter"
 import { useFileUpload } from "@/hooks/useFileUpload"
 import { useAgentMention } from "@/hooks/useAgentMention"
+import { useOpenAtBottom } from "@/hooks/useOpenAtBottom"
 import { useChat } from "@/hooks/useChat"
 import { pickDirectThread } from "@/lib/agentThreads"
 import { useNotificationFeed } from "@/hooks/useNotificationFeed"
@@ -324,82 +325,14 @@ export default function ConsolePage() {
   } = useNotificationFeed({ sessionsByAgent, currentSessionId, excludeApprovalIds: inlineApprovalIds })
   // The conversation rests on its last message: opening a thread, coming back to the app, a new
   // reply and every streamed chunk land at the bottom, unless the person has scrolled up to read.
-  const stickToBottom = useRef(true)
+  // One rule shared with Rooms (hooks/useOpenAtBottom.ts, docs/IOS-UI-RULES.md rule 7).
   const hasMessages = messages.length > 0
-  // Where our own last scroll landed. Its scroll event can arrive after the content has grown again,
-  // when the gap looks large; that is not the person scrolling up, so it must not end the sticking.
-  const autoScrollTop = useRef<number | null>(null)
-  const scrollToEnd = useCallback((el: HTMLElement) => {
-    el.scrollTop = el.scrollHeight
-    autoScrollTop.current = el.scrollTop
-  }, [])
-  const jumpToBottom = useCallback(() => {
-    requestAnimationFrame(() => {
-      const el = scrollContainerRef.current
-      if (el) scrollToEnd(el)
-    })
-  }, [scrollToEnd])
-  // Only a finger or wheel on the thread can end the sticking. The scrolls the system makes on its own
-  // (the keyboard opening after the focus call, the composer resizing, content settling) used to be
-  // mistaken for "the person scrolled up", which left a freshly opened conversation above its last message.
-  const lastGesture = useRef(0)
+  const { stick: stickToBottom, pin: jumpToBottom, resume: followNewest } = useOpenAtBottom(scrollContainerRef, currentSessionId, hasMessages)
   useEffect(() => {
-    const el = scrollContainerRef.current
-    if (!el) return
-    const mark = () => {
-      lastGesture.current = Date.now()
-    }
-    const onScroll = () => {
-      if (autoScrollTop.current !== null && Math.abs(el.scrollTop - autoScrollTop.current) < 1) return
-      // A gesture plus its momentum; anything else is not the person scrolling.
-      if (Date.now() - lastGesture.current > 1500) return
-      stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
-    }
-    el.addEventListener("touchstart", mark, { passive: true })
-    el.addEventListener("touchmove", mark, { passive: true })
-    el.addEventListener("wheel", mark, { passive: true })
-    el.addEventListener("scroll", onScroll, { passive: true })
-    return () => {
-      el.removeEventListener("touchstart", mark)
-      el.removeEventListener("touchmove", mark)
-      el.removeEventListener("wheel", mark)
-      el.removeEventListener("scroll", onScroll)
-    }
-  }, [hasMessages])
-  // Opening any conversation (agent grid, switcher, history, restart) rests on its last message, and
-  // stays there while the screen settles: the pending gesture is cleared so nothing can unstick it.
-  useEffect(() => {
-    lastGesture.current = 0
-    stickToBottom.current = true
-    jumpToBottom()
-  }, [currentSessionId, hasMessages, jumpToBottom])
-  // Content that settles after the jump (markdown, images, fonts) or a screen that changes size
-  // (keyboard, rotation, the composer growing) used to leave the last message under the composer.
-  useEffect(() => {
-    const el = scrollContainerRef.current
-    if (!el || typeof ResizeObserver === "undefined") return
-    const follow = () => {
-      if (stickToBottom.current) scrollToEnd(el)
-    }
-    const ro = new ResizeObserver(follow)
-    ro.observe(el)
-    if (el.firstElementChild) ro.observe(el.firstElementChild)
-    return () => ro.disconnect()
-  }, [hasMessages, currentSessionId, scrollToEnd])
-  useEffect(() => {
-    if (messages[messages.length - 1]?.role === "user") stickToBottom.current = true
-    if (stickToBottom.current) jumpToBottom()
-  }, [messages, jumpToBottom])
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        stickToBottom.current = true
-        jumpToBottom()
-      }
-    }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
-  }, [jumpToBottom])
+    // Sending puts the reader back at the end; a streamed reply follows only while they are there.
+    if (messages[messages.length - 1]?.role === "user") followNewest()
+    else if (stickToBottom.current) jumpToBottom()
+  }, [messages, stickToBottom, jumpToBottom, followNewest])
   const { byAgentType: activeRunsByAgentType } = useActiveRuns()
   const {
     stuck: stuckTasks,
@@ -737,7 +670,8 @@ export default function ConsolePage() {
     (key) => PREBUILT_AGENTS.find((a) => a.type === key)?.name ?? key,
   )
 
-  const openAgentFromMissionControl = (type: string | null) => {
+  // Returns true when it went back into a conversation the agent already had.
+  const openAgentFromMissionControl = (type: string | null): boolean => {
     setShowMissionControl(false)
     // Only a thread the agent OWNS: sessionsByAgent also lists Room and Console
     // threads under every agent that spoke in them, and the newest of those is
@@ -746,10 +680,11 @@ export default function ConsolePage() {
     if (own) {
       switchSession(own.id)
       setAgentTarget(type)
-    } else {
-      startDirectChat()
-      setAgentTarget(type)
+      return true
     }
+    startDirectChat()
+    setAgentTarget(type)
+    return false
   }
 
   const changeChatMode = (mode: ConsoleChatMode) => {
@@ -918,8 +853,9 @@ export default function ConsolePage() {
                         onClick={() => {
                           // Back into the conversation this agent already has (or a new one if it has none),
                           // the same rule the agent switcher uses; only setAgentTarget left a fresh empty thread.
-                          openAgentFromMissionControl(c.type)
-                          textareaRef.current?.focus()
+                          // The keyboard only comes up for a fresh conversation. Over an existing one it would
+                          // cover the last message the thread is about to rest on.
+                          if (!openAgentFromMissionControl(c.type)) textareaRef.current?.focus()
                         }}
                       >
                         <AgentAvatar type={c.type} size={64} />

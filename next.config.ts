@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
     };
     return config;
   },
+  // /dashboard itself has no page: it used to render the app chrome around an empty body for a moment
+  // and then redirect on the client, which the iOS app showed as a flash (back bar and dock, no content)
+  // on every launch. Redirect on the server instead, before any HTML is sent.
+  async redirects() {
+    return [{ source: "/", destination: "/console", permanent: false }];
+  },
   turbopack: {
     resolveAlias: {
       yjs: "./node_modules/yjs",

@@ -32,6 +32,7 @@ import ApprovalArguments from "@/components/room/ApprovalArguments"
 import ProjectTimeline from "@/components/timeline/ProjectTimeline"
 import WorkspaceDatabase from "@/components/workspace/WorkspaceDatabase"
 import WorkspaceInbox from "@/components/workspace/WorkspaceInbox"
+import { useOpenAtBottom } from "@/hooks/useOpenAtBottom"
 import { useDiscussionResource } from "@/hooks/useDiscussionResource"
 import { useSelfId } from "@/hooks/useSelfId"
 import { useWorkspaceAwareness } from "@/hooks/useWorkspaceAwareness"
@@ -141,10 +142,10 @@ export default function RoomView({
     }
   }
   const scrollRef = useRef<HTMLDivElement | null>(null)
-  const endRef = useRef<HTMLDivElement | null>(null)
   const pickerRef = useRef<HTMLInputElement | null>(null)
   const uploadedRef = useRef(new Map<string, MessageAttachment[]>())
-  const stickToBottom = useRef(true)
+  // A room opens on its newest message and follows new ones until the reader scrolls up (hooks/useOpenAtBottom.ts).
+  const { resume: followNewest } = useOpenAtBottom(scrollRef, roomId)
 
   const { attachments, setAttachments, isDragging, handleFileSelect } = useFileUpload(
     useCallback((_t: "error" | "success", msg: string) => setNotice(msg), []),
@@ -238,16 +239,6 @@ export default function RoomView({
     setPending((p) => p.filter((x) => x.status === "failed" || !bodies.has(x.body)))
   }, [messages, selfId, pending.length])
 
-  // Keep the view pinned to the newest message unless the reader scrolled up.
-  useEffect(() => {
-    if (stickToBottom.current) endRef.current?.scrollIntoView({ block: "end" })
-  }, [messages.length, pending.length, taskRows.length])
-
-  const onScroll = () => {
-    const el = scrollRef.current
-    if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
-  }
-
   const post = useCallback(
     async (p: Pending) => {
       try {
@@ -294,7 +285,7 @@ export default function RoomView({
         ? { id: replyTo.message.id, kind: replyTo.isAgent ? "agent" : "user", authorId: replyTo.message.author.memberId, name: replyTo.name, agentType: replyTo.message.author.agentType ?? null, body: replyTo.message.body }
         : null,
     }
-    stickToBottom.current = true
+    followNewest()
     setPending((cur) => [...cur, p])
     setReplyTo(null)
     void post(p)
@@ -424,7 +415,7 @@ export default function RoomView({
           <RoomNotes roomId={roomId} canWrite={canWrite} initialNoteId={search.get("note")} />
         ) : (
         <div className="flex min-w-0 flex-1 flex-col">
-          <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-8 py-8">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-8 py-8">
             <div className="mx-auto flex max-w-[800px] flex-col">
               {loading && (
                 <div className="space-y-6" aria-hidden="true">
@@ -564,7 +555,6 @@ export default function RoomView({
                   </div>
                 )
               })}
-              <div ref={endRef} />
             </div>
           </div>
 
