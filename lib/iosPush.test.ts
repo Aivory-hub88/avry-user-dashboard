@@ -150,3 +150,13 @@ describe('iosPush', () => {
     expect(pushEnabled()).toBe(true)
   })
 })
+
+describe('pushOpenPath', () => {
+  it('follows in-app paths only', async () => {
+    const { pushOpenPath } = await import('./iosPush')
+    expect(pushOpenPath({ url: '/inbox' })).toBe('/inbox')
+    expect(pushOpenPath({ url: '//evil.com' })).toBeNull()
+    expect(pushOpenPath({ url: 'https://evil.com' })).toBeNull()
+    expect(pushOpenPath(null)).toBeNull()
+  })
+})

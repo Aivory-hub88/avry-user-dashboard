@@ -10,10 +10,10 @@
  */
 import { useIosSwipeNav } from "@/components/app/useIosSwipeNav"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
-import { refreshPushRegistration } from "@/lib/iosPush"
+import { pushOpenPath, refreshPushRegistration } from "@/lib/iosPush"
 
 type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
 
@@ -134,6 +134,17 @@ export default function IosDock() {
   useEffect(() => {
     if (ios) void refreshPushRegistration()
   }, [ios])
+  // A tapped notification (approvals open the Inbox): the shell reports its `url`.
+  const router = useRouter()
+  useEffect(() => {
+    if (!ios) return
+    const onOpen = (e: Event) => {
+      const path = pushOpenPath((e as CustomEvent).detail)
+      if (path) router.push(path)
+    }
+    window.addEventListener("aivory-push-open", onOpen)
+    return () => window.removeEventListener("aivory-push-open", onOpen)
+  }, [ios, router])
   const pathname = usePathname() ?? ""
   if (!ios) return null
 

@@ -548,3 +548,23 @@ html[data-app="ios"] textarea,
 html[data-app="ios"] select {
   font-size: 16px !important;
 }
+
+/* Rooms composer: one row at rest (field + send), same height as the Console bar, so it never grows a second line.
+   With the keyboard up the page already sits on it, so the wrapper's bottom padding goes. */
+html[data-app="ios"] [data-ios-composer-wrap] { padding-bottom: 8px; }
+html[data-app="ios"][data-kbd] [data-ios-composer-wrap] { padding-bottom: 0; }
+html[data-app="ios"][data-kbd] [data-ios-composer] { padding: 6px 6px 6px 16px; border-radius: 999px; }
+
+/* Bottom sheet (room members): flat, over everything, dock included. */
+.ios-sheet { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; justify-content: flex-end; }
+.ios-sheet__scrim { position: absolute; inset: 0; border: 0; background: rgb(0 0 0 / 0.55); }
+.ios-sheet__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 80dvh;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid rgb(214 234 240 / 0.09);
+  background: #0e1315;
+}
