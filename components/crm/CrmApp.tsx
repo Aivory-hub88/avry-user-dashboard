@@ -482,7 +482,7 @@ export default function CrmApp() {
       {waOpen && (
         <Drawer title="WhatsApp" onClose={() => setWaOpen(false)}>
           <WhatsappSettings status={wa.status} onChanged={wa.refresh} />
-          {wa.status && <div className="mt-5"><WhatsappOutbound /></div>}
+          {wa.status?.connected && wa.status.mode === "aivory" && <div className="mt-5"><WhatsappOutbound /></div>}
         </Drawer>
       )}
       {importOpen && companies && <ImportDialog companies={companies} contacts={contacts ?? []} onClose={() => setImportOpen(false)} onImported={() => void load()} />}
