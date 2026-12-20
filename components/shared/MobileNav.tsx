@@ -7,8 +7,10 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu } from "lucide-react"
+import { ChevronLeft, Menu } from "lucide-react"
+import { useIosApp } from "@/components/app/IosDock"
 import { asset } from "@/lib/asset"
 
 type MobileNav = { open: boolean; setOpen: (open: boolean) => void }
@@ -16,7 +18,9 @@ const Ctx = createContext<MobileNav>({ open: false, setOpen: () => {} })
 
 export function MobileNavProvider({ children }: { children: ReactNode }) {
   const [open, setOpenState] = useState(false)
-  const setOpen = useCallback((o: boolean) => setOpenState(o), [])
+  // The iOS app has no web sidebar: its places are the dock and Settings. The drawer must never open there.
+  const ios = useIosApp()
+  const setOpen = useCallback((o: boolean) => setOpenState(o && !ios), [ios])
 
   // Close on navigation (also covers links outside the nav, e.g. the profile menu).
   const pathname = usePathname()
@@ -46,8 +50,24 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
 
 export const useMobileNav = () => useContext(Ctx)
 
+/** Dock tabs draw their own headers; every other page in the iOS app is reached from Settings. */
+const DOCK_ROUTES = ["/console", "/inbox", "/crm", "/workspace", "/settings"]
+
 export function MobileTopBar() {
   const { open, setOpen } = useMobileNav()
+  const ios = useIosApp()
+  const pathname = usePathname()
+  if (ios) {
+    if (DOCK_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null
+    return (
+      <div data-mobile-topbar className="flex shrink-0 items-center px-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
+        <Link href="/settings" className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: "none" }}>
+          <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+          Settings
+        </Link>
+      </div>
+    )
+  }
   return (
     <div data-mobile-topbar className="flex h-12 shrink-0 items-center gap-2 border-b border-white/5 bg-[var(--bg-elevated)] px-2 md:hidden">
       <button
