@@ -11,11 +11,19 @@ import GlassSwitch from "@/components/shared/GlassSwitch"
 import ErrorNote from "@/components/shared/ErrorNote"
 import { Button, fieldClass } from "@/components/requests/requestUi"
 import { waApi, type WaAgentOption } from "@/lib/whatsappClient"
-import { outboundApi, windowState, type OutboundContact } from "@/lib/whatsappOutboundClient"
+import { outboundApi, type LogEntry, type OutboundContact } from "@/lib/whatsappOutboundClient"
+
+const LOG_LABEL: Record<string, string> = { sent: "Sent", rejected: "Refused", failed: "Failed", approval_requested: "Awaiting approval", approval_rejected: "You declined" }
+const LOG_TONE: Record<string, string> = {
+  sent: "bg-emerald-400/15 text-emerald-200",
+  rejected: "bg-rose-400/15 text-rose-200",
+  failed: "bg-rose-400/15 text-rose-200",
+  approval_requested: "bg-sky-400/15 text-sky-200",
+}
 
 function ContactRow({ c, onRemove, busy }: { c: OutboundContact; onRemove: () => void; busy: boolean }) {
   const [confirm, setConfirm] = useState(false)
-  const win = windowState(c.window_open_until)
+  const open = c.window_open
   return (
     <li className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
       <div className="min-w-0 flex-1">
@@ -25,8 +33,8 @@ function ContactRow({ c, onRemove, busy }: { c: OutboundContact; onRemove: () =>
       {c.opted_out ? (
         <span className="rounded-full bg-rose-400/15 px-2 py-0.5 text-[11px] text-rose-200">Opted out</span>
       ) : (
-        <span className={`rounded-full px-2 py-0.5 text-[11px] ${win === "open" ? "bg-emerald-400/15 text-emerald-200" : "bg-white/[0.06] text-white/55"}`}>
-          {win === "open" ? "24h window open" : "Window closed"}
+        <span className={`rounded-full px-2 py-0.5 text-[11px] ${open ? "bg-emerald-400/15 text-emerald-200" : "bg-white/[0.06] text-white/55"}`}>
+          {open ? "24h window open" : "Window closed"}
         </span>
       )}
       {confirm ? (
@@ -46,10 +54,11 @@ function ContactRow({ c, onRemove, busy }: { c: OutboundContact; onRemove: () =>
 export default function WhatsappOutbound() {
   const [contacts, setContacts] = useState<OutboundContact[] | null>(null)
   const [agents, setAgents] = useState<WaAgentOption[]>([])
-  // The backend can't tell us the saved value of a switch, so only a switch set in this visit has a known state.
-  const [agentOn, setAgentOn] = useState<Record<string, boolean>>({})
+  const [agentOn, setAgentOn] = useState<Record<string, boolean> | null>(null)
+  const [log, setLog] = useState<LogEntry[] | null>(null)
+  const [logFailed, setLogFailed] = useState(false)
   const [canPause, setCanPause] = useState(false)
-  const [paused, setPaused] = useState<boolean | null>(null)
+  const [paused, setPaused] = useState<{ paused: boolean; reason: string | null } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState("")
@@ -70,6 +79,9 @@ export default function WhatsappOutbound() {
       setError(e.message)
     })
     waApi.settings().then((s) => setAgents(s.agents), () => undefined)
+    outboundApi.agents().then(setAgentOn, () => setAgentOn({}))
+    outboundApi.log().then(setLog, () => setLogFailed(true))
+    outboundApi.state().then((st) => setPaused({ paused: st.paused, reason: st.reason }), () => undefined)
     outboundApi.canPause().then(setCanPause, () => undefined)
   }, [])
 
@@ -92,6 +104,7 @@ export default function WhatsappOutbound() {
       <div className="text-[12px] leading-relaxed text-white/55">
         An agent can only message a contact you added here, and only after you approve the exact text. Messages go out from Aivory’s WhatsApp number. Off for every agent until you switch it on.
       </div>
+      {paused?.paused && <ErrorNote>Sending to contacts is paused by Aivory{paused.reason ? ` (${paused.reason})` : ""}. Approvals will be refused until it resumes.</ErrorNote>}
       {error && <ErrorNote>{error}</ErrorNote>}
 
       <div className="text-[11px] uppercase tracking-wide text-white/40">Contacts</div>
@@ -140,49 +153,53 @@ export default function WhatsappOutbound() {
 
       <div className="text-[11px] uppercase tracking-wide text-white/40">Agents</div>
       <ul className="space-y-1.5">
-        {agents.map((a) => {
-          const known = a.type in agentOn
-          return (
-            <li key={a.type} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[12.5px] text-white/90">{a.name} · {a.title}</div>
-                {!known && <div className="text-[11px] text-white/40">Current setting can’t be shown yet. Use the switch to set it.</div>}
-              </div>
-              <GlassSwitch
-                size="sm"
-                checked={agentOn[a.type] === true}
-                disabled={busy}
-                aria-label={`Let ${a.name} message contacts`}
-                onChange={(next) =>
-                  void run(async () => {
-                    setAgentOn((m) => ({ ...m, [a.type]: next }))
-                    try {
-                      const saved = await outboundApi.setAgent(a.type, next)
-                      setAgentOn((m) => ({ ...m, [a.type]: saved }))
-                    } catch (e) {
-                      setAgentOn((m) => { const { [a.type]: _drop, ...rest } = m; return rest })
-                      throw e
-                    }
-                  })
-                }
-              />
-            </li>
-          )
-        })}
+        {agents.map((a) => (
+          <li key={a.type} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
+            <div className="min-w-0 flex-1 truncate text-[12.5px] text-white/90">{a.name} · {a.title}</div>
+            <GlassSwitch
+              size="sm"
+              checked={agentOn?.[a.type] === true}
+              disabled={busy || agentOn === null}
+              aria-label={`Let ${a.name} message contacts`}
+              onChange={(next) =>
+                void run(async () => {
+                  const saved = await outboundApi.setAgent(a.type, next)
+                  setAgentOn((m) => ({ ...(m ?? {}), [a.type]: saved }))
+                })
+              }
+            />
+          </li>
+        ))}
       </ul>
 
       <div className="text-[11px] uppercase tracking-wide text-white/40">Send history</div>
-      <div className="text-[12px] text-white/45">Not available yet. Sends and refusals are recorded on the server, but there is no way to read them from here.</div>
+      {logFailed ? (
+        <div className="text-[12px] text-white/45">Could not load the history. Try again later.</div>
+      ) : log === null ? (
+        <div className="h-12 animate-pulse rounded-xl bg-white/[0.03]" />
+      ) : log.length === 0 ? (
+        <div className="text-[12px] text-white/45">Nothing yet. Sends and refusals will show here, without the message text.</div>
+      ) : (
+        <ul className="space-y-1">
+          {log.map((e) => (
+            <li key={e.id} className="flex items-center gap-2 text-[11.5px] text-white/60">
+              <span className={`shrink-0 rounded-full px-2 py-0.5 ${LOG_TONE[e.status] ?? "bg-white/[0.06] text-white/55"}`}>{LOG_LABEL[e.status] ?? e.status}</span>
+              <span className="min-w-0 flex-1 truncate">{e.contact_name ?? "Deleted contact"}{e.code ? ` · ${e.code}` : ""}</span>
+              <span className="shrink-0 text-white/35">{new Date(e.created_at).toLocaleString()}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {canPause && (
         <div className="space-y-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.05] px-3 py-3">
           <div className="text-[12.5px] text-white/90">Kill switch (staff)</div>
           <div className="text-[11.5px] leading-relaxed text-white/60">
-            Stops agent messages to contacts for every account on the shared number, until resumed. Replies inside a chat are not affected. {paused === null ? "Current state can’t be shown yet." : paused ? "Outbound is paused." : "Outbound is running."}
+            Stops agent messages to contacts for every account on the shared number, until resumed. Replies inside a chat are not affected. {paused === null ? "" : paused.paused ? "Outbound is paused." : "Outbound is running."}
           </div>
           <div className="flex gap-2">
-            <Button disabled={busy} onClick={() => void run(async () => { await outboundApi.setPaused(true, "Paused from the dashboard"); setPaused(true) })}>Pause all outbound</Button>
-            <Button disabled={busy} onClick={() => void run(async () => { await outboundApi.setPaused(false); setPaused(false) })}>Resume</Button>
+            <Button disabled={busy} onClick={() => void run(async () => { await outboundApi.setPaused(true, "Paused from the dashboard"); setPaused({ paused: true, reason: "Paused from the dashboard" }) })}>Pause all outbound</Button>
+            <Button disabled={busy} onClick={() => void run(async () => { await outboundApi.setPaused(false); setPaused({ paused: false, reason: null }) })}>Resume</Button>
           </div>
         </div>
       )}

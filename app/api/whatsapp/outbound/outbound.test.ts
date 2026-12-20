@@ -86,3 +86,20 @@ describe("whatsapp outbound proxies", () => {
     expect((await pause(req("PUT", { paused: true }))).status).toBe(503)
   })
 })
+
+import { GET as listAgents } from "./agents/route"
+import { GET as readLog } from "./log/route"
+import { GET as readState } from "./state/route"
+
+describe("whatsapp outbound read proxies", () => {
+  it("reads agent switches, state and log with the user's JWT", async () => {
+    reply.body = { agents: { leads_qualifier: true } }
+    expect((await (await listAgents(req("GET"))).json()).agents.leads_qualifier).toBe(true)
+    reply.body = { paused: true, reason: "quality", at: null }
+    expect((await (await readState(req("GET"))).json()).paused).toBe(true)
+    reply.body = { entries: [] }
+    await readLog(new NextRequest("http://x.test/dashboard/api/whatsapp/outbound/log?limit=9999"))
+    expect(calls.map((c) => c.url.replace(/^.*\/api\/v1/, ""))).toEqual(["/whatsapp/outbound/agents", "/whatsapp/outbound/state", "/whatsapp/outbound/log?limit=200"])
+    expect(calls.every((c) => (c.init.headers as Record<string, string>).Authorization === "Bearer jwt-1")).toBe(true)
+  })
+})
