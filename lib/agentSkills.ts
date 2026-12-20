@@ -23,11 +23,23 @@ export interface AgentSkill {
   origin: 'workspace' | 'open-skills' | 'plugin' | 'bundle' | string
 }
 
+/**
+ * Skills that belong to the agent engine itself, not to what the user's agent can do for them.
+ * The runtime lists them next to the real ones; they name the engine ("zeroclaw-docs") or are
+ * per-turn plumbing ("conversational-gate"), so they never reach the screen.
+ */
+const INTERNAL_SKILLS = new Set(['conversational-gate', 'zeroclaw-docs'])
+
+export function isUserFacingSkill(skill: Pick<AgentSkill, 'name' | 'description'>): boolean {
+  if (INTERNAL_SKILLS.has(skill.name)) return false
+  return !/zeroclaw/i.test(`${skill.name} ${skill.description ?? ''}`)
+}
+
 export async function listAgentSkills(agentType: string): Promise<AgentSkill[]> {
   const res = await authedFetch(
     `${BACKEND_URL}/api/v1/agent-skills?agent_type=${encodeURIComponent(agentType)}`,
   )
   if (!res.ok) throw new Error(`Failed to load skills (${res.status})`)
   const data = await res.json()
-  return Array.isArray(data.skills) ? data.skills : []
+  return Array.isArray(data.skills) ? (data.skills as AgentSkill[]).filter(isUserFacingSkill) : []
 }
