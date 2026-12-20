@@ -13,12 +13,16 @@ import styles from "./overview.module.css"
 import { useRouterContext } from '@/contexts/RouterContext'
 import { ContinuedFromConsole } from '@/components/routing/ContinuedFromConsole'
 import { useIsFreeAccount } from '@/hooks/usePlanAccess'
+import IosOverview from "@/components/app/IosOverview"
+import { useIosApp } from "@/components/app/IosDock"
 
 export default function DashboardPage() {
+  const ios = useIosApp()
   const isFree = useIsFreeAccount()
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const t = useTranslations("dashboard")
+  const ti = useTranslations("dashboard.ios")
   const locale = useLocale()
 
   const { pendingContext, clearPendingContext } = useRouterContext()
@@ -52,6 +56,39 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDashboardData()
   }, [])
+
+  if (ios) {
+    const dg = data?.diagnostic
+    const diagnosticLine = !dg
+      ? ""
+      : dg.status === "completed"
+      ? [ti("completed"), dg.score != null ? ti("scoreOf", { score: dg.score }) : null].filter(Boolean).join(" · ")
+      : dg.status === "in_progress"
+      ? ti("inProgress")
+      : ti("notStarted")
+    return (
+      <IosOverview
+        title={t("title")}
+        state={loading ? "loading" : data ? "ready" : "error"}
+        data={data}
+        onRetry={fetchDashboardData}
+        s={{
+          diagnostic: t("diagnosticsCard.title"),
+          blueprint: t("blueprintCard.title"),
+          workflows: t("workflowsCard.title"),
+          recent: ti("recent"),
+          noActivity: ti("noActivity"),
+          openConsole: ti("openConsole"),
+          loading: ti("loading"),
+          loadError: ti("loadError"),
+          retry: ti("retry"),
+          diagnosticLine,
+          blueprintLine: data ? (data.blueprint.status === "none" ? ti("noBlueprint") : [data.blueprint.name, data.blueprint.version].filter(Boolean).join(" ") || data.blueprint.status) : "",
+          workflowsLine: data ? ti("workflowsLine", { active: data.workflows.active, total: data.workflows.total }) : "",
+        }}
+      />
+    )
+  }
 
   if (loading) {
     return <LoadingState />

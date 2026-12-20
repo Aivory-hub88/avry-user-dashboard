@@ -6,10 +6,13 @@ import { useLocale, useTranslations } from "next-intl"
 import { formatDuration, formatWhen, type ActivityFeed, type ActivityItem } from "@/lib/activity"
 import { loadActivity } from "@/lib/activityClient"
 import styles from "./logs.module.css"
+import IosLogs from "@/components/app/IosLogs"
+import { useIosApp } from "@/components/app/IosDock"
 
 type Filter = "all" | ActivityItem["kind"]
 
 export default function LogsPage() {
+  const ios = useIosApp()
   const t = useTranslations("executionLogs")
   const locale = useLocale()
   const [feed, setFeed] = useState<ActivityFeed | null>(null)
@@ -35,6 +38,33 @@ export default function LogsPage() {
   }, [load])
 
   const items = (feed?.items ?? []).filter((i) => filter === "all" || i.kind === filter)
+
+  if (ios) {
+    return (
+      <IosLogs
+        title={t("title")}
+        locale={locale}
+        loading={loading}
+        failed={failed}
+        items={items}
+        filter={filter}
+        onFilter={setFilter}
+        onRefresh={load}
+        notice={feed && feed.unavailable > 0 ? t("incomplete", { count: feed.unavailable }) : null}
+        t={{
+          refresh: t("refresh"),
+          loading: t("loading"),
+          loadError: t("loadError"),
+          noLogs: t("noLogs"),
+          retention: t("retention"),
+          unknownWorkflow: t("unknownWorkflow"),
+          filters: { all: t("filter.all"), run: t("filter.run"), approval: t("filter.approval") },
+          kind: { run: t("kind.run"), approval: t("kind.approval") },
+          state: (status) => t(`state.${status}`),
+        }}
+      />
+    )
+  }
 
   return (
     <div className={`${styles.page} font-manrope`}>
