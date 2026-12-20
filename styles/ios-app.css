@@ -527,3 +527,6 @@ html[data-app="ios"] [data-ios-screen] div[class*="bg-accent/["] {
   background: rgb(214 234 240 / 0.05) !important;
   border-color: rgb(214 234 240 / 0.09) !important;
 }
+
+/* Cold start: the website's full-screen "Loading your dashboard..." spinner never shows in the app. */
+html[data-app="ios"] [data-entry-loading] { display: none; }

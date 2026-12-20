@@ -62,7 +62,13 @@ export function DashboardEntryGate({ children }: DashboardEntryGateProps) {
 
   // `loading` (SSR + pre-resolution): neutral full-screen loading state, no
   // dashboard content or user data (Req 3.6).
-  return <LoadingState />
+  // Marked so the iOS app hides it: access is decided from the local session in one tick, and the
+  // app shows its own background instead of a 'Loading your dashboard...' flash on every launch.
+  return (
+    <div data-entry-loading>
+      <LoadingState />
+    </div>
+  )
 }
 
 export default DashboardEntryGate

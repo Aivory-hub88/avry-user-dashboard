@@ -1,5 +1,5 @@
 'use client'
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { isRoomThread } from '@/lib/agentThreads'
 import { getSessionId, clearSession, generateSessionId, saveSession, getRoomSessionId, saveRoomSessionId, getLastAgent, saveLastAgent } from '@/lib/session'
 import { streamConsoleResponse, typewriterStream } from '@/lib/streaming'
@@ -196,8 +196,9 @@ export function useChat({
     abortRef.current?.abort()
   }, [])
 
-  // Session init
-  useEffect(() => {
+  // Session init. A layout effect: it runs before the first paint, so the thread that was open comes
+  // back instead of one frame of the empty 'new chat' screen (it only reads local storage).
+  useLayoutEffect(() => {
     const sid = getSessionId() || generateSessionId()
     saveSession(sid)
     // Standard fetch-on-mount / sync-from-prop / hydrate-after-mount pattern
