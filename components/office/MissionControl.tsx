@@ -322,7 +322,7 @@ export default function MissionControl({
                     <button
                       onClick={() => actOnRow(r.id, "Doing")}
                       disabled={!!wsBusy}
-                      className="rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-black hover:bg-white/90 disabled:opacity-50"
+                      className="rounded-full border border-white/[0.14] bg-white/[0.12] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-white/[0.18] disabled:opacity-50"
                     >
                       {wsBusy === r.id ? "…" : "Approve → Doing"}
                     </button>

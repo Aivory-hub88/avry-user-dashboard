@@ -2125,13 +2125,13 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .workflowsLayout {
-  --g-fill: linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.04));
-  --g-fill-soft: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
-  --g-fill-hover: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
-  --g-tint: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 42%, transparent), color-mix(in srgb, var(--color-accent) 16%, transparent));
-  --g-border: rgba(255,255,255,0.13);
-  --g-border-hi: rgba(255,255,255,0.24);
-  --g-edge: inset 0 1px 0 rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2);
+  --g-fill: rgba(255,255,255,0.05);
+  --g-fill-soft: rgba(255,255,255,0.03);
+  --g-fill-hover: rgba(255,255,255,0.10);
+  --g-tint: rgba(255,255,255,0.12);
+  --g-border: rgba(255,255,255,0.08);
+  --g-border-hi: rgba(255,255,255,0.16);
+  --g-edge: none;
   --g-ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;

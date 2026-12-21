@@ -260,7 +260,7 @@ export default function ProjectRequestPage() {
                       disabled={!editable}
                       onClick={() => edit("priority", p)}
                       className={`rounded-full px-3 py-1 text-[12px] transition-colors duration-150 ${
-                        req.priority === p ? "bg-white text-black" : "text-white/45 enabled:hover:text-white/75"
+                        req.priority === p ? "bg-white/[0.12] font-medium text-white" : "text-white/45 enabled:hover:text-white/75"
                       }`}
                     >
                       {PRIORITY_LABEL[p]}

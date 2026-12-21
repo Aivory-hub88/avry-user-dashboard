@@ -169,7 +169,7 @@ function FloatingCard({
           <div className="flex flex-wrap items-center gap-1.5">
             {item.kind === "approval" && onResolveApproval && (
               <>
-                <button type="button" disabled={busy !== null} onClick={() => void decide(item.approval, "approve")} className={`${pill} bg-white/90 font-semibold text-black hover:bg-white`}>
+                <button type="button" disabled={busy !== null} onClick={() => void decide(item.approval, "approve")} className={`${pill} border border-white/[0.14] bg-white/[0.12] font-semibold text-white hover:bg-white/[0.18]`}>
                   {busy === "approve" ? "Approving…" : "Approve"}
                 </button>
                 <button type="button" disabled={busy !== null} onClick={() => void decide(item.approval, "deny")} className={`${pill} border border-white/10 text-white/70 hover:bg-white/[0.06]`}>

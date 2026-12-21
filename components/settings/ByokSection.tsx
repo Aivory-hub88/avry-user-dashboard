@@ -328,7 +328,7 @@ export function ByokSection() {
                         ) : (
                           <button
                             onClick={() => openEditor(p.id)}
-                            className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-medium text-black transition-[transform,background-color] duration-150 hover:bg-white/90 active:scale-[0.97] motion-reduce:transition-none"
+                            className="rounded-lg border border-white/[0.14] bg-white/[0.12] px-3.5 py-2 text-[13px] font-medium text-white transition-[transform,background-color] duration-150 hover:bg-white/[0.18] active:scale-[0.97] motion-reduce:transition-none"
                           >
                             Add key
                           </button>
@@ -442,7 +442,7 @@ export function ByokSection() {
                             <button
                               type="submit"
                               disabled={busy !== null || !canSubmit(p.id)}
-                              className="rounded-lg bg-white px-4 py-2 text-[13px] font-medium text-black transition-[transform,background-color,opacity] duration-150 hover:bg-white/90 active:scale-[0.97] disabled:opacity-40 disabled:hover:bg-white disabled:active:scale-100 motion-reduce:transition-none"
+                              className="rounded-lg border border-white/[0.14] bg-white/[0.12] px-4 py-2 text-[13px] font-medium text-white transition-[transform,background-color,opacity] duration-150 hover:bg-white/[0.18] active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 motion-reduce:transition-none"
                             >
                               {busy === `save:${p.id}` ? 'Verifying…' : 'Verify and save'}
                             </button>

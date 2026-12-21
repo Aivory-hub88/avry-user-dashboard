@@ -2011,7 +2011,7 @@ export default function WorkspaceDatabase({
                 </button>
                 <button
                   onClick={addRow}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-medium text-black shadow-sm transition hover:bg-white/90"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.12] px-4 py-2 text-[12.5px] font-medium text-white transition hover:bg-white/[0.18]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   New
@@ -2164,7 +2164,7 @@ export default function WorkspaceDatabase({
                 )}
               </>
             )}
-            <button onClick={addField} disabled={!newFieldName.trim() || fields.length >= 20} className="rounded-full bg-white px-4 py-1.5 text-[12px] font-medium text-black hover:bg-white/90 disabled:opacity-40">
+            <button onClick={addField} disabled={!newFieldName.trim() || fields.length >= 20} className="rounded-full border border-white/[0.14] bg-white/[0.12] px-4 py-1.5 text-[12px] font-medium text-white hover:bg-white/[0.18] disabled:opacity-40">
               Add field
             </button>
           </div>
@@ -2294,7 +2294,7 @@ export default function WorkspaceDatabase({
                 )}
               </>
             )}
-            <button onClick={addAutomation} disabled={!newRuleName.trim() || automations.length >= 20} className="rounded-full bg-white px-4 py-1.5 text-[12px] font-medium text-black hover:bg-white/90 disabled:opacity-40">
+            <button onClick={addAutomation} disabled={!newRuleName.trim() || automations.length >= 20} className="rounded-full border border-white/[0.14] bg-white/[0.12] px-4 py-1.5 text-[12px] font-medium text-white hover:bg-white/[0.18] disabled:opacity-40">
               Add rule
             </button>
           </div>
@@ -2541,7 +2541,7 @@ export default function WorkspaceDatabase({
                 key={l}
                 onClick={() => { setLaneBy(l); setQuickStatus(null); setQuickTitle(""); setQuickLane(null) }}
                 title={l === "none" ? "No swimlanes" : l === "assignee" ? "Swimlanes by assignee" : "Swimlanes by priority"}
-                className={`rounded-full px-3 py-1 text-[12px] transition ${laneBy === l ? "bg-white font-medium text-black" : "text-white/40 hover:text-white/70"}`}
+                className={`rounded-full px-3 py-1 text-[12px] transition ${laneBy === l ? "bg-white/[0.12] font-medium text-white" : "text-white/40 hover:text-white/70"}`}
               >
                 {l === "none" ? "No lanes" : l === "assignee" ? "Assignee lanes" : "Priority lanes"}
               </button>
