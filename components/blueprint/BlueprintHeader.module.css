@@ -324,15 +324,16 @@
   backdrop-filter: blur(36px) saturate(150%);
 }
 
-/* ── Flat single-tone buttons ────────────────────────────── */
+/* ── Translucent frosted single-tone buttons ─────────────── */
 .headerActionBtn,
 .versionDropdown {
   height: 36px;
   padding: 0 16px;
   font-size: 13px;
   font-weight: 600;
-  background: #18181b;
-  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.16);
   color: #f4f4f5;
   box-shadow: none;
@@ -340,7 +341,7 @@
 }
 .headerActionBtn:hover:not(:disabled),
 .versionDropdown:hover {
-  background: #27272a;
+  background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255,255,255,0.28);
   color: #fff;
   transform: none;

@@ -872,10 +872,12 @@
 .btnProTip:active,
 .btnPrimary:active:not(:disabled) { transform: scale(0.98); }
 
-/* Primary — flat single-tone capsule */
+/* Primary — translucent frosted single-tone capsule */
 .btnPrimary {
   height: 36px;
-  background: #18181b;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #f4f4f5;
   border: 1px solid rgba(255,255,255,0.16);
   border-radius: 999px;
@@ -886,7 +888,7 @@
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .btnPrimary:hover:not(:disabled) {
-  background: #27272a;
+  background: rgba(255,255,255,0.14);
   border-color: rgba(255,255,255,0.28);
   color: #fff;
   transform: none;
