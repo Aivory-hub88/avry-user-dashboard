@@ -57,7 +57,7 @@ export default function GrainHeader({
   children: ReactNode
 }) {
   return (
-    <BokehGradient scene={GRAIN_HEADER_WORLDS[world]} figure={FIGURE} className={`text-white ${className}`} style={style}>
+    <BokehGradient scene={GRAIN_HEADER_WORLDS[world]} figure={FIGURE} className={`rounded-2xl text-white ${className}`} style={style}>
       {children}
     </BokehGradient>
   )
