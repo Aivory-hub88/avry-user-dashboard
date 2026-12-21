@@ -171,7 +171,7 @@ export default function RoomGroupModal({ candidates, group = null, onClose, onCr
               type="button"
               disabled={!canSubmit}
               onClick={() => void run(() => (group ? onSave(group.id, trimmed, picked) : onCreate(trimmed, picked)))}
-              className="rounded-full bg-[#9cc7d6] px-4 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
+              className="rounded-full border border-white/[0.14] bg-white/[0.12] px-4 py-1.5 text-[12px] font-medium text-white transition-colors duration-150 ease-out hover:bg-white/[0.18] active:scale-[0.97] disabled:opacity-40"
             >
               {busy ? "Saving…" : editing ? "Save" : "Create group"}
             </button>
