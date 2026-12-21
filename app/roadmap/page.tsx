@@ -240,8 +240,7 @@ function OverallProgressBar({ phases, allChecked, activeIdx, onNodeClick }: {
   return (
     <div style={{
       position: 'sticky', top: 0, zIndex: 20,
-      background: 'linear-gradient(180deg, rgba(40,40,46,0.72), rgba(24,24,28,0.62))', backdropFilter: 'blur(28px) saturate(180%)',
-      borderBottom: `1px solid ${G.border}`, boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.04), 0 10px 30px -20px rgba(0,0,0,0.7)',
+      background: 'var(--bg-main, #18181b)',
       padding: '12px 20px',
       display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
     }}>
