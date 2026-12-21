@@ -6,7 +6,7 @@ vi.mock('./deployAuth', () => ({ authedFetch: (...a: unknown[]) => authedFetch(.
 
 import { PushError, disablePush, enablePush, pushEnabled, pushSupported, refreshPushRegistration, setPushKinds, storedKinds, syncLiveActivityToken } from './iosPush'
 
-type W = Window & { __AIVORY_APP__?: unknown; __TAURI_INTERNALS__?: { invoke: (c: string) => Promise<unknown> } }
+type W = Window & { __AIVORY_APP__?: unknown; __AIVORY_DESKTOP__?: unknown; __TAURI_INTERNALS__?: { invoke: (c: string) => Promise<unknown> } }
 const w = window as W
 
 /** A shell that answers push_enable with these events, in order. */
@@ -39,6 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   delete w.__AIVORY_APP__
+  delete w.__AIVORY_DESKTOP__
   delete w.__TAURI_INTERNALS__
 })
 
@@ -54,6 +55,24 @@ describe('iosPush', () => {
     expect(pushSupported()).toBe(true)
   })
 
+  it('the Mac app counts as supported through its own marker and registers as macos', async () => {
+    w.__AIVORY_DESKTOP__ = { platform: 'macos' }
+    w.__TAURI_INTERNALS__ = {
+      invoke: vi.fn(async () => {
+        window.dispatchEvent(new CustomEvent('aivory-push', { detail: { status: 'token', token: 'ef56', environment: 'production' } }))
+      }),
+    }
+    expect(pushSupported()).toBe(true)
+    await enablePush(['approvals'])
+    expect(JSON.parse(authedFetch.mock.calls[0][1].body)).toEqual({ token: 'ef56', environment: 'production', platform: 'macos', kinds: ['approvals'] })
+  })
+
+  it('a refusal on the Mac points to System Settings', async () => {
+    w.__AIVORY_DESKTOP__ = { platform: 'macos' }
+    w.__TAURI_INTERNALS__ = { invoke: vi.fn(async () => void window.dispatchEvent(new CustomEvent('aivory-push', { detail: { status: 'denied' } }))) }
+    await expect(enablePush()).rejects.toThrow(/System Settings/)
+  })
+
   it('enabling asks the shell, registers the token with the chosen kinds, and remembers it', async () => {
     const invoke = shell({ status: 'granted' }, { status: 'token', token: 'ab12', environment: 'sandbox' })
     await enablePush(['approvals', 'mentions'])
@@ -61,7 +80,7 @@ describe('iosPush', () => {
     const [url, init] = authedFetch.mock.calls[0]
     expect(url).toMatch(/\/api\/v1\/push\/devices$/)
     expect(init.method).toBe('PUT')
-    expect(JSON.parse(init.body)).toEqual({ token: 'ab12', environment: 'sandbox', kinds: ['approvals', 'mentions'] })
+    expect(JSON.parse(init.body)).toEqual({ token: 'ab12', environment: 'sandbox', platform: 'ios', kinds: ['approvals', 'mentions'] })
     expect(pushEnabled()).toBe(true)
     expect(storedKinds()).toEqual(['approvals', 'mentions'])
   })

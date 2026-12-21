@@ -21,6 +21,7 @@ import "@/styles/globals.css"
 import "@/styles/workflow-nodes.css"
 import "@/styles/ios-app.css"
 import IosDock from "@/components/app/IosDock"
+import DesktopPush from "@/components/app/DesktopPush"
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -74,6 +75,7 @@ export default function RootLayout({
                       </div>
                     </MobileNavProvider>
                     <IosDock />
+                    <DesktopPush />
                     <ClientShell />
                     <TourHost />
                     <UpgradeModal />
