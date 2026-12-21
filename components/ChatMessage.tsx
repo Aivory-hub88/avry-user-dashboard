@@ -453,7 +453,12 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
               )}
 
               {approval && <ApprovalCard {...approval} />}
-              {!isStreaming && <SandboxArtifactCard content={content} />}
+              <SandboxArtifactCard
+                content={content}
+                isStreaming={isStreaming}
+                activity={activity}
+                agentName={agentName}
+              />
             </div>
           </div>
           <MessageActions role="ai" content={content} onRegenerate={onRegenerate} onReply={onReply} />
