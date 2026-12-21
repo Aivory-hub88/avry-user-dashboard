@@ -7,6 +7,7 @@ import type { AgenticWorkflowState } from '@/types/agenticWorkflow'
 import dynamic from 'next/dynamic'
 import MessageActions from './chat/MessageActions'
 import ApprovalCard from './chat/ApprovalCard'
+import SandboxArtifactCard from './chat/SandboxArtifactCard'
 import { RoutingSuggestBanner } from './chat/RoutingSuggestBanner'
 import { AttachmentCard } from '@/components/AttachmentCard'
 import type { Attachment } from '@/components/UploadMenu'
@@ -452,6 +453,7 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
               )}
 
               {approval && <ApprovalCard {...approval} />}
+              {!isStreaming && <SandboxArtifactCard content={content} />}
             </div>
           </div>
           <MessageActions role="ai" content={content} onRegenerate={onRegenerate} onReply={onReply} />
