@@ -865,7 +865,9 @@ export default function ConsolePage() {
                           // the same rule the agent switcher uses; only setAgentTarget left a fresh empty thread.
                           // The keyboard only comes up for a fresh conversation. Over an existing one it would
                           // cover the last message the thread is about to rest on.
-                          if (!openAgentFromMissionControl(c.type)) textareaRef.current?.focus()
+                          if (!openAgentFromMissionControl(c.type)) {
+                            requestAnimationFrame(() => textareaRef.current?.focus())
+                          }
                         }}
                       >
                         <AgentAvatar type={c.type} size={64} />
