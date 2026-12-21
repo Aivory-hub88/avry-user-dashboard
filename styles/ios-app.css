@@ -195,6 +195,13 @@ html[data-app="ios"] [data-console-topbar] { display: none; }
 /* Glass needs something to pick up: the design's quiet teal and terracotta wash behind the page. */
 html[data-app="ios"] [data-console-root] {
   background: #0e1315 !important;
+  height: 100%;
+  overflow: hidden;
+}
+/* fadeUp sets transform on position:fixed composer, breaking fixed positioning & keyboard resize on WebKit */
+html[data-app="ios"] [data-console-greeting],
+html[data-app="ios"] [data-console-composer] {
+  animation: none !important;
 }
 html[data-app="ios"] .console-chip,
 html[data-app="ios"] .ios-header__btn:not(.ios-header__btn--account),
