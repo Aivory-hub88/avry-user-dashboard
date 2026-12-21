@@ -1,4 +1,4 @@
-/* Flat single-tone action capsule matching the Obsidian Studio UI. */
+/* Uniform flat translucent frosted capsule matching Obsidian Studio UI. */
 .button {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -7,8 +7,9 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   color: #f4f4f5;
-  background: #18181b;
-  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: none;
   font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
   text-shadow: none;
@@ -23,7 +24,7 @@
 
 .button:hover:not(:disabled) {
   color: #fff;
-  background: #27272a;
+  background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.28);
 }
 

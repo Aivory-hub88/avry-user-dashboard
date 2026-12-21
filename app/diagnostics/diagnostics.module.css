@@ -228,7 +228,7 @@
 }
 
 
-/* ── Hero card buttons: uniform size, flat single-tone ── */
+/* ── Hero card buttons: uniform size, translucent frosted single-tone ── */
 .heroPrimary,
 .heroGhost {
   display: inline-flex;
@@ -243,17 +243,17 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  background: #18181b;
+  background: rgba(255, 255, 255, 0.08);
   color: #f4f4f5;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .heroPrimary:hover,
 .heroGhost:hover {
-  background: #27272a;
+  background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.28);
   color: #fff;
   transform: none;

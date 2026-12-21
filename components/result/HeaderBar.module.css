@@ -53,12 +53,14 @@
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  background: #18181b;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f4f4f5;
 }
 
-/* Flat single-tone capsule. */
+/* Translucent frosted single-tone capsule. */
 .btnFilled {
   position: relative;
   display: inline-flex;
@@ -72,13 +74,14 @@
   letter-spacing: -0.01em;
   color: #f4f4f5;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #18181b;
-  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   text-shadow: none;
   box-shadow: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
-.btnFilled:hover:not(:disabled) { background: #27272a; border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+.btnFilled:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
 .btnFilled:active:not(:disabled) { transform: scale(0.98); }
 
 

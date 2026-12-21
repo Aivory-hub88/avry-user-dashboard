@@ -685,7 +685,8 @@ function BtnGhost({ onClick, disabled, title, children }: {
         height: 36, fontSize: 13, fontWeight: 600, padding: '0 16px', borderRadius: 999,
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
-        background: h && !disabled ? '#27272a' : '#18181b',
+        background: h && !disabled ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)',
+        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
         boxShadow: 'none',
         color: h && !disabled ? '#fff' : '#f4f4f5',
         cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
@@ -734,7 +735,8 @@ function BtnPrimary({ onClick, disabled, loading, children }: {
     <button onClick={onClick} disabled={disabled}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        height: 36, background: h && !disabled ? '#27272a' : '#18181b',
+        height: 36, background: h && !disabled ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)',
+        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
         color: h && !disabled ? '#fff' : '#f4f4f5',
         border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
         borderRadius: 999,
