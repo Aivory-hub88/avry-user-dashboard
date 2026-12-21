@@ -153,7 +153,7 @@ export function CommentComposer({
         placeholder="Write a comment… type @ to mention"
         className="max-h-32 min-h-[36px] flex-1 resize-none rounded-2xl border border-line bg-white/[0.04] px-3 py-2 text-[12px] text-white/80 placeholder:text-white/25 outline-none"
       />
-      <button onClick={send} disabled={!draft.trim()} className="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black hover:bg-white/90 disabled:opacity-40">
+      <button onClick={send} disabled={!draft.trim()} className="rounded-full border border-white/[0.14] bg-white/[0.12] px-4 py-2 text-[12px] font-medium text-white hover:bg-white/[0.18] disabled:opacity-40">
         Send
       </button>
     </div>

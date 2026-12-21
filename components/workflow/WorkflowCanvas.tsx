@@ -101,13 +101,11 @@ const pillStyle = (active: boolean): React.CSSProperties => ({
   fontSize: 12,
   fontWeight: 600,
   cursor: active ? 'default' : 'pointer',
-  background: active
-    ? 'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 42%, transparent), color-mix(in srgb, var(--color-accent) 16%, transparent))'
-    : 'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))',
+  background: active ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)',
   color: active ? '#fff' : 'rgba(255,255,255,0.7)',
-  border: `1px solid ${active ? 'color-mix(in srgb, var(--color-accent) 50%, transparent)' : 'rgba(255,255,255,0.12)'}`,
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)',
-  transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+  border: `1px solid ${active ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.08)'}`,
+  boxShadow: 'none',
+  transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
   fontFamily: 'inherit',
   whiteSpace: 'nowrap' as const,
 });
@@ -969,8 +967,8 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
           {!isActive && (
             <span style={{
               fontSize: 10.5, fontWeight: 600, padding: '4px 10px', borderRadius: 999,
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))', color: 'rgba(255,255,255,0.7)',
-              border: '1px solid rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', letterSpacing: '0.2px', whiteSpace: 'nowrap',
+              background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.7)',
+              border: '1px solid rgba(255,255,255,0.08)', letterSpacing: '0.2px', whiteSpace: 'nowrap',
             }}>
               Preview
             </span>
@@ -1004,13 +1002,11 @@ export function WorkflowCanvas({ workflowId, isActive = false, n8nWorkflowId, fa
                 left: 3,
                 width: 'calc(50% - 3px)',
                 borderRadius: 999,
-                border: '1px solid rgba(255,255,255,0.28)',
-                background: 'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.10) 58%, rgba(255,255,255,0.16) 100%)',
-                backdropFilter: 'blur(16px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(180%)',
-                boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(0,0,0,0.22), 0 2px 10px rgba(0,0,0,0.34)',
+                border: '1px solid rgba(255,255,255,0.10)',
+                background: 'rgba(255,255,255,0.12)',
+                boxShadow: 'none',
                 transform: activeTab === 'executions' ? 'translateX(100%)' : 'translateX(0)',
-                transition: 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
+                transition: 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)',
               }}
             />
             <button

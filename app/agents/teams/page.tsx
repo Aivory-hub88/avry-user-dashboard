@@ -272,7 +272,7 @@ export default function AgentTeamsPage() {
 
   return (
     <div className="min-h-screen w-full overflow-y-auto bg-[var(--bg-main)] text-white">
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-black/10 px-6">
+      <div className="flex h-12 shrink-0 items-center gap-3 bg-surface-1 px-6">
         <Link href="/agents" className="text-[12px] text-white/45 hover:text-white/80">
           Agents
         </Link>

@@ -351,14 +351,14 @@ export default function RoomView({
 
   return (
     <div className="flex h-full w-full flex-col bg-surface-1">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-black/10 px-6">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 bg-surface-1 px-6">
         <div className="flex min-w-0 items-center gap-2 text-[13px]">
           <Link href="/workspace" className="shrink-0 text-white/40 hover:text-white/70">
             Workspace
           </Link>
           <span className="shrink-0 text-white/20">/</span>
           <span className="truncate font-medium text-white/85">{title}</span>
-          <div className="ml-3 flex shrink-0 items-center gap-0.5 rounded-full bg-white/[0.04] p-0.5" role="tablist" aria-label="Room views">
+          <div className="ml-3 flex shrink-0 items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.04] p-0.5" role="tablist" aria-label="Room views">
             {TABS.map((t) => (
               <button
                 key={t.value}
@@ -366,7 +366,7 @@ export default function RoomView({
                 role="tab"
                 aria-selected={tab === t.value}
                 onClick={() => setTab(t.value)}
-                className={`rounded-full px-3 py-1 text-[12px] transition-colors duration-150 ${tab === t.value ? "bg-white text-black" : "text-white/45 hover:text-white/75"}`}
+                className={`rounded-full px-3 py-1 text-[12px] transition-colors duration-150 ${tab === t.value ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"}`}
               >
                 {t.label}
               </button>

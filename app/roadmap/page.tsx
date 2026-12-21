@@ -40,21 +40,19 @@ const T = {
   yellowDim:    'rgba(251,191,36,0.10)',
 };
 
-// ─── Liquid glass (Apple-style) ───────────────────────────────
-// Blur lives only on top-level surfaces; nested pieces use a translucent
-// fill + specular top edge so they never try to blur an already-blurred parent.
+// ─── Flat monotone surface tokens ─────────────────────────────
 const G = {
-  fill:      'linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.04))',
-  fillSoft:  'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))',
-  fillHover: 'linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08))',
-  tint:      'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 42%, transparent), color-mix(in srgb, var(--color-accent) 16%, transparent))',
-  lit:       'linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82))',
-  litHover:  'linear-gradient(180deg, #fff, rgba(232,243,248,0.9))',
-  border:    'rgba(255,255,255,0.13)',
+  fill:      '#18181b',
+  fillSoft:  'rgba(255,255,255,0.04)',
+  fillHover: '#27272a',
+  tint:      'color-mix(in srgb, var(--color-accent) 22%, #18181b)',
+  lit:       '#27272a',
+  litHover:  '#323238',
+  border:    'rgba(255,255,255,0.12)',
   borderHi:  'rgba(255,255,255,0.24)',
-  edge:      'inset 0 1px 0 rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2)',
-  drop:      '0 1px 2px rgba(0,0,0,0.25), 0 18px 40px -18px rgba(0,0,0,0.6)',
-  blur:      'blur(24px) saturate(170%)',
+  edge:      'none',
+  drop:      'none',
+  blur:      'none',
   ease:      'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 
@@ -240,8 +238,7 @@ function OverallProgressBar({ phases, allChecked, activeIdx, onNodeClick }: {
   return (
     <div style={{
       position: 'sticky', top: 0, zIndex: 20,
-      background: 'linear-gradient(180deg, rgba(40,40,46,0.72), rgba(24,24,28,0.62))', backdropFilter: 'blur(28px) saturate(180%)',
-      borderBottom: `1px solid ${G.border}`, boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.04), 0 10px 30px -20px rgba(0,0,0,0.7)',
+      background: 'var(--bg-main, #18181b)',
       padding: '12px 20px',
       display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
     }}>
@@ -676,9 +673,8 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
 }
 
 // ─── Button primitives ────────────────────────────────────────
-function BtnGhost({ onClick, disabled, title, children, onGrain }: {
+function BtnGhost({ onClick, disabled, title, children }: {
   onClick?: () => void; disabled?: boolean; title?: string; children: React.ReactNode;
-  /** Sitting on the grainy-gradient header: frosted white instead of the theme's green outline. */
   onGrain?: boolean;
 }) {
   const [h, setH] = useState(false);
@@ -686,15 +682,15 @@ function BtnGhost({ onClick, disabled, title, children, onGrain }: {
     <button onClick={onClick} disabled={disabled} title={title}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
-        border: `1px solid ${h && !disabled ? (onGrain ? 'rgba(255,255,255,0.5)' : G.borderHi) : (onGrain ? 'rgba(255,255,255,0.32)' : G.border)}`,
-        background: h && !disabled ? G.fillHover : G.fill,
-        backdropFilter: onGrain ? 'blur(16px) saturate(160%)' : undefined,
-        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
-        transform: h && !disabled ? 'translateY(-1px)' : 'none',
-        color: h && !disabled ? '#fff' : (onGrain ? '#fff' : 'rgba(255,255,255,0.86)'),
+        height: 36, fontSize: 13, fontWeight: 600, padding: '0 16px', borderRadius: 999,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+        border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
+        background: h && !disabled ? '#27272a' : '#18181b',
+        boxShadow: 'none',
+        color: h && !disabled ? '#fff' : '#f4f4f5',
         cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
-        transition: `all 0.28s ${G.ease}`, opacity: disabled ? 0.35 : 1, whiteSpace: 'nowrap',
+        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+        opacity: disabled ? 0.4 : 1, whiteSpace: 'nowrap',
       }}>{children}</button>
   );
 }
@@ -705,12 +701,11 @@ function BtnAivory({ onClick, children }: { onClick: () => void; children: React
     <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
         fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
-        border: `1px solid ${h ? 'color-mix(in srgb, var(--color-accent) 65%, transparent)' : 'color-mix(in srgb, var(--color-accent) 40%, transparent)'}`,
-        background: h ? 'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 55%, transparent), color-mix(in srgb, var(--color-accent) 24%, transparent))' : G.tint,
-        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
-        transform: h ? 'translateY(-1px)' : 'none',
+        border: `1px solid ${h ? 'color-mix(in srgb, var(--color-accent) 55%, transparent)' : 'color-mix(in srgb, var(--color-accent) 35%, transparent)'}`,
+        background: h ? 'color-mix(in srgb, var(--color-accent) 32%, #18181b)' : G.tint,
+        boxShadow: 'none',
         color: '#fff', cursor: 'pointer', fontFamily: 'inherit',
-        transition: `all 0.28s ${G.ease}`, whiteSpace: 'nowrap',
+        transition: 'background-color 150ms ease, border-color 150ms ease', whiteSpace: 'nowrap',
       }}>{children}</button>
   );
 }
@@ -723,17 +718,15 @@ function BtnComplete({ active, onClick, children }: { active: boolean; onClick: 
         fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
         border: `1px solid ${active ? 'color-mix(in srgb, var(--color-accent) 55%, transparent)' : h ? G.borderHi : G.border}`,
         background: active ? G.tint : h ? G.fillHover : G.fill,
-        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
-        transform: h && !active ? 'translateY(-1px)' : 'none',
+        boxShadow: 'none',
         color: active || h ? '#fff' : 'rgba(255,255,255,0.86)',
-        cursor: 'pointer', fontFamily: 'inherit', transition: `all 0.28s ${G.ease}`,
+        cursor: 'pointer', fontFamily: 'inherit', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
       }}>{children}</button>
   );
 }
 
-function BtnPrimary({ onClick, disabled, loading, children, onGrain }: {
+function BtnPrimary({ onClick, disabled, loading, children }: {
   onClick: () => void; disabled?: boolean; loading?: boolean; children: React.ReactNode;
-  /** Sitting on the grainy-gradient header: solid white with dark-blue text. */
   onGrain?: boolean;
 }) {
   const [h, setH] = useState(false);
@@ -741,19 +734,21 @@ function BtnPrimary({ onClick, disabled, loading, children, onGrain }: {
     <button onClick={onClick} disabled={disabled}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        background: h && !disabled ? G.litHover : G.lit,
-        color: onGrain ? '#1b1038' : '#0b0b0d', border: '1px solid rgba(255,255,255,0.7)', borderRadius: 999,
-        transform: h && !disabled ? 'translateY(-1px)' : 'none',
-        padding: '10px 24px', fontSize: '0.8125rem', fontWeight: 600,
+        height: 36, background: h && !disabled ? '#27272a' : '#18181b',
+        color: h && !disabled ? '#fff' : '#f4f4f5',
+        border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
+        borderRadius: 999,
+        padding: '0 16px', fontSize: 13, fontWeight: 600,
         fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer',
-        display: 'flex', alignItems: 'center', gap: 8,
-        transition: `all 0.28s ${G.ease}`, opacity: disabled ? 0.6 : 1,
-        boxShadow: `inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 ${h ? 12 : 8}px 24px -8px rgba(156,199,214,${h ? 0.7 : 0.55}), 0 1px 2px rgba(0,0,0,0.3)`,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+        opacity: disabled ? 0.55 : 1, whiteSpace: 'nowrap',
+        boxShadow: 'none',
       }}>
       {loading && (
         <span style={{
-          display: 'inline-block', width: 15, height: 15,
-          border: '2px solid rgba(0,0,0,0.2)', borderTopColor: '#000',
+          display: 'inline-block', width: 14, height: 14,
+          border: '2px solid rgba(255,255,255,0.25)', borderTopColor: '#fff',
           borderRadius: '50%', animation: 'rm-spin 0.7s linear infinite', flexShrink: 0,
         }} aria-hidden />
       )}
@@ -771,10 +766,9 @@ function BtnSecondary({ onClick, children }: { onClick: () => void; children: Re
         fontSize: 12, fontWeight: 600, padding: '9px 18px', borderRadius: 999,
         border: `1px solid ${h ? G.borderHi : G.border}`,
         background: h ? G.fillHover : G.fill,
-        boxShadow: `${G.edge}, 0 4px 12px -6px rgba(0,0,0,0.5)`,
-        transform: h ? 'translateY(-1px)' : 'none',
+        boxShadow: 'none',
         color: h ? '#fff' : 'rgba(255,255,255,0.86)',
-        cursor: 'pointer', fontFamily: 'inherit', transition: `all 0.28s ${G.ease}`,
+        cursor: 'pointer', fontFamily: 'inherit', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
       }}
     >{children}</button>
   );
@@ -1273,7 +1267,7 @@ export default function RoadmapPage() {
         </div>
 
         {/* header */}
-        <GrainHeader world="sunset" className="rounded-[18px] p-8 md:p-10">
+        <GrainHeader world="sunset" className="rounded-2xl p-8 md:p-10">
         <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <h1 style={{ fontSize: '1.625rem', fontWeight: 300, color: '#fff', margin: '0 0 5px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
@@ -1288,9 +1282,10 @@ export default function RoadmapPage() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, flexShrink: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{
-                  fontSize: 10, fontWeight: 700, padding: '3px 9px', borderRadius: 20,
-                  background: 'rgba(255,255,255,0.14)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)',
-                  letterSpacing: '0.6px', textTransform: 'uppercase',
+                  fontSize: 10.5, fontWeight: 500,
+                  color: 'rgba(255,255,255,0.55)',
+                  letterSpacing: '0.14em', textTransform: 'uppercase',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                 }}>{t("oneTimeService")}</span>
                 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>
                   {t("updated", { date: new Date(roadmap.createdAt).toLocaleDateString() })}

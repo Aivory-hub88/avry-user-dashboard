@@ -5,9 +5,9 @@ import GrainHeader from "@/components/ui/GrainHeader";
 export default function TemplateHero() {
   const t = useTranslations("templates");
   return (
-    <GrainHeader world="aubergine" className="w-full rounded-[18px] p-7 md:p-10 mb-8 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+    <GrainHeader world="aubergine" className="w-full rounded-2xl p-7 md:p-10 mb-8 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
       <div className="relative z-10 max-w-2xl">
-        <span className="inline-block text-[10px] font-semibold text-white/90 uppercase tracking-[0.12em] mb-3 px-2.5 py-[3px] rounded-full bg-white/[0.14] border border-white/[0.3] backdrop-blur-md">
+        <span className="inline-block font-mono text-[10.5px] font-medium text-white/55 uppercase tracking-[0.16em] mb-3">
           {t("badgeLabel")}
         </span>
         <h1

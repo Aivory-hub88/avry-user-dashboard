@@ -82,7 +82,7 @@ export default function WorkspaceNav() {
   }
 
   return (
-    <div className="shrink-0 border-b border-line bg-black/10">
+    <div className="shrink-0 bg-surface-1">
       <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
         <span className="text-[13px] font-medium text-white/85">Workspace</span>
         <div className="flex items-center gap-1">
@@ -104,7 +104,7 @@ export default function WorkspaceNav() {
               className={
                 owns
                   ? "flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] text-white/60 hover:bg-white/[0.06] hover:text-white/85"
-                  : "ml-1 flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out hover:bg-white/90 active:scale-[0.97]"
+                  : "ml-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-white/[0.14] bg-white/[0.12] px-3.5 py-1.5 text-[12px] font-medium text-white transition-colors duration-150 ease-out hover:bg-white/[0.18] active:scale-[0.97]"
               }
             >
               {owns ? (
@@ -123,7 +123,7 @@ export default function WorkspaceNav() {
             <button
               type="button"
               onClick={newRoom}
-              className="ml-1 flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out hover:bg-white/90 active:scale-[0.97]"
+              className="ml-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-white/[0.14] bg-white/[0.12] px-3.5 py-1.5 text-[12px] font-medium text-white transition-colors duration-150 ease-out hover:bg-white/[0.18] active:scale-[0.97]"
             >
               <Plus className="h-3.5 w-3.5" /> New room
             </button>

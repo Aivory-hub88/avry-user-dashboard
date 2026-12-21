@@ -317,7 +317,7 @@ export function SettingsModal({ user }: SettingsModalProps) {
                       {activated && (
                         <button className="px-4 py-2 text-[13px] font-medium border border-white/10 rounded-md hover:bg-white/5 transition-colors">Manage</button>
                       )}
-                      <Link href="/dashboard/subscriptions" onClick={onClose} className="px-4 py-2 text-[13px] font-medium bg-white text-black rounded-md hover:bg-white/90 transition-colors">
+                      <Link href="/dashboard/subscriptions" onClick={onClose} className="px-4 py-2 text-[13px] font-medium border border-white/[0.14] bg-white/[0.12] text-white rounded-md hover:bg-white/[0.18] transition-colors">
                         {activated ? 'Upgrade plan' : 'Activate'}
                       </Link>
                     </div>

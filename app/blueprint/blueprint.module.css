@@ -2429,11 +2429,11 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .page {
-  --g-fill: linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.04));
-  --g-fill-soft: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
-  --g-border: rgba(255,255,255,0.13);
-  --g-edge: inset 0 1px 0 rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2);
-  --g-drop: 0 1px 2px rgba(0,0,0,0.25), 0 18px 40px -18px rgba(0,0,0,0.6);
+  --g-fill: rgba(255,255,255,0.05);
+  --g-fill-soft: rgba(255,255,255,0.03);
+  --g-border: rgba(255,255,255,0.08);
+  --g-edge: none;
+  --g-drop: none;
   --g-ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -2501,7 +2501,7 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
 }
 
-/* Buttons — clear glass capsule */
+/* Buttons — flat monotone capsule */
 .historyBtn,
 .roadmapBtn,
 .headerBtn,
@@ -2509,13 +2509,13 @@
 .modalCancel,
 .versionCompareBtn,
 .languageSwitcher {
-  background: var(--g-fill);
-  border: 1px solid var(--g-border);
+  background: #18181b;
+  border: 1px solid rgba(255,255,255,0.12);
   border-radius: 999px;
-  color: rgba(255,255,255,0.82);
-  box-shadow: var(--g-edge), 0 4px 12px -6px rgba(0,0,0,0.5);
+  color: rgba(255,255,255,0.85);
+  box-shadow: none;
   font-family: inherit;
-  transition: background 0.28s var(--g-ease), border-color 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease), transform 0.28s var(--g-ease), color 0.2s ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .historyBtn:hover,
 .roadmapBtn:hover:not(:disabled),
@@ -2523,58 +2523,60 @@
 .downloadBtn:hover:not(:disabled),
 .modalCancel:hover,
 .languageSwitcher:hover {
-  background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+  background: #27272a;
   border-color: rgba(255,255,255,0.24);
   color: #fff;
-  transform: translateY(-1px);
-  box-shadow: var(--g-edge), 0 8px 18px -8px rgba(0,0,0,0.55);
+  transform: none;
+  box-shadow: none;
 }
 .historyBtn:active,
 .roadmapBtn:active:not(:disabled),
 .headerBtn:active:not(:disabled),
 .downloadBtn:active:not(:disabled),
 .modalCancel:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
-/* Buttons — prominent (lit) glass capsule */
+/* Buttons — prominent flat monotone capsule */
 .saveVersionBtn,
 .versionLoadBtn,
 .modalSave,
 .viewInWorkflowsBtn {
-  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
-  color: #0b0b0d;
-  border: 1px solid rgba(255,255,255,0.7);
+  background: #27272a;
+  color: #f4f4f5;
+  border: 1px solid rgba(255,255,255,0.2);
   border-radius: 999px;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 8px 22px -8px rgba(156,199,214,0.55), 0 1px 2px rgba(0,0,0,0.3);
+  box-shadow: none;
   font-family: inherit;
-  transition: transform 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease), filter 0.2s ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .saveVersionBtn:hover:not(:disabled),
 .versionLoadBtn:hover,
 .modalSave:hover:not(:disabled),
 .viewInWorkflowsBtn:hover {
-  background: linear-gradient(180deg, #fff, rgba(232,243,248,0.9));
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 12px 26px -8px rgba(156,199,214,0.7), 0 1px 2px rgba(0,0,0,0.3);
+  background: #323238;
+  border-color: rgba(255,255,255,0.32);
+  color: #fff;
+  transform: none;
+  box-shadow: none;
 }
 .saveVersionBtn:active:not(:disabled),
 .versionLoadBtn:active,
 .modalSave:active:not(:disabled),
 .viewInWorkflowsBtn:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
-/* Buttons — destructive glass */
+/* Buttons — destructive flat */
 .versionDeleteBtn {
-  background: linear-gradient(180deg, rgba(248,113,113,0.26), rgba(248,113,113,0.10));
-  border: 1px solid rgba(248,113,113,0.32);
+  background: rgba(248,113,113,0.14);
+  border: 1px solid rgba(248,113,113,0.28);
   color: #fecaca;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
-  transition: transform 0.28s var(--g-ease), background 0.2s ease;
+  box-shadow: none;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
-.versionDeleteBtn:hover { background: linear-gradient(180deg, rgba(248,113,113,0.36), rgba(248,113,113,0.16)); }
-.versionDeleteBtn:active { transform: scale(0.96); }
+.versionDeleteBtn:hover { background: rgba(248,113,113,0.24); }
+.versionDeleteBtn:active { transform: scale(0.98); }
 
 .headerBtn:focus-visible,
 .historyBtn:focus-visible,

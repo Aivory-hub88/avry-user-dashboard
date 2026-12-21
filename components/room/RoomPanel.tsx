@@ -188,7 +188,7 @@ export default function RoomPanel({
         <div className="mt-4">
           <div className="mb-1.5 text-[11px] text-white/35">Working on their own</div>
           {onAutonomyChange ? (
-            <div className="flex items-center gap-0.5 rounded-full bg-white/[0.04] p-0.5" role="radiogroup" aria-label="How freely agents act on their own">
+            <div className="flex items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.04] p-0.5" role="radiogroup" aria-label="How freely agents act on their own">
               {AUTONOMY.map((a) => (
                 <button
                   key={a.value}
@@ -197,7 +197,7 @@ export default function RoomPanel({
                   aria-checked={autonomy === a.value}
                   onClick={() => autonomy !== a.value && onAutonomyChange(a.value)}
                   className={`flex-1 rounded-full px-2 py-1 text-[11px] transition-colors duration-150 ${
-                    autonomy === a.value ? "bg-white text-black" : "text-white/45 hover:text-white/75"
+                    autonomy === a.value ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"
                   }`}
                 >
                   {a.label}

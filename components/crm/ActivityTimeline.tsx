@@ -103,7 +103,7 @@ export default function ActivityTimeline({
               role="radio"
               aria-checked={kind === k}
               onClick={() => setKind(k)}
-              className={`rounded-full px-3 py-1 text-[12px] transition-colors ${kind === k ? "bg-white text-black" : "text-white/55 hover:text-white/85"}`}
+              className={`rounded-full px-3 py-1 text-[12px] transition-colors ${kind === k ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/55 hover:text-white/85"}`}
             >
               {KIND_META[k].label}
             </button>

@@ -501,7 +501,7 @@ export default function AgentRail({
                               type="button"
                               disabled={deciding !== null}
                               onClick={() => decide(a, "approve")}
-                              className="rounded-full bg-white/90 px-3 py-1 text-[11.5px] font-semibold text-black hover:bg-white disabled:opacity-50"
+                              className="rounded-full border border-white/[0.14] bg-white/[0.12] px-3 py-1 text-[11.5px] font-semibold text-white hover:bg-white/[0.18] disabled:opacity-50"
                             >
                               {deciding?.id === a.id && deciding.decision === "approve" ? "Approving…" : "Approve"}
                             </button>
@@ -571,7 +571,7 @@ export default function AgentRail({
                     <div className="flex items-center gap-2">
                       <Link
                         href="/console/missions"
-                        className="rounded-full bg-white/[0.9] px-3 py-1 text-[11px] font-semibold text-black hover:bg-white"
+                        className="rounded-full border border-white/[0.14] bg-white/[0.12] px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/[0.18]"
                       >
                         Open board
                       </Link>

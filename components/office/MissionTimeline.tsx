@@ -237,7 +237,7 @@ function ApprovalCard({
           type="button"
           disabled={busy !== null}
           onClick={() => decide("approve")}
-          className={`rounded-full bg-white/[0.9] px-3 py-1 text-[11px] font-semibold text-black hover:bg-white ${PRESSABLE}`}
+          className={`rounded-full border border-white/[0.14] bg-white/[0.12] px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/[0.18] ${PRESSABLE}`}
         >
           {busy === "approve" ? "Approving…" : "Approve"}
         </button>

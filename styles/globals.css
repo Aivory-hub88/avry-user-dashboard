@@ -72,6 +72,15 @@
   --color-on-accent: #1a1a18;
 }
 
+/* Global one-tone active state for segmented pill tabs and radio groups */
+[role="tablist"] button[aria-selected="true"].rounded-full,
+[role="radiogroup"] button[aria-checked="true"].rounded-full {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 /* Real font files for literal font-family: 'Manrope'/'Doto' lookups — needed
    both by the many hardcoded `font-family: 'Manrope'` rules below (next/font
    only exposes a scoped class name, not the literal family) and by the PDF

@@ -52,7 +52,7 @@ export function Section({ title, hint, children, action }: { title: string; hint
 type Tone = "primary" | "secondary" | "ghost" | "danger"
 
 const TONE: Record<Tone, string> = {
-  primary: "bg-white text-black hover:bg-white/90",
+  primary: "border border-white/[0.14] bg-white/[0.12] text-white hover:bg-white/[0.18]",
   secondary: "border border-line bg-white/[0.04] text-white/75 hover:bg-white/[0.08] hover:text-white",
   ghost: "text-white/50 hover:bg-white/[0.06] hover:text-white/80",
   danger: "text-red-300/80 hover:bg-red-500/10 hover:text-red-200",

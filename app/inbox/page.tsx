@@ -220,7 +220,7 @@ function Approvals() {
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void decide(a, "approve")}
-                  className="h-9 rounded-xl bg-white/90 px-3 text-xs font-semibold text-black active:scale-[0.96] disabled:opacity-50"
+                  className="h-9 rounded-xl border border-white/[0.14] bg-white/[0.12] px-3 text-xs font-semibold text-white hover:bg-white/[0.18] active:scale-[0.96] disabled:opacity-50"
                 >
                   Approve
                 </button>
