@@ -14,73 +14,70 @@ interface SandboxArtifactCardProps {
   agentName?: string
 }
 
-function WindowHeader({
-  title,
-  subtitle,
-  live = false,
-  onExpand,
-}: {
-  title: string
-  subtitle?: string | null
-  live?: boolean
-  onExpand?: () => void
-}) {
+function FileIcon({ isSheet }: { isSheet: boolean }) {
+  if (isSheet) {
+    return (
+      <svg className="h-3.5 w-3.5 shrink-0 text-[#9cc7d6]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+        <rect x="2" y="2.5" width="12" height="11" rx="2" />
+        <path d="M2 6.5h12M6.5 6.5v7" />
+      </svg>
+    )
+  }
   return (
-    <div className="flex h-8 items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.03] px-3">
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2 w-2 rounded-full bg-white/15" />
-          <span className="h-2 w-2 rounded-full bg-white/15" />
-          <span className="h-2 w-2 rounded-full bg-white/15" />
-        </span>
-        <span className="truncate text-[11px] font-medium tracking-tight text-white/75">
-          {title}
-        </span>
-        {subtitle && (
-          <span className="truncate text-[11px] text-white/40">
-            · {subtitle}
-          </span>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {live && (
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-400/90">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Working
-          </span>
-        )}
-        {onExpand && (
-          <button
-            type="button"
-            onClick={onExpand}
-            aria-label="Expand sandbox preview"
-            className="rounded px-1.5 py-0.5 text-[10px] font-medium text-white/55 transition hover:bg-white/[0.08] hover:text-white/90"
-          >
-            Expand
-          </button>
-        )}
-      </div>
-    </div>
+    <svg className="h-3.5 w-3.5 shrink-0 text-[#9cc7d6]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="M4 2.5h5.5L13 6v7.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z" />
+      <path d="M9.5 2.5V6H13" />
+    </svg>
   )
 }
 
-function WorkingComputerPlaceholder({
+function ExpandIcon() {
+  return (
+    <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9.5 6.5M2.5 13.5l4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function DownloadIcon() {
+  return (
+    <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M8 2.5v8m0 0-3-3m3 3 3-3M3 13.5h10" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function PreparingCard({
   agentName,
   taskLabel,
 }: {
   agentName?: string
   taskLabel: string
 }) {
-  const cleanTask = taskLabel.replace(/^sandbox\s+/i, '').trim() || 'task'
-  const title = agentName ? `${agentName} · Computer` : 'Aivory Computer'
+  const isSheet = taskLabel.toLowerCase().includes('sheet')
+  const title = agentName ? `${agentName} · Workspace` : 'Aivory Workspace'
+
   return (
-    <div className="ios-glass mt-3 max-w-[360px] overflow-hidden rounded-2xl border border-[rgb(214_234_240/0.14)] bg-[rgb(20_26_29/0.72)] backdrop-blur-xl shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_12px_30px_-14px_rgb(0_0_0/0.55)]">
-      <WindowHeader title={title} live />
-      <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 bg-[#0b0f11] px-4 text-center">
-        <div className="h-5 w-5 rounded-full border border-white/15 border-t-white/70 animate-spin" />
-        <p className="font-mono text-[11px] text-white/60">
-          Running {cleanTask}…
-        </p>
+    <div className="mt-3 max-w-[380px] overflow-hidden rounded-xl border border-white/[0.06] bg-[#27272a]">
+      <div className="flex h-9 items-center justify-between gap-2 border-b border-white/[0.06] px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <FileIcon isSheet={isSheet} />
+          <span className="truncate text-xs font-medium text-zinc-200">{title}</span>
+        </div>
+        <span className="text-[11px] text-zinc-400">Rendering…</span>
+      </div>
+      <div className="bg-[#101013] p-3">
+        <div className="flex aspect-[16/10] flex-col justify-between rounded-lg border border-white/[0.05] bg-[#18181b] p-4">
+          <div className="space-y-2.5 animate-pulse">
+            <div className="h-2.5 w-1/3 rounded bg-white/[0.08]" />
+            <div className="h-2 w-2/3 rounded bg-white/[0.05]" />
+          </div>
+          <div className="space-y-2 animate-pulse">
+            <div className="h-2 w-full rounded bg-white/[0.05]" />
+            <div className="h-2 w-5/6 rounded bg-white/[0.05]" />
+            <div className="h-2 w-1/2 rounded bg-white/[0.04]" />
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -160,42 +157,61 @@ function SandboxItemCard({
     }
   }
 
-  const title = agentName ? `${agentName} · Computer` : 'Aivory Computer'
+  const isSheet = Boolean(filename?.endsWith('.xlsx') || filename?.endsWith('.svg'))
+  const headerTitle = filename || (agentName ? `${agentName} · Output` : 'Sandbox Output')
+  const footerLabel = error || (isSheet ? 'Excel Workbook' : 'PDF Document')
 
   return (
     <>
-      <div className="ios-glass mt-3 max-w-[360px] overflow-hidden rounded-2xl border border-[rgb(214_234_240/0.14)] bg-[rgb(20_26_29/0.72)] backdrop-blur-xl shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_12px_30px_-14px_rgb(0_0_0/0.55)]">
-        <WindowHeader
-          title={title}
-          subtitle={filename}
-          onExpand={thumbSrc ? () => setExpanded(true) : undefined}
-        />
+      <div className="mt-3 max-w-[380px] overflow-hidden rounded-xl border border-white/[0.06] bg-[#27272a] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]">
+        <div className="flex h-9 items-center justify-between gap-2 border-b border-white/[0.06] px-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <FileIcon isSheet={isSheet} />
+            <span className="truncate text-xs font-medium text-zinc-200">
+              {headerTitle}
+            </span>
+          </div>
+          {thumbSrc && (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              aria-label="Expand preview"
+              title="Expand preview"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-[#3f3f46] hover:text-zinc-100"
+            >
+              <ExpandIcon />
+            </button>
+          )}
+        </div>
+
         {thumbSrc && (
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="group block w-full border-b border-white/[0.07] bg-[#0b0f11] p-2.5 text-left focus:outline-none"
+            className="group block w-full bg-[#101013] p-2.5 text-left focus:outline-none"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={thumbSrc}
-              alt={filename || 'Agent sandbox output preview'}
+              alt={headerTitle}
               className="aspect-[16/10] w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
             />
           </button>
         )}
+
         {(item.artifactUrl || error) && (
-          <div className="flex items-center justify-between gap-3 px-3 py-2">
-            <span className="truncate text-[11px] text-[#9aabb1]">
-              {error || filename || 'Sandbox output'}
+          <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] bg-[#18181b]/70 px-3 py-2">
+            <span className="truncate text-[11px] text-zinc-400">
+              {footerLabel}
             </span>
             {item.artifactUrl && (
               <button
                 type="button"
                 onClick={() => void download()}
                 disabled={downloading}
-                className="h-7 shrink-0 rounded-lg bg-white/90 px-2.5 text-[11px] font-semibold text-black transition hover:bg-white active:scale-[0.97] disabled:opacity-50"
+                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-[#3f3f46] px-2.5 text-[11px] font-medium text-zinc-100 transition hover:bg-zinc-600 active:scale-[0.98] disabled:opacity-50"
               >
+                <DownloadIcon />
                 {downloading ? 'Downloading…' : 'Download'}
               </button>
             )}
@@ -212,37 +228,41 @@ function SandboxItemCard({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#11171a] shadow-2xl"
+            className="w-full max-w-3xl overflow-hidden rounded-xl border border-white/[0.08] bg-[#18181b] shadow-2xl"
           >
-            <div className="flex h-10 items-center justify-between border-b border-white/10 px-4">
-              <span className="truncate text-xs font-medium text-white/80">
-                {title}{filename ? ` · ${filename}` : ''}
-              </span>
+            <div className="flex h-11 items-center justify-between border-b border-white/[0.06] bg-[#27272a] px-4">
+              <div className="flex min-w-0 items-center gap-2">
+                <FileIcon isSheet={isSheet} />
+                <span className="truncate text-xs font-medium text-zinc-200">
+                  {headerTitle}
+                </span>
+              </div>
               <div className="flex items-center gap-2">
                 {item.artifactUrl && (
                   <button
                     type="button"
                     onClick={() => void download()}
                     disabled={downloading}
-                    className="h-7 rounded-lg bg-white/90 px-3 text-xs font-semibold text-black hover:bg-white disabled:opacity-50"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#9cc7d6] px-3 text-xs font-semibold text-zinc-950 transition hover:bg-[#b5d9e6] disabled:opacity-50"
                   >
+                    <DownloadIcon />
                     {downloading ? 'Downloading…' : 'Download'}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setExpanded(false)}
-                  className="h-7 rounded-lg border border-white/15 px-2.5 text-xs text-white/75 hover:bg-white/10"
+                  className="h-7 rounded-lg border border-white/[0.08] bg-[#3f3f46]/60 px-2.5 text-xs text-zinc-200 transition hover:bg-[#3f3f46]"
                 >
                   Close
                 </button>
               </div>
             </div>
-            <div className="bg-[#0b0f11] p-4">
+            <div className="bg-[#101013] p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={thumbSrc}
-                alt={filename || 'Agent sandbox output preview'}
+                alt={headerTitle}
                 className="max-h-[75vh] w-full rounded-lg object-contain"
               />
             </div>
@@ -266,7 +286,7 @@ export default function SandboxArtifactCard({
 
   if (refs.length === 0 && runningSandbox) {
     return (
-      <WorkingComputerPlaceholder
+      <PreparingCard
         agentName={agentName}
         taskLabel={runningSandbox.label}
       />
