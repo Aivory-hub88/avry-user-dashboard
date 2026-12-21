@@ -2156,7 +2156,7 @@
   border-left: 1px solid var(--g-border);
 }
 
-/* ── Unified toolbar buttons ─────────────────────────────── */
+/* ── Unified toolbar buttons (flat & monotone) ───────────── */
 .canvasHeaderActions { gap: 8px; }
 .canvasHeaderActions > button,
 .canvasHeaderActions .saveBtn,
@@ -2173,14 +2173,14 @@
   min-width: 34px;
   padding: 0 14px !important;
   border-radius: 999px;
-  background-color: transparent;
-  background-image: var(--g-fill);
-  border: 1px solid var(--g-border);
-  box-shadow: var(--g-edge), 0 4px 12px -6px rgba(0,0,0,0.5);
-  color: rgba(255,255,255,0.88);
+  background-color: rgba(255,255,255,0.05);
+  background-image: none;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: none;
+  color: rgba(255,255,255,0.85);
   font-family: inherit;
   font-size: 12.5px !important;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   line-height: 1 !important;
   display: inline-flex;
@@ -2188,7 +2188,7 @@
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background-image 0.28s var(--g-ease), border-color 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease), transform 0.28s var(--g-ease), color 0.2s ease, opacity 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 .canvasHeaderActions .iconBtn { width: 34px !important; padding: 0 !important; }
 .canvasHeaderActions .saveBtn:hover:not(:disabled),
@@ -2198,29 +2198,33 @@
 .canvasHeaderActions .statusSelect:hover,
 .canvasHeaderActions .iconBtn:hover,
 .canvasBottomActions .canvasUndoBtn:hover:not([aria-disabled='true']) {
-  background-image: var(--g-fill-hover);
-  border-color: var(--g-border-hi);
+  background-color: rgba(255,255,255,0.10);
+  background-image: none;
+  border-color: rgba(255,255,255,0.14);
   color: #fff;
-  transform: translateY(-1px);
+  transform: none;
 }
 .canvasHeaderActions .saveBtn:active:not(:disabled),
 .canvasHeaderActions .undoBtn:active:not(:disabled),
 .canvasHeaderActions .aiBtn:active:not(:disabled),
 .canvasHeaderActions .activateDropdownBtn:active:not(:disabled),
 .canvasHeaderActions .iconBtn:active,
-.canvasBottomActions .canvasUndoBtn:active:not([aria-disabled='true']) { transform: scale(0.96); }
+.canvasBottomActions .canvasUndoBtn:active:not([aria-disabled='true']) { transform: scale(0.97); }
 
-/* Primary action = lit glass (Activate / Deactivate) */
+/* Primary action = flat monotone (Activate / Deactivate) */
 .canvasHeaderActions .activateDropdownBtn {
-  background-image: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
-  border-color: rgba(255,255,255,0.7);
-  color: #0b0b0d;
-  font-weight: 700;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 8px 22px -8px rgba(156,199,214,0.55), 0 1px 2px rgba(0,0,0,0.3);
+  background-color: rgba(255,255,255,0.12);
+  background-image: none;
+  border-color: rgba(255,255,255,0.16);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: none;
 }
 .canvasHeaderActions .activateDropdownBtn:hover:not(:disabled) {
-  background-image: linear-gradient(180deg, #fff, rgba(232,243,248,0.9));
-  color: #0b0b0d;
+  background-color: rgba(255,255,255,0.18);
+  background-image: none;
+  border-color: rgba(255,255,255,0.22);
+  color: #ffffff;
 }
 .canvasHeaderActions .activateBtn { opacity: 0.45; cursor: not-allowed; }
 
@@ -2228,11 +2232,11 @@
 .canvasHeaderActions .statusSelect,
 .canvasHeaderActions .statusSelect:hover {
   padding: 0 28px 0 14px !important;
-  background-repeat: no-repeat, no-repeat;
-  background-position: right 12px center, 0 0;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
   text-align-last: left;
 }
-.canvasHeaderActions .statusSelect { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4d2ce' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), var(--g-fill); }
+.canvasHeaderActions .statusSelect { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4d2ce' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .canvasHeaderActions .statusSelect:hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4d2ce' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), var(--g-fill-hover); }
 
 .canvasHeaderActions .saveBtn:focus-visible,

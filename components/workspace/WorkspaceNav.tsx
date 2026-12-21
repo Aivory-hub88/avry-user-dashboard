@@ -123,7 +123,7 @@ export default function WorkspaceNav() {
             <button
               type="button"
               onClick={newRoom}
-              className="ml-1 flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out hover:bg-white/90 active:scale-[0.97]"
+              className="ml-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-white/[0.14] bg-white/[0.12] px-3.5 py-1.5 text-[12px] font-medium text-white transition-colors duration-150 ease-out hover:bg-white/[0.18] active:scale-[0.97]"
             >
               <Plus className="h-3.5 w-3.5" /> New room
             </button>
