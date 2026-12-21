@@ -34,7 +34,7 @@ type Status = "loading" | "ok" | "locked" | "unauth"
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-full w-full flex-col bg-surface-1">
-      <div className="flex h-12 shrink-0 items-center border-b border-line bg-black/10 px-6 text-[13px]">
+      <div className="flex h-12 shrink-0 items-center bg-surface-1 px-6 text-[13px]">
         <Link href="/workspace" className="text-white/40 hover:text-white/70">
           Workspace
         </Link>

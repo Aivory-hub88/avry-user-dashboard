@@ -472,7 +472,7 @@ export default function ProjectRequestPage() {
 function Shell({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="flex h-full w-full flex-col bg-surface-1">
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-line bg-black/10 px-6">
+      <div className="flex h-12 shrink-0 items-center justify-between bg-surface-1 px-6">
         <Link href="/workspace/requests" className="flex items-center gap-1.5 text-[13px] text-white/45 hover:text-white/75">
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Requests</span>

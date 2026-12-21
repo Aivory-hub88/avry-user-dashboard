@@ -258,7 +258,7 @@ export default function CrmApp() {
 
   return (
     <div className="flex h-full w-full flex-col bg-surface-1">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line bg-black/10 px-6 text-[13px]">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 bg-surface-1 px-6 text-[13px]">
         <span className="font-medium text-white/85">CRM</span>
         <span className="flex items-center gap-1">
           {ready && !showWelcome && !checklistHidden && setupDone < checklist.length && (

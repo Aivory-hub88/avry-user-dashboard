@@ -1799,12 +1799,12 @@ export default function WorkspaceDatabase({
         <div className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1">
           <button
             onClick={() => { setActiveViewId(null); setView("table"); setStatusFilter("All"); clearSecondaryFilters(); setQ(""); setSortField("title"); setSortDir("asc") }}
-            className={`shrink-0 rounded-full border px-3 py-1 text-[12px] ${activeViewId === null ? "border-white bg-white text-black" : "border-line bg-white/[0.04] text-white/50 hover:text-white/80"}`}
+            className={`shrink-0 rounded-full border px-3 py-1 text-[12px] ${activeViewId === null ? "border-white/[0.16] bg-white/[0.12] font-medium text-white" : "border-line bg-white/[0.04] text-white/50 hover:text-white/80"}`}
           >
             All
           </button>
           {savedViews.map((v) => (
-            <span key={v.id} className={`group inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[12px] ${activeViewId === v.id ? "border-white bg-white text-black" : "border-line bg-white/[0.04] text-white/50 hover:text-white/80"}`}>
+            <span key={v.id} className={`group inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[12px] ${activeViewId === v.id ? "border-white/[0.16] bg-white/[0.12] font-medium text-white" : "border-line bg-white/[0.04] text-white/50 hover:text-white/80"}`}>
               <button onClick={() => applyView(v)} className="max-w-[120px] truncate text-left">
                 {v.name}
               </button>
@@ -1855,21 +1855,21 @@ export default function WorkspaceDatabase({
             <div className="flex items-center gap-1 rounded-full bg-white/[0.04] p-1">
               <button
                 onClick={() => { setView("table"); setActiveViewId(null) }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition ${view === "table" ? "bg-white text-black shadow-sm" : "text-white/50 hover:text-white/80"}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition ${view === "table" ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"}`}
               >
                 <Table className="h-3.5 w-3.5" />
                 Table
               </button>
               <button
                 onClick={() => { setView("kanban"); setActiveViewId(null) }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition ${view === "kanban" ? "bg-white text-black shadow-sm" : "text-white/50 hover:text-white/80"}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition ${view === "kanban" ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"}`}
               >
                 <Kanban className="h-3.5 w-3.5" />
                 Board
               </button>
               <button
                 onClick={() => { setView("calendar"); setActiveViewId(null) }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition ${view === "calendar" ? "bg-white text-black shadow-sm" : "text-white/50 hover:text-white/80"}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition ${view === "calendar" ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"}`}
               >
                 <Calendar className="h-3.5 w-3.5" />
                 Calendar
@@ -1961,21 +1961,21 @@ export default function WorkspaceDatabase({
                 <button
                   onClick={() => setShowStatuses((v) => !v)}
                   title="Manage statuses: names, groups and order"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium ${showStatuses ? "border-white bg-white text-black" : "border-line bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium ${showStatuses ? "border-white/[0.16] bg-white/[0.12] text-white" : "border-line bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"}`}
                 >
                   Statuses · {statuses.length}
                 </button>
                 <button
                   onClick={() => setShowFields((v) => !v)}
                   title="Manage custom fields"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium ${showFields ? "border-white bg-white text-black" : "border-line bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium ${showFields ? "border-white/[0.16] bg-white/[0.12] text-white" : "border-line bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"}`}
                 >
                   Fields{fields.length ? ` · ${fields.length}` : ""}
                 </button>
                 <button
                   onClick={() => setShowAutomations((v) => !v)}
                   title="Automate: when a card enters a status, assign, comment, or move it"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium ${showAutomations ? "border-white bg-white text-black" : "border-line bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium ${showAutomations ? "border-white/[0.16] bg-white/[0.12] text-white" : "border-line bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"}`}
                 >
                   <Zap className="h-3.5 w-3.5" />
                   Automate{automations.length ? ` · ${automations.length}` : ""}
@@ -2528,7 +2528,7 @@ export default function WorkspaceDatabase({
                 key={g}
                 onClick={() => { setGroupBy(g); setQuickStatus(null); setQuickTitle(""); setQuickLane(null) }}
                 title={g === "status" ? "Group by status" : g === "assignee" ? "Group by assignee (workload)" : "Group by priority"}
-                className={`rounded-full px-3 py-1 text-[12px] font-medium capitalize transition ${groupBy === g ? "bg-white text-black" : "text-white/40 hover:text-white/70"}`}
+                className={`rounded-full px-3 py-1 text-[12px] font-medium capitalize transition ${groupBy === g ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/40 hover:text-white/70"}`}
               >
                 {g === "assignee" ? "Workload" : g}
               </button>
