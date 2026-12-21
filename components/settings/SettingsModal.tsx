@@ -8,6 +8,7 @@ import { getMarketingUrl } from '@/lib/config'
 import { useSettingsModal, SettingsTab } from '@/contexts/SettingsModalContext'
 import { ActivateFeaturesSection } from '@/components/settings/ActivateFeaturesSection'
 import { ByokSection } from '@/components/settings/ByokSection'
+import { NotificationsSection } from '@/components/settings/NotificationsSection'
 import { TeamsManager } from '@/components/workspace/TeamsManager'
 import { PasskeysSection } from './PasskeysSection'
 import { DiagnosticDataSection } from '@/components/settings/DiagnosticDataSection'
@@ -610,8 +611,16 @@ docker load -i ${imageName}.tar.gz`}
 
           {activeTab === 'byok' && <ByokSection />}
 
+          {/* TAB: NOTIFICATIONS (Mac app push) */}
+          {activeTab === 'notifications' && (
+            <div className="animate-in slide-in-from-bottom-2 fade-in duration-300">
+              <h2 className="text-2xl font-semibold mb-8 pb-4 border-b border-white/5">Notifications</h2>
+              <NotificationsSection />
+            </div>
+          )}
+
           {/* GENERIC EMPTY STATE FOR OTHER TABS */}
-          {!['account', 'usage', 'memory', 'purchases', 'downloads', 'team', 'byok'].includes(activeTab) && (
+          {!['account', 'usage', 'memory', 'purchases', 'downloads', 'team', 'byok', 'notifications'].includes(activeTab) && (
             <div className="animate-in slide-in-from-bottom-2 fade-in duration-300">
                <h2 className="text-2xl font-semibold mb-8 pb-4 border-b border-white/5 capitalize">{activeTab}</h2>
                <p className="text-white/50 text-sm">Content for {activeTab} is not available yet.</p>

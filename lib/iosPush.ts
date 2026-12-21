@@ -40,13 +40,25 @@ type PushEvent =
   | { status: 'denied' }
   | { status: 'error'; message: string }
 
+type Shell = { __AIVORY_APP__?: unknown; __AIVORY_DESKTOP__?: { platform?: string }; __TAURI_INTERNALS__?: Bridge }
+
+/** The iOS shell sets window.__AIVORY_APP__; the Mac shell sets window.__AIVORY_DESKTOP__ (the page must not
+ *  treat the Mac app as the phone layout, which is what __AIVORY_APP__ means elsewhere). */
 function bridge(): Bridge | null {
   if (typeof window === 'undefined') return null
-  const w = window as unknown as { __AIVORY_APP__?: unknown; __TAURI_INTERNALS__?: Bridge }
-  return w.__AIVORY_APP__ && typeof w.__TAURI_INTERNALS__?.invoke === 'function' ? w.__TAURI_INTERNALS__ : null
+  const w = window as unknown as Shell
+  return (w.__AIVORY_APP__ || w.__AIVORY_DESKTOP__) && typeof w.__TAURI_INTERNALS__?.invoke === 'function' ? w.__TAURI_INTERNALS__ : null
 }
 
-/** True only inside the iOS app build that has the native push command. */
+export type PushPlatform = 'ios' | 'macos'
+
+/** Which app this is: APNs is addressed to that app's bundle id, so the backend needs to know. */
+export function pushPlatform(): PushPlatform {
+  if (typeof window === 'undefined') return 'ios'
+  return (window as unknown as Shell).__AIVORY_DESKTOP__?.platform === 'macos' ? 'macos' : 'ios'
+}
+
+/** True only inside an Aivory app build (iOS or Mac) that has the native push command. */
 export function pushSupported(): boolean {
   return bridge() !== null
 }
@@ -85,7 +97,12 @@ function requestToken(): Promise<{ token: string; environment: 'sandbox' | 'prod
         resolve({ token: d.token, environment: d.environment })
       } else if (d.status === 'denied') {
         done()
-        reject(new PushError('denied', 'Notifications are off for Aivory. Turn them on in iOS Settings, then try again.'))
+        reject(
+          new PushError(
+            'denied',
+            `Notifications are off for Aivory. Turn them on in ${pushPlatform() === 'macos' ? 'System Settings' : 'iOS Settings'}, then try again.`,
+          ),
+        )
       } else if (d.status === 'error') {
         done()
         reject(new PushError('error', d.message || 'Could not register for notifications.'))
@@ -106,7 +123,7 @@ function requestToken(): Promise<{ token: string; environment: 'sandbox' | 'prod
 async function putDevice(token: string, environment: string, kinds: PushKind[]): Promise<void> {
   const res = await authedFetch(`${BACKEND_URL}/api/v1/push/devices`, {
     method: 'PUT',
-    body: JSON.stringify({ token, environment, kinds }),
+    body: JSON.stringify({ token, environment, platform: pushPlatform(), kinds }),
   })
   if (!res.ok) {
     const detail = await res.json().then((d) => d?.detail).catch(() => null)
