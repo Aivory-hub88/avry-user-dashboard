@@ -55,7 +55,7 @@ function PreparingCard({
   taskLabel: string
 }) {
   const isSheet = taskLabel.toLowerCase().includes('sheet')
-  const title = agentName ? `${agentName} · Workspace` : 'Aivory Workspace'
+  const title = agentName ? `${agentName} · Computer` : 'Aivory Computer'
 
   return (
     <div className="mt-3 max-w-[380px] overflow-hidden rounded-xl border border-white/[0.06] bg-[#27272a]">
@@ -158,8 +158,8 @@ function SandboxItemCard({
   }
 
   const isSheet = Boolean(filename?.endsWith('.xlsx') || filename?.endsWith('.svg'))
-  const headerTitle = filename || (agentName ? `${agentName} · Output` : 'Sandbox Output')
-  const footerLabel = error || (isSheet ? 'Excel Workbook' : 'PDF Document')
+  const headerTitle = agentName ? `${agentName} · Computer` : 'Aivory Computer'
+  const footerLabel = error || filename || (isSheet ? 'Excel Workbook' : 'PDF Document')
 
   return (
     <>
