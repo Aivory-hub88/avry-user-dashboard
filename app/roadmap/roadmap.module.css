@@ -872,19 +872,22 @@
 .btnProTip:active,
 .btnPrimary:active:not(:disabled) { transform: scale(0.98); }
 
-/* Primary — flat monotone capsule */
+/* Primary — flat single-tone capsule */
 .btnPrimary {
-  background: #27272a;
+  height: 36px;
+  background: #18181b;
   color: #f4f4f5;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.16);
   border-radius: 999px;
-  padding: 12px 26px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
   box-shadow: none;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .btnPrimary:hover:not(:disabled) {
-  background: #323238;
-  border-color: rgba(255,255,255,0.32);
+  background: #27272a;
+  border-color: rgba(255,255,255,0.28);
   color: #fff;
   transform: none;
   box-shadow: none;

@@ -673,7 +673,7 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
 }
 
 // ─── Button primitives ────────────────────────────────────────
-function BtnGhost({ onClick, disabled, title, children, onGrain }: {
+function BtnGhost({ onClick, disabled, title, children }: {
   onClick?: () => void; disabled?: boolean; title?: string; children: React.ReactNode;
   onGrain?: boolean;
 }) {
@@ -682,14 +682,15 @@ function BtnGhost({ onClick, disabled, title, children, onGrain }: {
     <button onClick={onClick} disabled={disabled} title={title}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 999,
-        border: `1px solid ${h && !disabled ? G.borderHi : (onGrain ? 'rgba(255,255,255,0.14)' : G.border)}`,
-        background: h && !disabled ? G.fillHover : G.fill,
+        height: 36, fontSize: 13, fontWeight: 600, padding: '0 16px', borderRadius: 999,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+        border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
+        background: h && !disabled ? '#27272a' : '#18181b',
         boxShadow: 'none',
-        color: h && !disabled ? '#fff' : 'rgba(255,255,255,0.86)',
+        color: h && !disabled ? '#fff' : '#f4f4f5',
         cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
         transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
-        opacity: disabled ? 0.35 : 1, whiteSpace: 'nowrap',
+        opacity: disabled ? 0.4 : 1, whiteSpace: 'nowrap',
       }}>{children}</button>
   );
 }
@@ -733,18 +734,20 @@ function BtnPrimary({ onClick, disabled, loading, children }: {
     <button onClick={onClick} disabled={disabled}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        background: h && !disabled ? G.litHover : G.lit,
-        color: '#f4f4f5', border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.2)'}`,
+        height: 36, background: h && !disabled ? '#27272a' : '#18181b',
+        color: h && !disabled ? '#fff' : '#f4f4f5',
+        border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
         borderRadius: 999,
-        padding: '10px 22px', fontSize: '0.8125rem', fontWeight: 600,
+        padding: '0 16px', fontSize: 13, fontWeight: 600,
         fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer',
-        display: 'flex', alignItems: 'center', gap: 8,
-        transition: 'background-color 150ms ease, border-color 150ms ease', opacity: disabled ? 0.55 : 1,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+        opacity: disabled ? 0.55 : 1, whiteSpace: 'nowrap',
         boxShadow: 'none',
       }}>
       {loading && (
         <span style={{
-          display: 'inline-block', width: 15, height: 15,
+          display: 'inline-block', width: 14, height: 14,
           border: '2px solid rgba(255,255,255,0.25)', borderTopColor: '#fff',
           borderRadius: '50%', animation: 'rm-spin 0.7s linear infinite', flexShrink: 0,
         }} aria-hidden />
