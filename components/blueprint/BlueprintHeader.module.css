@@ -324,20 +324,24 @@
   backdrop-filter: blur(36px) saturate(150%);
 }
 
-/* ── Flat monotone buttons ──────────────────────────────── */
+/* ── Flat single-tone buttons ────────────────────────────── */
 .headerActionBtn,
 .versionDropdown {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
   background: #18181b;
   backdrop-filter: none;
-  border: 1px solid rgba(255,255,255,0.14);
-  color: rgba(255,255,255,0.88);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: #f4f4f5;
   box-shadow: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .headerActionBtn:hover:not(:disabled),
 .versionDropdown:hover {
   background: #27272a;
-  border-color: rgba(255,255,255,0.26);
+  border-color: rgba(255,255,255,0.28);
   color: #fff;
   transform: none;
 }
