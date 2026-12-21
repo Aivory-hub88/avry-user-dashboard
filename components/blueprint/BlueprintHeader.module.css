@@ -348,10 +348,13 @@
 .headerActionBtn:active:not(:disabled) { transform: scale(0.98); }
 
 .draftPill {
-  background: #18181b;
-  border-color: rgba(255,255,255,0.16);
-  color: #e4e4e7;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: rgba(255,255,255,0.65);
   box-shadow: none;
+  letter-spacing: 0.14em;
+  font-size: 10.5px;
 }
 
 .headerActionBtn:focus-visible {

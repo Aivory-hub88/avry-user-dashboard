@@ -1282,9 +1282,10 @@ export default function RoadmapPage() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, flexShrink: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{
-                  fontSize: 10, fontWeight: 600, padding: '3px 10px', borderRadius: 999,
-                  background: '#18181b', color: '#e4e4e7', border: '1px solid rgba(255,255,255,0.14)',
-                  letterSpacing: '0.6px', textTransform: 'uppercase',
+                  fontSize: 10.5, fontWeight: 500,
+                  color: 'rgba(255,255,255,0.55)',
+                  letterSpacing: '0.14em', textTransform: 'uppercase',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                 }}>{t("oneTimeService")}</span>
                 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>
                   {t("updated", { date: new Date(roadmap.createdAt).toLocaleDateString() })}
