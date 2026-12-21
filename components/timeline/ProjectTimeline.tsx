@@ -186,7 +186,7 @@ export default function ProjectTimeline({ roomId }: { roomId?: string }) {
                   setPop(null)
                   setView(v)
                 }}
-                className={`rounded-full px-3 py-1 text-[12px] transition-colors duration-150 ${view === v ? "bg-white text-black" : "text-white/45 hover:text-white/75"}`}
+                className={`rounded-full px-3 py-1 text-[12px] transition-colors duration-150 ${view === v ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"}`}
               >
                 {v === "timeline" ? "Timeline" : "Month"}
               </button>

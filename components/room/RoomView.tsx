@@ -351,7 +351,7 @@ export default function RoomView({
 
   return (
     <div className="flex h-full w-full flex-col bg-surface-1">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-black/10 px-6">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 bg-surface-1 px-6">
         <div className="flex min-w-0 items-center gap-2 text-[13px]">
           <Link href="/workspace" className="shrink-0 text-white/40 hover:text-white/70">
             Workspace

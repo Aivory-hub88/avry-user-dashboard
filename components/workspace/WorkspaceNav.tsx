@@ -82,7 +82,7 @@ export default function WorkspaceNav() {
   }
 
   return (
-    <div className="shrink-0 border-b border-line bg-black/10">
+    <div className="shrink-0 bg-surface-1">
       <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
         <span className="text-[13px] font-medium text-white/85">Workspace</span>
         <div className="flex items-center gap-1">

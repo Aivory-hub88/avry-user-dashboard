@@ -179,7 +179,7 @@ export default function RequestsPage() {
                   role="tab"
                   aria-selected={tab === t}
                   onClick={() => setTab(t)}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1 ${tab === t ? "bg-white text-black" : "text-white/45 hover:text-white/75"}`}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1 ${tab === t ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-white/50 hover:text-white/80"}`}
                 >
                   <span>{t === "mine" ? "Your requests" : "To review"}</span>
                   {t === "inbox" && waiting > 0 && (
