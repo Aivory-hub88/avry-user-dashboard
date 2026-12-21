@@ -476,6 +476,9 @@ html[data-app="ios"] .ios-glass-seg > button[aria-pressed="true"] {
 @media (prefers-reduced-motion: reduce) {
   .ios-panel, .ios-panel__scrim, .ios-panel__sheet { transition: none; }
 }
+/* The same panel from the right: the agent's approvals, running work and tasks (components/app/IosRailPanel.tsx). */
+.ios-panel--right .ios-panel__sheet { left: auto; right: 0; border-right: 0; border-left: 1px solid rgb(214 234 240 / 0.09); transform: translateX(100%); padding-top: 0; }
+.ios-panel--right[data-open] .ios-panel__sheet { transform: none; }
 
 /* Rooms: the screen is pinned between the top of the page and the dock, measured from the bottom of the
    screen exactly as the dock is, so the message box can never slide under it (a static layout relies on

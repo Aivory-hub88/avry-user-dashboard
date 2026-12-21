@@ -3,7 +3,7 @@ import { asset } from "@/lib/asset";
 
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent as ReactKeyboardEvent } from "react"
+import { useState, useRef, useEffect, useCallback, useMemo, cloneElement, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import ChatMessage from "@/components/ChatMessage"
@@ -47,6 +47,7 @@ import { useMode } from "@/contexts/ModeContext"
 import OfficeShell from "@/components/office/OfficeShell"
 import AgentColumn from "@/components/office/AgentColumn"
 import AgentRail from "@/components/office/AgentRail"
+import IosRailPanel from "@/components/app/IosRailPanel"
 import { summarizeElsewhere } from "@/lib/elsewhereNotifications"
 import AgentDeployNotice from "@/components/office/AgentDeployNotice"
 import MissionControl from "@/components/office/MissionControl"
@@ -209,6 +210,7 @@ export default function ConsolePage() {
   const chipsWrapRef = useRef<HTMLDivElement>(null)
   const ios = useIosApp()
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [railOpen, setRailOpen] = useState(false)
 
   // iOS: drag from the left edge to open the history panel, like the Claude app.
   useEffect(() => {
@@ -700,6 +702,32 @@ export default function ConsolePage() {
     }
   }
 
+  const railElement = (
+    <AgentRail
+      workspaceId={activeWorkspaceId}
+      agentTarget={agentTarget}
+      notifications={notificationsByAgent[agentTarget ?? "null"] ?? []}
+      approvalsError={approvalsError}
+      onRetryApprovals={refetchApprovals}
+      onOpenThread={(sessionId) => {
+        setShowMissionControl(false)
+        switchSession(sessionId)
+      }}
+      onResolveApproval={resolveApproval}
+      deployments={deployments}
+      activeRun={agentTarget ? activeRunsByAgentType[agentTarget] : undefined}
+      stuckTasks={stuckTasks}
+      onStopTask={stopTask}
+      stoppingTaskId={stoppingTaskId}
+      stopTaskError={stopTaskError}
+      inRoom={inRoom}
+      roomMembers={mentionCandidates}
+      elsewhere={elsewhereWaiting}
+      feed={notificationsByAgent}
+      onOpenAgent={openAgentFromMissionControl}
+    />
+  )
+
   return (
     <OfficeShell
       agentColumn={
@@ -722,31 +750,7 @@ export default function ConsolePage() {
           onExitMissionControl={() => setShowMissionControl(false)}
         />
       }
-      rail={
-        <AgentRail
-          workspaceId={activeWorkspaceId}
-          agentTarget={agentTarget}
-          notifications={notificationsByAgent[agentTarget ?? "null"] ?? []}
-          approvalsError={approvalsError}
-          onRetryApprovals={refetchApprovals}
-          onOpenThread={(sessionId) => {
-            setShowMissionControl(false)
-            switchSession(sessionId)
-          }}
-          onResolveApproval={resolveApproval}
-          deployments={deployments}
-          activeRun={agentTarget ? activeRunsByAgentType[agentTarget] : undefined}
-          stuckTasks={stuckTasks}
-          onStopTask={stopTask}
-          stoppingTaskId={stoppingTaskId}
-          stopTaskError={stopTaskError}
-          inRoom={inRoom}
-          roomMembers={mentionCandidates}
-          elsewhere={elsewhereWaiting}
-          feed={notificationsByAgent}
-          onOpenAgent={openAgentFromMissionControl}
-        />
-      }
+      rail={railElement}
     >
     <div data-console-root className="flex flex-col h-full bg-surface-1">
       {ios && (
@@ -754,6 +758,7 @@ export default function ConsolePage() {
           onNew={handleNewChat}
           onHistory={() => setHistoryOpen(true)}
           onPickAgent={() => setAgentSheetOpen(true)}
+          onPanel={() => setRailOpen(true)}
           agentType={inRoom ? null : agentTarget}
           agentName={inRoom ? "Room" : activeAgentName}
         />
@@ -766,6 +771,11 @@ export default function ConsolePage() {
           onPick={openAgentFromMissionControl}
           onClose={() => setAgentSheetOpen(false)}
         />
+      )}
+      {ios && (
+        <IosRailPanel open={railOpen} onClose={() => setRailOpen(false)}>
+          {cloneElement(railElement, { collapsed: false, onToggleCollapse: () => setRailOpen(false) } as Partial<ComponentProps<typeof AgentRail>>)}
+        </IosRailPanel>
       )}
       {ios && (
         <IosHistoryPanel
