@@ -51,7 +51,8 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
 export const useMobileNav = () => useContext(Ctx)
 
 /** Dock tabs draw their own headers; every other page in the iOS app is reached from Settings. */
-const DOCK_ROUTES = ["/console", "/inbox", "/crm", "/workspace", "/settings"]
+const DOCK_EXACT_ROUTES = ["/crm", "/workspace"]
+const DOCK_PREFIX_ROUTES = ["/console", "/inbox", "/settings"]
 
 export function MobileTopBar() {
   const { open, setOpen } = useMobileNav()
@@ -59,7 +60,11 @@ export function MobileTopBar() {
   const pathname = usePathname()
   if (ios) {
     // "/" only exists for the instant before it redirects to the Console: no back bar over it.
-    if (pathname === "/" || DOCK_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null
+    if (
+      pathname === "/" ||
+      DOCK_EXACT_ROUTES.includes(pathname) ||
+      DOCK_PREFIX_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))
+    ) return null
     return (
       <div data-mobile-topbar className="flex shrink-0 items-center px-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
         <Link href="/settings" className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: "none" }}>
