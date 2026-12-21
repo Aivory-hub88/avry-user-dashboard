@@ -1273,7 +1273,7 @@ export default function RoadmapPage() {
         </div>
 
         {/* header */}
-        <GrainHeader world="sunset" className="rounded-[18px] p-8 md:p-10">
+        <GrainHeader world="sunset" className="rounded-2xl p-8 md:p-10">
         <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <h1 style={{ fontSize: '1.625rem', fontWeight: 300, color: '#fff', margin: '0 0 5px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
