@@ -25,6 +25,7 @@ export default function IosConsoleHeader({
   onNew,
   onHistory,
   onPickAgent,
+  onPanel,
   agentType,
   agentName,
 }: {
@@ -32,6 +33,8 @@ export default function IosConsoleHeader({
   onHistory: () => void
   /** Opens the agent switcher. The title is the button: it names who you are talking to. */
   onPickAgent: () => void
+  /** Opens the side panel (approvals, running work, tasks) for the open conversation. */
+  onPanel?: () => void
   /** The agent the open conversation is with; null for the regular Console chat. */
   agentType: string | null
   agentName: string
@@ -71,6 +74,14 @@ export default function IosConsoleHeader({
         </button>
       </div>
       <div className="ios-header__actions">
+        {onPanel && (
+          <button type="button" onClick={onPanel} aria-label="Open side panel" aria-haspopup="dialog" className="ios-header__btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.500" y="4.500" width="17" height="15" rx="3.500" fill="none" stroke="currentColor" strokeWidth="2.200" />
+              <path fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" d="M15 5v14" />
+            </svg>
+          </button>
+        )}
         <button type="button" onClick={onNew} aria-label="New conversation" className="ios-header__btn">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M12 5.500v13M5.500 12h13" />
