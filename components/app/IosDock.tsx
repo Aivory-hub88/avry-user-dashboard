@@ -110,17 +110,24 @@ function useKeyboardState(active: boolean) {
       if ((e.target as Element | null)?.closest("[data-console-composer],[data-console-dock],button,a")) return
       el?.blur()
     }
+    const timers: number[] = []
+    const onFocusOut = () => {
+      timers.push(window.setTimeout(sync, 50), window.setTimeout(sync, 350))
+    }
     document.addEventListener("pointerdown", dismiss)
     document.addEventListener("focusin", sync)
-    document.addEventListener("focusout", () => { setTimeout(sync, 50); setTimeout(sync, 350) })
+    document.addEventListener("focusout", onFocusOut)
     vv?.addEventListener("resize", sync)
     vv?.addEventListener("scroll", sync)
     window.addEventListener("scroll", sync)
     return () => {
+      timers.forEach((id) => window.clearTimeout(id))
       document.removeEventListener("focusin", sync)
+      document.removeEventListener("focusout", onFocusOut)
       document.removeEventListener("pointerdown", dismiss)
       vv?.removeEventListener("resize", sync)
       vv?.removeEventListener("scroll", sync)
+      window.removeEventListener("scroll", sync)
       delete root.dataset.kbd
     }
   }, [active])
@@ -134,8 +141,13 @@ export default function IosDock() {
   useEffect(() => {
     if (ios) void refreshPushRegistration()
   }, [ios])
-  // A tapped notification (approvals open the Inbox): the shell reports its `url`.
   const router = useRouter()
+  // Prefetch dock routes on mount so tab switches & swipes don't flash Suspense/chunk loads.
+  useEffect(() => {
+    if (!ios) return
+    ITEMS.forEach((it) => router.prefetch(it.href))
+  }, [ios, router])
+  // A tapped notification (approvals open the Inbox): the shell reports its `url`.
   useEffect(() => {
     if (!ios) return
     const onOpen = (e: Event) => {

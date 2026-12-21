@@ -42,11 +42,11 @@ export function useIosSwipeNav(active: boolean) {
 
   useEffect(() => {
     if (!active) return
-    let s: { x: number; y: number; edge: boolean } | null = null
+    let s: { x: number; y: number; edge: boolean; go: ReturnType<typeof swipeTarget> } | null = null
     const down = (e: TouchEvent) => {
       if (e.touches.length !== 1 || belongsToSomethingElse(e.target)) return void (s = null)
       const t = e.touches[0]
-      s = { x: t.clientX, y: t.clientY, edge: t.clientX <= EDGE }
+      s = { x: t.clientX, y: t.clientY, edge: t.clientX <= EDGE, go: null }
     }
     const move = (e: TouchEvent) => {
       if (!s) return
@@ -54,26 +54,32 @@ export function useIosSwipeNav(active: boolean) {
       const dx = t.clientX - s.x
       const dy = Math.abs(t.clientY - s.y)
       if (dy > 48 && dy > Math.abs(dx)) return void (s = null)
-      if (Math.abs(dx) < DISTANCE || Math.abs(dx) < dy * 2) return
-      const go = swipeTarget(pathname, dx, s.edge)
+      if (Math.abs(dx) >= DISTANCE && Math.abs(dx) >= dy * 2) {
+        s.go = swipeTarget(pathname, dx, s.edge)
+      } else {
+        s.go = null
+      }
+    }
+    const end = () => {
+      const go = s?.go ?? null
       s = null
       if (!go) return
       if (go.kind === "tab") router.push(go.href)
       else if (window.history.length > 1) router.back()
       else router.push("/settings")
     }
-    const end = () => {
+    const cancel = () => {
       s = null
     }
     document.addEventListener("touchstart", down, { passive: true })
     document.addEventListener("touchmove", move, { passive: true })
     document.addEventListener("touchend", end, { passive: true })
-    document.addEventListener("touchcancel", end, { passive: true })
+    document.addEventListener("touchcancel", cancel, { passive: true })
     return () => {
       document.removeEventListener("touchstart", down)
       document.removeEventListener("touchmove", move)
       document.removeEventListener("touchend", end)
-      document.removeEventListener("touchcancel", end)
+      document.removeEventListener("touchcancel", cancel)
     }
   }, [active, pathname, router])
 }
