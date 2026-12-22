@@ -26,6 +26,7 @@ import {
   startApiKeyConnect,
   startOAuthConnect,
 } from '@/lib/integrationStatus';
+import { findNewConnection } from "@/lib/reconnect";
 import {
   TenantMcpServer,
   TenantMcpServerError,
@@ -766,7 +767,7 @@ export default function CustomizeAgentModal({
   // After the OAuth popup opens, poll for the connection to appear rather
   // than requiring the user to close the popup and manually refresh —
   // same shape the full /integrations page's own polling uses.
-  const pollForConnection = (appId: string) => {
+  const pollForConnection = (appId: string, replacing?: { id: string; known: ReadonlySet<string> }) => {
     if (connectPollRef.current) clearInterval(connectPollRef.current);
     const startedAt = Date.now();
     connectPollRef.current = setInterval(async () => {
@@ -775,11 +776,13 @@ export default function CustomizeAgentModal({
       const expired = Date.now() - startedAt > 120000;
       try {
         const conns = await getConnectedApps();
-        const found = conns.find((c) => c.appId === appId && c.status === 'connected');
+        const found = findNewConnection(conns, appId, replacing?.known);
         if (found) {
           if (connectPollRef.current) clearInterval(connectPollRef.current);
           connectPollRef.current = null;
-          setConnections(conns);
+          // A failed removal leaves a duplicate row the user can revoke; the new one works.
+          if (replacing) await revokeConnectedApp(replacing.id).catch(() => {});
+          setConnections(replacing ? conns.filter((c) => c.id !== replacing.id) : conns);
           setConnectFeedback({ type: 'success', message: t('connectedSuccess', { app: found.appName }) });
           setConnectBusyId(null);
         }
@@ -817,13 +820,13 @@ export default function CustomizeAgentModal({
     setConnectBusyId(conn.appId);
     setConnectFeedback(null);
     try {
-      const opened = await startOAuthConnect(conn.appId);
+      const opened = await startOAuthConnect(conn.appId, true);
       if (!opened) {
         setConnectFeedback({ type: 'error', message: t('popupBlocked') });
         setConnectBusyId(null);
         return;
       }
-      pollForConnection(conn.appId);
+      pollForConnection(conn.appId, { id: conn.id, known: new Set((connections ?? []).map((c) => c.id)) });
     } catch (e) {
       setConnectFeedback({ type: 'error', message: e instanceof Error ? e.message : t('reconnectFailedGeneric', { app: conn.appName }) });
       setConnectBusyId(null);
