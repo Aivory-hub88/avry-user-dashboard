@@ -432,6 +432,14 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
                 </div>
               )}
 
+              {/* Browser / Sandbox preview card sits right below activity so it appears as soon as browsing begins */}
+              <SandboxArtifactCard
+                content={content}
+                isStreaming={isStreaming}
+                activity={activity}
+                agentName={agentName}
+              />
+
               {/* Rendered markdown content */}
               {hasTextContent && (
                 <div className={`prose-aivory${isStreaming ? " is-streaming" : ""}`}>
@@ -439,7 +447,7 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
                     remarkPlugins={[remarkGfm]}
                     components={markdownComponents}
                   >
-                    {normalizedContent}
+                    {normalizedContent.replace(/\/api\/v1\/sandbox\/(?:thumbnails|artifacts)\/[0-9a-fA-F-]{36}/g, '').trim()}
                   </ReactMarkdown>
                   {/* Streaming cursor — brand color blinking bar */}
                   {isStreaming && (
@@ -453,12 +461,6 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
               )}
 
               {approval && <ApprovalCard {...approval} />}
-              <SandboxArtifactCard
-                content={content}
-                isStreaming={isStreaming}
-                activity={activity}
-                agentName={agentName}
-              />
             </div>
           </div>
           <MessageActions role="ai" content={content} onRegenerate={onRegenerate} onReply={onReply} />
