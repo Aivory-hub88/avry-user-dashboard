@@ -95,6 +95,35 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 /**
+ * The end of a sign-in started in the iOS app. It is shown in Safari, which does not share the
+ * app's login, so it is a static page (nothing from the URL is echoed) rather than a redirect
+ * into the dashboard. The app polls for the connection itself.
+ */
+function returnToAppPage(ok: boolean): NextResponse {
+  const title = ok ? 'Authorization received' : 'Connection not completed'
+  const text = ok
+    ? 'Return to the Aivory app to see your connection.'
+    : 'Return to the Aivory app and try connecting again.'
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 32px;background:#111;color:#f5f5f5;font:17px/1.5 -apple-system,system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 8px}
+p{margin:0;color:#aaa}
+</style>
+</head>
+<body><main><h1>${title}</h1><p>${text}</p></main></body>
+</html>`
+  return new NextResponse(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+  })
+}
+
+/**
  * OAuth callback GET handler.
  *
  * Composio redirects the user here after they authorize (or deny) a provider.
@@ -124,6 +153,15 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   // 1. Gate the callback. On AuthError, redirect (do NOT return JSON) and
   //    perform no Composio work.
   const auth = await resolveIntegrationUser(req)
+
+  if (req.nextUrl.searchParams.get('from') === 'app') {
+    // Without a session no Composio lookup is made; the params alone pick the wording.
+    const result = auth.ok
+      ? await resolveCallbackOutcome(req.nextUrl.searchParams)
+      : classifyCallbackParams(req.nextUrl.searchParams)
+    return returnToAppPage(result.status === 'connected')
+  }
+
   if (!auth.ok) {
     const result: CallbackResult = { status: 'error', reason: 'unauthorized' }
     return NextResponse.redirect(buildIntegrationsRedirect(result, base))

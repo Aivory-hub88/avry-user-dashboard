@@ -7,9 +7,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
-const { getAccount } = vi.hoisted(() => ({ getAccount: vi.fn() }))
+const { getAccount, session } = vi.hoisted(() => ({ getAccount: vi.fn(), session: { ok: true } }))
 
-vi.mock('@/lib/integration-auth', () => ({ resolveIntegrationUser: async () => ({ ok: true, userId: 'u1' }) }))
+vi.mock('@/lib/integration-auth', () => ({ resolveIntegrationUser: async () => ({ ok: session.ok, userId: 'u1' }) }))
 vi.mock('@/lib/composio', () => ({
   getComposioClient: () => ({ connectedAccounts: { get: getAccount } }),
   getComposioRedirectUrl: () => 'https://app.test/dashboard/integrations/callback',
@@ -24,6 +24,7 @@ async function callback(query: string) {
 
 beforeEach(() => {
   getAccount.mockReset()
+  session.ok = true
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
 })
 
@@ -67,5 +68,39 @@ describe('integrations callback (Composio v3 params)', () => {
     getAccount.mockRejectedValue(new Error('network'))
     const loc = await callback('appName=googledocs&status=success&connected_account_id=ca_6')
     expect(loc.toString()).toContain('googledocs')
+  })
+})
+
+describe('sign-in started in the iOS app (Safari has no dashboard login)', () => {
+  const page = async (query: string) => {
+    const res = await GET(new NextRequest(`https://app.test/dashboard/integrations/callback?${query}`))
+    return { status: res.status, location: res.headers.get('location'), body: await res.text() }
+  }
+
+  it('shows a return-to-app page without a session and never asks Composio', async () => {
+    session.ok = false
+    const r = await page('from=app&appName=gmail&status=success&connected_account_id=ca_7')
+    expect(r.status).toBe(200)
+    expect(r.location).toBeNull()
+    expect(r.body).toContain('Authorization received')
+    expect(getAccount).not.toHaveBeenCalled()
+  })
+
+  it('says it was not completed when the provider denied it', async () => {
+    session.ok = false
+    const r = await page('from=app&appName=gmail&error=access_denied')
+    expect(r.body).toContain('Connection not completed')
+  })
+
+  it('checks the account when Safari does have a session', async () => {
+    getAccount.mockResolvedValue({ status: 'FAILED', toolkit: { slug: 'gmail' } })
+    const r = await page('from=app&appName=gmail&status=success&connected_account_id=ca_8')
+    expect(r.body).toContain('Connection not completed')
+  })
+
+  it('leaves the website as it was', async () => {
+    session.ok = false
+    const loc = await callback('appName=gmail&status=success&connected_account_id=ca_9')
+    expect(loc.searchParams.get('error')).toBe('unauthorized')
   })
 })

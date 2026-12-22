@@ -11,7 +11,7 @@
 
 import { asset } from './asset'
 import { authedFetch } from './deployAuth'
-import { openOAuthWindow } from './openOAuth'
+import { oauthConnectBody, openOAuthWindow } from './openOAuth'
 
 async function failure(res: Response, fallback: string): Promise<Error> {
   try {
@@ -64,7 +64,7 @@ export async function startOAuthConnect(appId: string): Promise<boolean> {
 
   const connectRes = await authedFetch(asset('/api/integrations/oauth/connect'), {
     method: 'POST',
-    body: JSON.stringify({ appId }),
+    body: oauthConnectBody(appId),
   })
   if (!connectRes.ok) throw await failure(connectRes, 'Failed to initiate connection')
   const { redirectUrl } = await connectRes.json()
