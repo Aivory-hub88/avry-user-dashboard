@@ -64,16 +64,17 @@ function PreparingCard({
   taskLabel: string
 }) {
   const isSheet = taskLabel.toLowerCase().includes('sheet')
+  const isBrowser = taskLabel.toLowerCase().includes('browser')
   const title = agentName ? `${agentName} · Computer` : 'Aivory Computer'
 
   return (
     <div className="mt-3 max-w-[380px] overflow-hidden rounded-xl border border-white/[0.06] bg-[#27272a]">
       <div className="flex h-9 items-center justify-between gap-2 border-b border-white/[0.06] px-3">
         <div className="flex min-w-0 items-center gap-2">
-          <FileIcon isSheet={isSheet} />
+          {isBrowser ? <BrowserIcon /> : <FileIcon isSheet={isSheet} />}
           <span className="truncate text-xs font-medium text-zinc-200">{title}</span>
         </div>
-        <span className="text-[11px] text-zinc-400">Rendering…</span>
+        <span className="text-[11px] text-zinc-400">{isBrowser ? 'Browsing…' : 'Rendering…'}</span>
       </div>
       <div className="bg-[#101013] p-3">
         <div className="flex aspect-[16/10] flex-col justify-between rounded-lg border border-white/[0.05] bg-[#18181b] p-4">
@@ -242,7 +243,7 @@ function SandboxItemCard({
           >
             <div className="flex h-11 items-center justify-between border-b border-white/[0.06] bg-[#27272a] px-4">
               <div className="flex min-w-0 items-center gap-2">
-                <FileIcon isSheet={isSheet} />
+                {isBrowser ? <BrowserIcon /> : <FileIcon isSheet={isSheet} />}
                 <span className="truncate text-xs font-medium text-zinc-200">
                   {headerTitle}
                 </span>
@@ -291,7 +292,13 @@ export default function SandboxArtifactCard({
 }: SandboxArtifactCardProps) {
   const refs = useMemo(() => extractSandboxRefs(content), [content])
   const runningSandbox = isStreaming
-    ? activity?.find((s) => s.status === 'running' && s.label.toLowerCase().includes('sandbox'))
+    ? activity?.find(
+        (s) =>
+          (s.status === 'running' &&
+            (s.label.toLowerCase().includes('sandbox') ||
+              s.label.toLowerCase().includes('browser'))) ||
+          s.label.toLowerCase().includes('browser capture')
+      )
     : undefined
 
   if (refs.length === 0 && runningSandbox) {
