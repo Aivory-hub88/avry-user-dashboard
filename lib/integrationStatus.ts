@@ -58,13 +58,13 @@ export async function getConnectableApps(): Promise<ConnectableApp[]> {
 /** Opens the provider's OAuth popup; caller polls `getConnectedApps()` to
  *  learn when it completes (same "session -> connect -> popup" shape the
  *  full /integrations page's own polling uses). */
-export async function startOAuthConnect(appId: string): Promise<boolean> {
+export async function startOAuthConnect(appId: string, reconnect = false): Promise<boolean> {
   const sessionRes = await authedFetch(asset('/api/integrations/oauth?action=session'))
   if (!sessionRes.ok) throw await failure(sessionRes, 'Failed to create session')
 
   const connectRes = await authedFetch(asset('/api/integrations/oauth/connect'), {
     method: 'POST',
-    body: oauthConnectBody(appId),
+    body: oauthConnectBody(appId, reconnect),
   })
   if (!connectRes.ok) throw await failure(connectRes, 'Failed to initiate connection')
   const { redirectUrl } = await connectRes.json()

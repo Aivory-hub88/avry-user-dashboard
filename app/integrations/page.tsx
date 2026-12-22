@@ -3,6 +3,8 @@ import { askConfirm } from '@/lib/askConfirm'
 import { asset } from "@/lib/asset";
 import { authedFetch } from "@/lib/deployAuth";
 import { oauthConnectBody, openOAuthWindow } from "@/lib/openOAuth";
+import { findNewConnection } from "@/lib/reconnect";
+import { revokeConnectedApp } from "@/lib/integrationStatus";
 
 import Image from 'next/image'
 import { useEffect, useLayoutEffect, useState, useCallback, useRef, Suspense } from 'react'
@@ -356,7 +358,7 @@ function IntegrationsContent() {
   // until connection appears or 120s timeout
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const startConnectionPolling = useCallback((targetAppId: string) => {
+  const startConnectionPolling = useCallback((targetAppId: string, replacing?: { id: string; known: ReadonlySet<string> }) => {
     // Stop any existing poll
     if (pollTimerRef.current) clearInterval(pollTimerRef.current)
 
@@ -372,10 +374,12 @@ function IntegrationsContent() {
         const res = await fetch(asset(`/api/integrations/oauth?action=status`))
         if (res.ok) {
           const conns: AivoryConnection[] = await res.json()
-          const found = conns.find(c => c.appId === targetAppId && c.status === 'connected')
+          const found = findNewConnection(conns, targetAppId, replacing?.known)
           if (found) {
             if (pollTimerRef.current) clearInterval(pollTimerRef.current)
             pollTimerRef.current = null
+            // A failed removal leaves a duplicate row the user can revoke; the new one works.
+            if (replacing) await revokeConnectedApp(replacing.id).catch(() => {})
             setFeedback({ type: 'success', message: `Successfully connected ${found.appName}` })
             fetchConnections()
           }
@@ -434,7 +438,7 @@ function IntegrationsContent() {
         // The entity is derived from the session server-side; never send a client userId.
         const connectRes = await authedFetch(asset('/api/integrations/oauth/connect'), {
           method: 'POST',
-          body: oauthConnectBody(app.id),
+          body: oauthConnectBody(app.id, true),
         })
         if (!connectRes.ok) throw new Error(await readApiError(connectRes, 'Failed to initiate reconnection'))
         const { redirectUrl } = await connectRes.json()
@@ -442,7 +446,7 @@ function IntegrationsContent() {
         if (redirectUrl) {
           openOAuthWindow(redirectUrl)
           setFeedback({ type: 'success', message: `Reconnecting ${app.name}...` })
-          startConnectionPolling(app.id)
+          startConnectionPolling(app.id, { id: conn.id, known: new Set(connections.map(c => c.id)) })
         }
       } catch (err) {
         console.error('[Reconnect] Error:', err)
