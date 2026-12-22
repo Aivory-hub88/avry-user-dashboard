@@ -195,7 +195,7 @@ function SandboxItemCard({
           )}
         </div>
 
-        {thumbSrc && (
+        {thumbSrc ? (
           <button
             type="button"
             onClick={() => setExpanded(true)}
@@ -208,7 +208,13 @@ function SandboxItemCard({
               className="aspect-[16/10] w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
             />
           </button>
-        )}
+        ) : !error ? (
+          <div className="bg-[#101013] p-2.5">
+            <div className="flex aspect-[16/10] items-center justify-center rounded-lg border border-white/[0.05] bg-[#18181b]">
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/15 border-t-[#9cc7d6]" />
+            </div>
+          </div>
+        ) : null}
 
         {(item.artifactUrl || error) && (
           <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] bg-[#18181b]/70 px-3 py-2">
