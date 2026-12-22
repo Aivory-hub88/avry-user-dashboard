@@ -770,11 +770,9 @@ export default function CustomizeAgentModal({
     if (connectPollRef.current) clearInterval(connectPollRef.current);
     const startedAt = Date.now();
     connectPollRef.current = setInterval(async () => {
-      if (Date.now() - startedAt > 120000) {
-        if (connectPollRef.current) clearInterval(connectPollRef.current);
-        connectPollRef.current = null;
-        return;
-      }
+      // Read the time before the request and act on it after: iOS pauses timers while the user is
+      // in Safari, so the first check back can already be past the limit and must still look.
+      const expired = Date.now() - startedAt > 120000;
       try {
         const conns = await getConnectedApps();
         const found = conns.find((c) => c.appId === appId && c.status === 'connected');
@@ -788,6 +786,11 @@ export default function CustomizeAgentModal({
       } catch {
         // transient — keep polling until the 120s cap
       }
+      if (expired && connectPollRef.current) {
+        clearInterval(connectPollRef.current);
+        connectPollRef.current = null;
+        setConnectBusyId(null);
+      }
     }, 2000);
   };
 
@@ -796,8 +799,8 @@ export default function CustomizeAgentModal({
     setConnectBusyId(app.id);
     setConnectFeedback(null);
     try {
-      const popup = await startOAuthConnect(app.id);
-      if (!popup) {
+      const opened = await startOAuthConnect(app.id);
+      if (!opened) {
         setConnectFeedback({ type: 'error', message: t('popupBlocked') });
         setConnectBusyId(null);
         return;
@@ -814,8 +817,8 @@ export default function CustomizeAgentModal({
     setConnectBusyId(conn.appId);
     setConnectFeedback(null);
     try {
-      const popup = await startOAuthConnect(conn.appId);
-      if (!popup) {
+      const opened = await startOAuthConnect(conn.appId);
+      if (!opened) {
         setConnectFeedback({ type: 'error', message: t('popupBlocked') });
         setConnectBusyId(null);
         return;

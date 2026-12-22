@@ -592,3 +592,7 @@ html[data-app="ios"][data-kbd] [data-ios-composer] { padding: 6px 6px 6px 16px; 
   border-top: 1px solid rgb(214 234 240 / 0.09);
   background: #0e1315;
 }
+
+/* The web sidebar is not part of the app: its places are the dock and Settings. Width alone does
+   not hide it, because an iPhone in landscape is wider than the phone breakpoint. */
+html[data-app="ios"] #app-sidebar { display: none; }
