@@ -5,7 +5,7 @@
  * Returns a redirectUrl that the frontend opens in a popup.
  *
  * Request body:
- *   { appId: string }
+ *   { appId: string, fromApp?: boolean }  (fromApp: the iOS app, sign-in runs in Safari)
  *
  * The acting user is resolved + gated server-side via resolveIntegrationUser()
  * (same as ?action=session/status on the sibling oauth route, and the
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   const userId = auth.userId
 
-  let body: { appId?: string }
+  let body: { appId?: string; fromApp?: boolean }
   try {
     body = await req.json()
   } catch {
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     )
   }
 
-  const { appId } = body
+  const { appId, fromApp } = body
 
   if (!appId || typeof appId !== 'string') {
     return NextResponse.json(
@@ -64,6 +64,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // callback and keeps whatever is already on the URL, so carry the app with us.
     const callbackUrl = new URL(redirectUrl)
     callbackUrl.searchParams.set('appName', appId)
+    if (fromApp === true) callbackUrl.searchParams.set('from', 'app')
 
     const connectionRequest = await composio.connectedAccounts.link(userId, authConfigId, {
       callbackUrl: callbackUrl.toString(),

@@ -2,7 +2,7 @@
 import { askConfirm } from '@/lib/askConfirm'
 import { asset } from "@/lib/asset";
 import { authedFetch } from "@/lib/deployAuth";
-import { openOAuthWindow } from "@/lib/openOAuth";
+import { oauthConnectBody, openOAuthWindow } from "@/lib/openOAuth";
 
 import Image from 'next/image'
 import { useEffect, useLayoutEffect, useState, useCallback, useRef, Suspense } from 'react'
@@ -64,7 +64,7 @@ function ProviderButton({ app, onPopupOpened, className, label }: ProviderButton
       // The entity is derived from the session server-side; never send a client userId.
       const connectRes = await authedFetch(asset('/api/integrations/oauth/connect'), {
         method: 'POST',
-        body: JSON.stringify({ appId: app.id }),
+        body: oauthConnectBody(app.id),
       })
       if (!connectRes.ok) throw new Error(await readApiError(connectRes, 'Failed to initiate connection'))
       const { redirectUrl } = await connectRes.json()
@@ -434,7 +434,7 @@ function IntegrationsContent() {
         // The entity is derived from the session server-side; never send a client userId.
         const connectRes = await authedFetch(asset('/api/integrations/oauth/connect'), {
           method: 'POST',
-          body: JSON.stringify({ appId: app.id }),
+          body: oauthConnectBody(app.id),
         })
         if (!connectRes.ok) throw new Error(await readApiError(connectRes, 'Failed to initiate reconnection'))
         const { redirectUrl } = await connectRes.json()
