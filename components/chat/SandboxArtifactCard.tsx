@@ -14,6 +14,15 @@ interface SandboxArtifactCardProps {
   agentName?: string
 }
 
+function BrowserIcon() {
+  return (
+    <svg className="h-3.5 w-3.5 shrink-0 text-[#9cc7d6]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <circle cx="8" cy="8" r="5.75" />
+      <path d="M2.5 8h11M8 2.25c1.6 1.7 2.4 3.6 2.4 5.75S9.6 12.05 8 13.75C6.4 12.05 5.6 10.15 5.6 8S6.4 3.95 8 2.25Z" />
+    </svg>
+  )
+}
+
 function FileIcon({ isSheet }: { isSheet: boolean }) {
   if (isSheet) {
     return (
@@ -158,15 +167,16 @@ function SandboxItemCard({
   }
 
   const isSheet = Boolean(filename?.endsWith('.xlsx') || filename?.endsWith('.svg'))
+  const isBrowser = !item.artifactUrl && !isSheet && !filename?.endsWith('.pdf')
   const headerTitle = agentName ? `${agentName} · Computer` : 'Aivory Computer'
-  const footerLabel = error || filename || (isSheet ? 'Excel Workbook' : 'PDF Document')
+  const footerLabel = error || filename || (isBrowser ? 'Browser Preview' : isSheet ? 'Excel Workbook' : 'PDF Document')
 
   return (
     <>
       <div className="mt-3 max-w-[380px] overflow-hidden rounded-xl border border-white/[0.06] bg-[#27272a] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]">
         <div className="flex h-9 items-center justify-between gap-2 border-b border-white/[0.06] px-3">
           <div className="flex min-w-0 items-center gap-2">
-            <FileIcon isSheet={isSheet} />
+            {isBrowser ? <BrowserIcon /> : <FileIcon isSheet={isSheet} />}
             <span className="truncate text-xs font-medium text-zinc-200">
               {headerTitle}
             </span>
