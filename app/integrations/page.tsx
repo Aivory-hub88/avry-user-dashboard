@@ -2,6 +2,7 @@
 import { askConfirm } from '@/lib/askConfirm'
 import { asset } from "@/lib/asset";
 import { authedFetch } from "@/lib/deployAuth";
+import { openOAuthWindow } from "@/lib/openOAuth";
 
 import Image from 'next/image'
 import { useEffect, useLayoutEffect, useState, useCallback, useRef, Suspense } from 'react'
@@ -70,8 +71,7 @@ function ProviderButton({ app, onPopupOpened, className, label }: ProviderButton
 
       if (redirectUrl) {
         // Open OAuth in a popup window
-        const popup = window.open(redirectUrl, 'composio-oauth', 'width=600,height=700')
-        if (popup) {
+        if (openOAuthWindow(redirectUrl)) {
           onPopupOpened?.(app.id)
         } else {
           window.alert('Your browser blocked the sign-in popup. Allow popups for this site and try again.')
@@ -365,11 +365,8 @@ function IntegrationsContent() {
     const POLL_TIMEOUT = 120000
 
     pollTimerRef.current = setInterval(async () => {
-      if (Date.now() - startTime > POLL_TIMEOUT) {
-        if (pollTimerRef.current) clearInterval(pollTimerRef.current)
-        pollTimerRef.current = null
-        return
-      }
+      // Checked after the status, see below: iOS pauses timers while the user is in Safari.
+      const expired = Date.now() - startTime > POLL_TIMEOUT
 
       try {
         const res = await fetch(asset(`/api/integrations/oauth?action=status`))
@@ -384,6 +381,11 @@ function IntegrationsContent() {
           }
         }
       } catch { /* ignore poll errors */ }
+
+      if (expired && pollTimerRef.current) {
+        clearInterval(pollTimerRef.current)
+        pollTimerRef.current = null
+      }
     }, POLL_INTERVAL)
   }, [fetchConnections])
 
@@ -438,7 +440,7 @@ function IntegrationsContent() {
         const { redirectUrl } = await connectRes.json()
 
         if (redirectUrl) {
-          window.open(redirectUrl, 'composio-oauth', 'width=600,height=700')
+          openOAuthWindow(redirectUrl)
           setFeedback({ type: 'success', message: `Reconnecting ${app.name}...` })
           startConnectionPolling(app.id)
         }

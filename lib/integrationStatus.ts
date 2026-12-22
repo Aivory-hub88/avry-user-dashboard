@@ -11,6 +11,7 @@
 
 import { asset } from './asset'
 import { authedFetch } from './deployAuth'
+import { openOAuthWindow } from './openOAuth'
 
 async function failure(res: Response, fallback: string): Promise<Error> {
   try {
@@ -57,7 +58,7 @@ export async function getConnectableApps(): Promise<ConnectableApp[]> {
 /** Opens the provider's OAuth popup; caller polls `getConnectedApps()` to
  *  learn when it completes (same "session -> connect -> popup" shape the
  *  full /integrations page's own polling uses). */
-export async function startOAuthConnect(appId: string): Promise<Window | null> {
+export async function startOAuthConnect(appId: string): Promise<boolean> {
   const sessionRes = await authedFetch(asset('/api/integrations/oauth?action=session'))
   if (!sessionRes.ok) throw await failure(sessionRes, 'Failed to create session')
 
@@ -69,7 +70,7 @@ export async function startOAuthConnect(appId: string): Promise<Window | null> {
   const { redirectUrl } = await connectRes.json()
   if (!redirectUrl) throw new Error('No redirect URL returned')
 
-  return window.open(redirectUrl, 'composio-oauth', 'width=600,height=700')
+  return openOAuthWindow(redirectUrl)
 }
 
 export async function revokeConnectedApp(connectedAccountId: string): Promise<void> {
