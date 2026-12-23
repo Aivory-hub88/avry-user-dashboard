@@ -4,6 +4,7 @@ import { isRoomThread } from '@/lib/agentThreads'
 import { getSessionId, clearSession, generateSessionId, saveSession, getRoomSessionId, saveRoomSessionId, getLastAgent, saveLastAgent } from '@/lib/session'
 import { streamConsoleResponse, typewriterStream } from '@/lib/streaming'
 import { saveSessionMessages, loadSessionMessages, listSessions, getSession, deleteSession, ChatStorageError } from '@/lib/chatPersistence'
+import { fetchRemoteConversations, pushConversationUpsert, pushConversationDelete } from '@/lib/consoleSync'
 import { normalizeAssistantText } from '@/lib/normalizeAssistantText'
 import { parseLLMResponse } from '@/lib/parseLLMResponse'
 import { buildUserContextState, formatUserContextForAI } from "@/lib/userContextState"
@@ -109,7 +110,14 @@ interface UseChatParams {
  */
 function safeSaveSession(...args: Parameters<typeof saveSessionMessages>): boolean {
   try {
-    return saveSessionMessages(...args)
+    const saved = saveSessionMessages(...args)
+    if (saved) {
+      const persisted = getSession(args[0])
+      if (persisted && persisted.messages.length > 0) {
+        void pushConversationUpsert(persisted)
+      }
+    }
+    return saved
   } catch (e) {
     if (e instanceof ChatStorageError) {
       console.warn("[useChat] chat history not saved: storage is full")
@@ -226,6 +234,44 @@ export function useChat({
     setSessions(listSessions())
     // Only ever runs once, on mount — setAgentTarget is stable from context.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Cross-device sync (Web <-> iOS): pull remote threads from Postgres on mount,
+  // merge newer/missing threads into localStorage, and backfill local-only threads.
+  useEffect(() => {
+    let cancelled = false
+    fetchRemoteConversations().then(remote => {
+      if (cancelled || remote.length === 0 && listSessions().length === 0) return
+      const localList = listSessions()
+      const localById = new Map(localList.map(s => [s.id, s]))
+      const remoteIds = new Set(remote.map(r => r.id))
+      let changed = false
+
+      for (const rs of remote) {
+        const ls = localById.get(rs.id)
+        const remoteNewer = !ls || rs.updatedAt > ls.updatedAt || rs.messages.length > ls.messages.length
+        if (remoteNewer && rs.messages.length > 0) {
+          try {
+            saveSessionMessages(rs.id, rs.messages, rs.agentType)
+            changed = true
+            if (currentSessionIdRef.current === rs.id) {
+              setMessages(rs.messages as Message[])
+            }
+          } catch { /* ignore storage full */ }
+        }
+      }
+
+      for (const ls of localList) {
+        if (!remoteIds.has(ls.id) && ls.messages.length > 0) {
+          void pushConversationUpsert(ls)
+        }
+      }
+
+      if (changed && !cancelled) {
+        setSessions(listSessions())
+      }
+    })
+    return () => { cancelled = true }
   }, [])
 
   // Remember the selected agent (after the restore above has read it).
@@ -930,6 +976,7 @@ export function useChat({
   // pointed at a session that no longer exists.
   const deleteThread = useCallback((sessionId: string) => {
     deleteSession(sessionId)
+    void pushConversationDelete(sessionId)
     if (sessionId === currentSessionId) {
       clearSession()
       const sid = generateSessionId()
