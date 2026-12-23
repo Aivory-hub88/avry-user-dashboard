@@ -236,42 +236,68 @@ export function useChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Cross-device sync (Web <-> iOS): pull remote threads from Postgres on mount,
-  // merge newer/missing threads into localStorage, and backfill local-only threads.
+  // Cross-device sync (Web <-> iOS): pull remote threads from Postgres on mount
+  // and whenever the app/tab returns to foreground, merge newer/missing threads
+  // into localStorage, and backfill local-only threads.
   useEffect(() => {
     let cancelled = false
-    fetchRemoteConversations().then(remote => {
-      if (cancelled || remote.length === 0 && listSessions().length === 0) return
-      const localList = listSessions()
-      const localById = new Map(localList.map(s => [s.id, s]))
-      const remoteIds = new Set(remote.map(r => r.id))
-      let changed = false
+    let inFlight = false
+    let lastSyncAt = 0
 
-      for (const rs of remote) {
-        const ls = localById.get(rs.id)
-        const remoteNewer = !ls || rs.updatedAt > ls.updatedAt || rs.messages.length > ls.messages.length
-        if (remoteNewer && rs.messages.length > 0) {
-          try {
-            saveSessionMessages(rs.id, rs.messages, rs.agentType)
-            changed = true
-            if (currentSessionIdRef.current === rs.id) {
-              setMessages(rs.messages as Message[])
-            }
-          } catch { /* ignore storage full */ }
+    const runSync = async () => {
+      const now = Date.now()
+      if (inFlight || now - lastSyncAt < 4000) return
+      inFlight = true
+      lastSyncAt = now
+      try {
+        const remote = await fetchRemoteConversations()
+        if (cancelled || (remote.length === 0 && listSessions().length === 0)) return
+        const localList = listSessions()
+        const localById = new Map(localList.map(s => [s.id, s]))
+        const remoteIds = new Set(remote.map(r => r.id))
+        let changed = false
+
+        for (const rs of remote) {
+          const ls = localById.get(rs.id)
+          const remoteNewer = !ls || rs.updatedAt > ls.updatedAt || rs.messages.length > ls.messages.length
+          if (remoteNewer && rs.messages.length > 0) {
+            try {
+              saveSessionMessages(rs.id, rs.messages, rs.agentType)
+              changed = true
+              if (currentSessionIdRef.current === rs.id) {
+                setMessages(rs.messages as Message[])
+              }
+            } catch { /* ignore storage full */ }
+          }
         }
-      }
 
-      for (const ls of localList) {
-        if (!remoteIds.has(ls.id) && ls.messages.length > 0) {
-          void pushConversationUpsert(ls)
+        for (const ls of localList) {
+          if (!remoteIds.has(ls.id) && ls.messages.length > 0) {
+            void pushConversationUpsert(ls)
+          }
         }
-      }
 
-      if (changed && !cancelled) {
-        setSessions(listSessions())
+        if (changed && !cancelled) {
+          setSessions(listSessions())
+        }
+      } finally {
+        inFlight = false
       }
-    })
-    return () => { cancelled = true }
+    }
+
+    void runSync()
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void runSync()
+    }
+    const onFocus = () => { void runSync() }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onFocus)
+    }
   }, [])
 
   // Remember the selected agent (after the restore above has read it).
