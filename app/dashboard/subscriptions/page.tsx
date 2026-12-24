@@ -7,7 +7,7 @@ import { PLANS, getPlanDetails, deriveSubscriptionStatus, planOffer, type Billin
 import { usePayment } from "@/hooks/usePayment"
 import PromoCodeField from "@/components/payment/PromoCodeField"
 import { getMarketingUrl } from "@/lib/config"
-import { NOT_ACTIVATED_HINT, NOT_ACTIVATED_LABEL, isActivated, toSubscriptionTier } from "@/lib/tiers"
+import { ANNUAL_DISCOUNT_PERCENT, NOT_ACTIVATED_HINT, NOT_ACTIVATED_LABEL, isActivated, toSubscriptionTier } from "@/lib/tiers"
 import LoadingState from "@/components/dashboard/LoadingState"
 import ErrorState from "@/components/dashboard/ErrorState"
 import styles from "@/app/dashboard/dashboard.module.css"
@@ -132,7 +132,7 @@ export default function SubscriptionsPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-medium text-white">Upgrade Options</h2>
             {/* Same choice as the marketing site's Operating Plan: annual is
-                twelve months paid up front at twelve monthly prices. */}
+                twelve months paid up front, less the annual discount. */}
             <div
               role="radiogroup"
               aria-label="Billing period"
@@ -149,7 +149,7 @@ export default function SubscriptionsPage() {
                     billing === option ? "bg-accent text-on-accent" : "text-gray-300 hover:bg-white/5"
                   }`}
                 >
-                  {option === "monthly" ? "Monthly" : "Annually"}
+                  {option === "monthly" ? "Monthly" : `Annually (save ${ANNUAL_DISCOUNT_PERCENT}%)`}
                 </button>
               ))}
             </div>
@@ -188,7 +188,10 @@ export default function SubscriptionsPage() {
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <h3 className="text-base font-medium text-white">{plan.name}</h3>
-                        <p className="text-sm text-gray-400 mt-1">{offer ? offer.priceLabel : plan.priceLabel}</p>
+                        <p className="text-sm text-gray-400 mt-1">
+                          {offer?.listPriceLabel && <s className="mr-1.5 text-gray-500">{offer.listPriceLabel}</s>}
+                          {offer ? offer.priceLabel : plan.priceLabel}
+                        </p>
                         {offer && <p className="text-xs text-gray-500 mt-0.5">{offer.billingNote}</p>}
                       </div>
                       {offer ? (

@@ -15,6 +15,7 @@
 
 import {
   ANNUAL_BILLING_MONTHS,
+  ANNUAL_DISCOUNT_PERCENT,
   SUBSCRIPTION_TIERS,
   TIER_ANNUAL_PRODUCT,
   TIER_DISPLAY_NAMES,
@@ -96,13 +97,16 @@ export interface PlanOffer {
   productId: string
   price: number
   priceLabel: string
-  /** Shown under the price, e.g. "Billed annually — $20/month". */
+  /** The price before the annual discount, e.g. "$180". Annual only. */
+  listPriceLabel?: string
+  /** Shown under the price, e.g. "Billed annually — $13.50/month". */
   billingNote: string
 }
 
 /**
  * The self-serve offer for a plan, or `null` when there is none (Enterprise is
- * sales-assisted). Annual is a separate product at twelve monthly prices.
+ * sales-assisted). Annual is a separate product at twelve monthly prices
+ * less the annual discount.
  */
 export function planOffer(tier: SubscriptionTier, billing: Billing): PlanOffer | null {
   const monthly = TIER_MONTHLY_PRICE_USD[tier]
@@ -110,12 +114,15 @@ export function planOffer(tier: SubscriptionTier, billing: Billing): PlanOffer |
   if (billing === "annual") {
     const productId = TIER_ANNUAL_PRODUCT[tier]
     if (!productId) return null
-    const price = monthly * ANNUAL_BILLING_MONTHS
+    const listPrice = monthly * ANNUAL_BILLING_MONTHS
+    const price = Math.round(listPrice * (100 - ANNUAL_DISCOUNT_PERCENT)) / 100
+    const perMonth = price / ANNUAL_BILLING_MONTHS
     return {
       productId,
       price,
       priceLabel: `$${price.toLocaleString("en-US")}/year`,
-      billingNote: `Billed annually — $${monthly}/month`,
+      listPriceLabel: `$${listPrice.toLocaleString("en-US")}`,
+      billingNote: `Billed annually — $${Number.isInteger(perMonth) ? perMonth : perMonth.toFixed(2)}/month`,
     }
   }
   return {
