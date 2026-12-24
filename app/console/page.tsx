@@ -122,6 +122,28 @@ const MAX_VISIBLE_INTEGRATIONS = 4
 const airaFirst = <T extends { type: string }>(list: T[]) =>
   [...list].sort((a, b) => Number(b.type === "chief_of_staff") - Number(a.type === "chief_of_staff"))
 
+/** The Room's mark on the phone: every agent packed into one honeycomb (3, 4, 3), Aira in the middle. */
+function RoomCluster({ candidates }: { candidates: MentionCandidate[] }) {
+  const [aira, ...rest] = candidates
+  const top = rest.slice(0, 3)
+  // Aira takes the second place of the middle row, the closest there is to the centre.
+  const middle = [...rest.slice(3, 4), aira, ...rest.slice(4, 6)]
+  const rows = [top, middle, rest.slice(6)].filter((row) => row.length > 0)
+  return (
+    <span role="img" aria-label={`Room with ${candidates.length} agents`} className="flex flex-col items-center">
+      {rows.map((row, i) => (
+        <span key={i} className={`flex ${i > 0 ? "-mt-[8px]" : ""}`}>
+          {row.map((c) => (
+            <span key={c.type} className="-mx-[3px] inline-flex rounded-full bg-[#0e1315] p-[2px]">
+              <AgentAvatar type={c.type} size={52} />
+            </span>
+          ))}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 function RoomMembers({ candidates }: { candidates: MentionCandidate[] }) {
   // On the phone the portraits and the roster line crowded the composer: one small pill says who is here.
   const ios = useIosApp()
@@ -872,7 +894,11 @@ export default function ConsolePage() {
                     viewBox, so plain flex centering aligns it with the text —
                     no manual nudge (the old mark sat high and needed one). */}
                 <span className="inline-flex">
-                   <AgentAvatar type={agentTarget} size={ios ? 80 : 48} />
+                  {ios && inRoom && !agentTarget && mentionCandidates.length > 0 ? (
+                    <RoomCluster candidates={airaFirst(mentionCandidates)} />
+                  ) : (
+                    <AgentAvatar type={agentTarget} size={ios ? 80 : 48} />
+                  )}
                 </span>
                 <h1
                   className="font-light"
