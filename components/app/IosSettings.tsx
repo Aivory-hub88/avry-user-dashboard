@@ -43,7 +43,7 @@ const MORE = [
 const KIND_LABELS: Record<PushKind, string> = {
   approvals: "Approvals waiting",
   runs: "Failed missions",
-  mentions: "Mentions in rooms",
+  mentions: "Mentions in workspaces",
 }
 
 function noSubscribe() {

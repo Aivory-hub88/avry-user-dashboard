@@ -121,7 +121,7 @@ function Conversation({ room }: { room: Room }) {
       </div>
       <div ref={threadRef} className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-auto px-4 pb-3">
         {timeline.error && !timeline.data ? (
-          <Screen title="Can’t load this room" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
+          <Screen title="Can’t load this workspace" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
         ) : messages.length === 0 && pending.length === 0 && !timeline.loading ? (
           <p className="pb-4 text-center text-[15px] text-[#9aabb1]">No messages yet. Say something, or @ an agent.</p>
         ) : null}
@@ -252,10 +252,10 @@ export default function IosRooms() {
               <rect fill="currentColor" fillOpacity=".45" x="13" y="13" width="8" height="8" rx="2.500" />
             </svg>
           </span>
-          <h1>Rooms</h1>
+          <h1>Workspace</h1>
         </div>
         <div className="ios-header__actions">
-          <button type="button" aria-label="Search rooms" onClick={() => { setSearching((s) => !s); setQ("") }} className="ios-header__btn">
+          <button type="button" aria-label="Search workspaces" onClick={() => { setSearching((s) => !s); setQ("") }} className="ios-header__btn">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" strokeWidth="2.200" />
               <path d="M16 16l4.500 4.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" />
@@ -269,17 +269,17 @@ export default function IosRooms() {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search rooms"
-            aria-label="Search rooms"
+            placeholder="Search workspaces"
+            aria-label="Search workspaces"
             className="h-11 w-full rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-5 text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
         </div>
       )}
       {failed && !rooms ? (
-        <Screen title="Can’t load your rooms" text="Your rooms are safe. Check your connection and try again." action={{ label: "Try again", run: () => void load() }} />
+        <Screen title="Can’t load your workspaces" text="Your workspaces are safe. Check your connection and try again." action={{ label: "Try again", run: () => void load() }} />
       ) : rooms ? (
         <>
-          <div className="mb-1.5 flex gap-1 overflow-x-auto border-b border-[rgb(214_234_240/0.09)] px-2.5 pb-2" role="tablist" aria-label="Rooms">
+          <div className="mb-1.5 flex gap-1 overflow-x-auto border-b border-[rgb(214_234_240/0.09)] px-2.5 pb-2" role="tablist" aria-label="Workspaces">
             {shown.map((r) => {
               const on = current?.id === r.id
               return (
@@ -297,7 +297,7 @@ export default function IosRooms() {
                 </button>
               )
             })}
-            <button type="button" aria-label="New room" onClick={() => void openNew()} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 pt-1 text-[#9aabb1]">
+            <button type="button" aria-label="New workspace" onClick={() => void openNew()} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 pt-1 text-[#9aabb1]">
               <span className="flex h-[42px] w-[42px] items-center justify-center rounded-[32%] border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)]">
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" d="M12 5.500v13M5.500 12h13" />
@@ -309,7 +309,7 @@ export default function IosRooms() {
           {current ? (
             <Conversation key={current.id} room={current} />
           ) : (
-            <Screen title={q ? "No matches" : "No rooms yet"} text={q ? "No room matches that." : "A room is where a team and its agents work on one project. Start one with New."} />
+            <Screen title={q ? "No matches" : "No workspaces yet"} text={q ? "No workspace matches that." : "A workspace is where a team and its agents work on one project. Start one with New."} />
           )}
         </>
       ) : null}

@@ -1,17 +1,18 @@
 "use client"
 
 /**
- * Conversation history for Console in the iOS app: a flat panel that slides in from the left.
- * New conversation and search on top, the conversations grouped Today / Yesterday / Earlier with the
- * agent's avatar on each, and the account (which opens Settings) at the bottom. Only Console has
- * it; the other tabs keep their own lists. The design has the clock button that opens it but not
- * the panel itself, so the content follows the Claude app's: history first, nothing else.
+ * The side panel of Console in the iOS app: slides in from the left. Quick access to the screens the
+ * dock has no room for, then the conversations grouped Today / Yesterday / Earlier with the agent's
+ * avatar on each, and the account (which opens Settings) at the bottom. Search sits behind the
+ * button in the header, as in the Gemini app.
  */
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, ago, useAccount } from "@/components/app/iosUi"
 import type { ChatSession } from "@/hooks/useChat"
+import { useTaskBoard } from "@/hooks/useTaskBoard"
+import { splitTasks } from "@/lib/iosTasks"
 import { isRoomThread } from "@/lib/agentThreads"
 import { PREBUILT_AGENTS } from "@/lib/agentChat"
 
@@ -27,6 +28,13 @@ function groupOf(ts: number): Group {
 }
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const
+
+const SHORTCUTS = [
+  { href: "/tasks", label: "Tasks", path: "M9 6h11M9 12h11M9 18h11M3.500 6l1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2" },
+  { href: "/agents", label: "Agents", path: "M12 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM5 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500" },
+  { href: "/integrations", label: "Integrations", path: "M9 3v5M15 3v5M6.500 8h11v3a5.500 5.500 0 01-11 0zM12 16.500V21" },
+  { href: "/overview", label: "Overview", path: "M5 20v-7M12 20V4M19 20v-11" },
+]
 
 function GroupGlyph() {
   return (
@@ -60,6 +68,10 @@ export default function IosHistoryPanel({
   const who = useAccount()
   const [query, setQuery] = useState("")
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [searching, setSearching] = useState(false)
+  // Only polled while the panel is open.
+  const { tasks } = useTaskBoard(open)
+  const attention = splitTasks(tasks ?? []).attention.length
 
   // Who a conversation is with: an agent's type, "room" for the group chat, "console" for the regular chat.
   const [picked, setPicked] = useState<string | null>(null)
@@ -108,18 +120,89 @@ export default function IosHistoryPanel({
   return (
     <div className="ios-panel" data-open={open || undefined} aria-hidden={!open}>
       <div className="ios-panel__scrim" onClick={close} />
-      <aside className="ios-panel__sheet" data-no-swipe="" aria-label="Conversation history" onTouchStart={swipeStart} onTouchMove={swipeMove}>
-        <div className="flex flex-col gap-2 px-4 pb-2 pt-3">
+      <aside className="ios-panel__sheet" data-no-swipe="" aria-label="Side panel" onTouchStart={swipeStart} onTouchMove={swipeMove}>
+        <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-3">
+          <h2 className="m-0 text-[22px] font-light tracking-[-0.02em] text-[#f3f5f5]">Aivory</h2>
+          <div className="flex rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] text-[#f3f5f5]">
+            <button
+              type="button"
+              aria-label="Search conversations"
+              aria-pressed={searching}
+              onClick={() => {
+                setSearching((v) => !v)
+                setQuery("")
+              }}
+              className="flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.95]"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" {...stroke}>
+                <circle cx="11" cy="11" r="6.500" />
+                <path d="M16 16l4.500 4.500" />
+              </svg>
+            </button>
+            <button type="button" aria-label="Close panel" onClick={close} className="flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.95]">
+              <svg width="18" height="18" viewBox="0 0 24 24" {...stroke}>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        {searching && (
+          <div className="px-4 py-1">
           <input
             type="search"
+            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search conversations"
             aria-label="Search conversations"
             className="h-11 w-full rounded-[14px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-3.5 text-[16px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
+          </div>
+        )}
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+          {!searching && (
+            <nav aria-label="Quick access" className="pb-2 pt-1">
+              {SHORTCUTS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={close}
+                  className="flex min-h-12 items-center gap-3 rounded-[14px] px-3 text-[15px] text-[#f3f5f5] active:opacity-70"
+                  style={{ textDecoration: "none" }}
+                >
+                  <span aria-hidden="true" className="flex w-8 justify-center">
+                    <svg width="21" height="21" viewBox="0 0 24 24" {...stroke} strokeWidth={1.7}>
+                      <path d={item.path} />
+                    </svg>
+                  </span>
+                  <span className="flex-1">{item.label}</span>
+                  {item.href === "/tasks" && attention > 0 && (
+                    <span aria-label={`${attention} need attention`} className="min-w-6 rounded-full bg-[rgb(196_86_42/0.25)] px-2 py-0.5 text-center text-xs font-bold text-[#eea079]">
+                      {attention}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              onNew()
+              close()
+            }}
+            className="flex h-11 items-center gap-2.5 rounded-[14px] w-full px-3 text-[15px] font-medium text-[#f3f5f5] active:scale-[0.98]"
+          >
+            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] text-[rgb(235_243_245/0.74)]">
+              <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} strokeWidth={2.4}>
+                <path d="M12 5.500v13M5.500 12h13" />
+              </svg>
+            </span>
+            New conversation
+          </button>
           {kinds.length > 1 && (
-            <div role="group" aria-label="Filter by agent" className="-mx-4 flex gap-2.5 overflow-x-auto px-4 py-1">
+            <div role="group" aria-label="Filter by agent" className="-mx-2 flex gap-2.5 overflow-x-auto px-3 py-1">
               {kinds.map((k) => {
                 const on = filter === k
                 return (
@@ -138,24 +221,6 @@ export default function IosHistoryPanel({
               })}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              onNew()
-              close()
-            }}
-            className="flex h-11 items-center gap-2.5 rounded-[14px] px-1.5 text-[15px] font-medium text-[#f3f5f5] active:scale-[0.98]"
-          >
-            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)] text-[rgb(235_243_245/0.74)]">
-              <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} strokeWidth={2.4}>
-                <path d="M12 5.500v13M5.500 12h13" />
-              </svg>
-            </span>
-            New conversation
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
           {rows.length === 0 ? (
             <p className="px-3 pt-8 text-center text-sm text-[#9aabb1]">{query || filter ? "No conversations match." : "No conversations yet."}</p>
           ) : (

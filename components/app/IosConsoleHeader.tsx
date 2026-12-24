@@ -28,6 +28,7 @@ export default function IosConsoleHeader({
   onPanel,
   agentType,
   agentName,
+  inRoom = false,
 }: {
   onNew: () => void
   onHistory: () => void
@@ -38,6 +39,7 @@ export default function IosConsoleHeader({
   /** The agent the open conversation is with; null for the regular Console chat. */
   agentType: string | null
   agentName: string
+  inRoom?: boolean
 }) {
   const router = useRouter()
   const who = useSyncExternalStore(noSubscribe, initials, () => "")
@@ -58,7 +60,7 @@ export default function IosConsoleHeader({
           className="ios-header__who"
         >
           {agentType ? (
-            <AgentAvatar type={agentType} size={34} />
+            <AgentAvatar type={agentType} size={28} />
           ) : (
             <span className="ios-header__tile" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24">
@@ -67,7 +69,7 @@ export default function IosConsoleHeader({
               </svg>
             </span>
           )}
-          <h1>{agentType ? agentName : "Console"}</h1>
+          <h1>{agentType || inRoom ? agentName : "Console"}</h1>
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" className="ios-header__chev">
             <path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
           </svg>

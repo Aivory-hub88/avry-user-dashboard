@@ -27,7 +27,7 @@ interface StuckResponse {
 
 const POLL_MS = 15_000
 
-async function stopTaskOnServer(taskId: string): Promise<void> {
+export async function stopTaskOnServer(taskId: string): Promise<void> {
   const r = await authedFetch(
     `/api/aira/tasks/${encodeURIComponent(taskId)}`,
     {

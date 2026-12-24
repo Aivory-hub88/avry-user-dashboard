@@ -15,52 +15,72 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
 import { pushOpenPath, refreshPushRegistration } from "@/lib/iosPush"
 
-type Item = { key: string; label: string; href: string; match: string; icon: ReactNode }
+type Item = { key: string; label: string; href: string; match: string; icon: ReactNode; activeIcon: ReactNode }
 
-const ICON = { width: 22, height: 22, viewBox: "0 0 24 24", "aria-hidden": true } as const
+const ICON = { width: 26, height: 26, viewBox: "0 0 24 24", "aria-hidden": true } as const
+const LINE = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" } as const
+const SOLID = { fill: "currentColor", stroke: "currentColor", strokeWidth: 1.9, strokeLinejoin: "round" } as const
+
+/** Outline glyphs, filled solid for the place you are in. */
+function glyph(shapes: ReactNode, solid: boolean) {
+  return (
+    <svg {...ICON}>
+      <g {...(solid ? SOLID : LINE)}>{shapes}</g>
+    </svg>
+  )
+}
+
+const bubble = <path d="M12 3.800a8.200 8.200 0 00-7.100 12.300L3.800 20.200l4.100-1.100A8.200 8.200 0 1012 3.800z" />
+const tray = <path d="M3.500 13l2.600-7.200A2 2 0 018 4.500h8a2 2 0 011.900 1.300L20.500 13v4.500a2 2 0 01-2 2h-13a2 2 0 01-2-2zM3.500 13H8a4 4 0 008 0h4.500" />
+const trayLip = <path fill="none" stroke="#0e1315" d="M3.500 13H8a4 4 0 008 0h4.500" />
+const people = (
+  <>
+    <circle cx="9" cy="8" r="3.600" />
+    <path d="M2.800 19.500c0-3.500 2.600-5.800 6.200-5.800s6.200 2.300 6.200 5.800z" />
+    <path d="M15.500 4.800a3.300 3.300 0 010 6.400M17.500 14c2.300.6 3.700 2.500 3.700 5.500" fill="none" />
+  </>
+)
+const tiles = (
+  <>
+    <rect x="3.800" y="3.800" width="6.900" height="6.900" rx="2.200" />
+    <rect x="13.300" y="3.800" width="6.900" height="6.900" rx="3.400" />
+    <rect x="3.800" y="13.300" width="6.900" height="6.900" rx="2.200" />
+    <rect x="13.300" y="13.300" width="6.900" height="6.900" rx="2.200" />
+  </>
+)
+
+const bubbles = (
+  <>
+    <path d="M9 3.800a6.300 6.300 0 00-5.400 9.500L2.800 16.500l3.300-.9A6.300 6.300 0 109 3.800z" />
+    <path d="M17.200 9.200a5.400 5.400 0 013.000 8.300l.7 2.700-2.800-.8a5.400 5.400 0 01-6.500-1.100" fill="none" />
+  </>
+)
 
 const ITEMS: Item[] = [
-  {
-    key: "console", label: "Console", href: "/console", match: "/console",
-    icon: (
-      <svg {...ICON}>
-        <path fill="currentColor" fillOpacity=".45" d="M10 3h8a4 4 0 014 4v5a4 4 0 01-4 4v2.500L14.500 16H10a4 4 0 01-4-4V7a4 4 0 014-4z" />
-        <path fill="currentColor" d="M6 8h7a4 4 0 014 4v3a4 4 0 01-4 4H9.500L5 22v-3.300A4 4 0 012 15v-3a4 4 0 014-4z" />
-      </svg>
-    ),
-  },
-  {
-    key: "inbox", label: "Inbox", href: "/inbox", match: "/inbox",
-    icon: (
-      <svg {...ICON}>
-        <rect fill="currentColor" fillOpacity=".45" x="5.500" y="3" width="13" height="11" rx="3.500" />
-        <path fill="currentColor" d="M2 13.500A1.500 1.500 0 013.500 12H8a1 1 0 011 1 3 3 0 006 0 1 1 0 011-1h4.500a1.500 1.500 0 011.500 1.500V17a4 4 0 01-4 4H6a4 4 0 01-4-4z" />
-      </svg>
-    ),
-  },
-  {
-    key: "crm", label: "CRM", href: "/crm", match: "/crm",
-    icon: (
-      <svg {...ICON}>
-        <circle fill="currentColor" fillOpacity=".45" cx="17" cy="8" r="3.200" />
-        <path fill="currentColor" fillOpacity=".45" d="M13.500 20c0-4 1.800-7 4-7s4.500 2 4.500 5a2 2 0 01-2 2z" />
-        <circle fill="currentColor" cx="9" cy="7.500" r="4.200" />
-        <path fill="currentColor" d="M2 18.500C2 15.500 5 13.500 9 13.500s7 2 7 5a2.500 2.500 0 01-2.500 2.500h-9A2.500 2.500 0 012 18.500z" />
-      </svg>
-    ),
-  },
-  {
-    key: "rooms", label: "Rooms", href: "/workspace", match: "/workspace",
-    icon: (
-      <svg {...ICON}>
-        <rect fill="currentColor" x="3" y="3" width="8" height="8" rx="3" />
-        <rect fill="currentColor" fillOpacity=".45" x="13" y="3" width="8" height="8" rx="4" />
-        <rect fill="currentColor" fillOpacity=".45" x="3" y="13" width="8" height="8" rx="3" />
-        <rect fill="currentColor" x="13" y="13" width="8" height="8" rx="3" />
-      </svg>
-    ),
-  },
+  { key: "console", label: "Console", href: "/console", match: "/console", icon: glyph(bubble, false), activeIcon: glyph(bubble, true) },
+  // The group chat with the agents: a mode of Console, so it shares Console's page.
+  { key: "room", label: "Room", href: "/console", match: "/console", icon: glyph(bubbles, false), activeIcon: glyph(bubbles, true) },
+  { key: "inbox", label: "Inbox", href: "/inbox", match: "/inbox", icon: glyph(tray, false), activeIcon: glyph(<>{tray}{trayLip}</>, true) },
+  { key: "crm", label: "CRM", href: "/crm", match: "/crm", icon: glyph(people, false), activeIcon: glyph(people, true) },
+  { key: "rooms", label: "Workspace", href: "/workspace", match: "/workspace", icon: glyph(tiles, false), activeIcon: glyph(tiles, true) },
 ]
+
+/** Which side of Console a dock tap asked for; Console takes it once it is ready. */
+let consoleWish: "room" | "direct" | null = null
+export const CONSOLE_WISH_EVENT = "aivory-console-wish"
+export function takeConsoleWish() {
+  const wish = consoleWish
+  consoleWish = null
+  return wish
+}
+
+/** Console marks <html data-room> while the Room is the open thread. */
+const watchRoom = (changed: () => void) => {
+  const observer = new MutationObserver(changed)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-room"] })
+  return () => observer.disconnect()
+}
+const readRoom = () => document.documentElement.dataset.room === "1"
 
 const noSubscribe = () => () => {}
 const readIos = () =>
@@ -158,24 +178,30 @@ export default function IosDock() {
     return () => window.removeEventListener("aivory-push-open", onOpen)
   }, [ios, router])
   const pathname = usePathname() ?? ""
+  const inRoom = useSyncExternalStore(watchRoom, readRoom, () => false)
   if (!ios) return null
 
   return (
     <nav aria-label="Main" className="ios-dock">
       {ITEMS.map((it) => {
-        const active = pathname === it.match || pathname.startsWith(`${it.match}/`)
+        const here = pathname === it.match || pathname.startsWith(`${it.match}/`)
+        const active = here && (it.match !== "/console" || (it.key === "room") === inRoom)
         return (
           <Link
             key={it.key}
             href={it.href}
+            onClick={() => {
+              if (it.match !== "/console") return
+              consoleWish = it.key === "room" ? "room" : "direct"
+              window.dispatchEvent(new Event(CONSOLE_WISH_EVENT))
+            }}
             aria-label={it.label}
             aria-current={active ? "page" : undefined}
             className="ios-dock__item"
             data-active={active || undefined}
           >
-            {it.icon}
+            {active ? it.activeIcon : it.icon}
             {it.key === "inbox" && <ApprovalsBadge />}
-            <span className="ios-dock__label">{it.label}</span>
           </Link>
         )
       })}

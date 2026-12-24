@@ -5,6 +5,9 @@
  */
 
 /* ---- Liquid Glass dock ---- */
+/* A clear dark capsule: the page shows through, softened, with light caught along the rim.
+   It is the only surface in the app with a backdrop blur (the rest went matte because many blurred
+   layers tore in WKWebView). Unprefixed only: the CSS pipeline drops the standard one otherwise. */
 .ios-dock {
   position: fixed;
   z-index: 40;
@@ -13,66 +16,39 @@
   bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px;
+  padding: 5px 6px;
   border-radius: 999px;
-  /* Lightweight translucent surface without backdrop-filter to prevent WKWebView GPU layer tearing. */
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 46%, rgb(255 255 255 / 0.06) 100%),
-    rgb(18 24 27 / 0.92);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: rgb(16 18 20 / 0.58);
+  backdrop-filter: blur(10px) saturate(180%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
     inset 0 -1px 0 rgb(255 255 255 / 0.1),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.2),
-    0 18px 36px -12px rgb(0 0 0 / 0.6),
-    0 2px 6px rgb(0 0 0 / 0.25);
-}
-/* Specular sheen across the upper edge. */
-.ios-dock::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(120% 90% at 18% -20%, rgb(255 255 255 / 0.26), transparent 55%);
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.14),
+    inset 0 10px 16px -12px rgb(255 255 255 / 0.22),
+    inset 0 -10px 16px -12px rgb(255 255 255 / 0.14),
+    0 16px 32px -12px rgb(0 0 0 / 0.6);
 }
 
 .ios-dock__item {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: 40px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   border-radius: 999px;
-  color: rgb(243 245 245 / 0.62);
-  font-size: 13px;
-  font-weight: 700;
+  color: rgb(243 245 245 / 0.68);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+  transition: color 160ms ease, transform 120ms ease;
 }
-.ios-dock__item:active { transform: scale(0.96); }
-
-/* The selected item is a second, clearer piece of glass sitting in the dock. */
-.ios-dock__item[data-active] {
-  flex-grow: 1.7;
-  color: #fff;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.11));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.28),
-    0 4px 12px -6px rgb(0 0 0 / 0.45);
-}
+.ios-dock__item:active { transform: scale(0.92); }
+.ios-dock__item[data-active] { color: #fff; }
 
 .ios-dock__badge {
   position: absolute;
-  top: 5px;
+  top: 6px;
   right: calc(50% - 22px);
   min-width: 16px;
   height: 16px;
@@ -88,18 +64,12 @@
   box-shadow: 0 0 0 2px rgb(24 32 36 / 0.9);
 }
 
-.ios-dock__label {
-  display: none;
-  white-space: nowrap;
-}
-.ios-dock__item[data-active] .ios-dock__label { display: inline; }
-
 @media (prefers-reduced-motion: reduce) {
-  .ios-dock__item, .ios-dock__label { transition: none; }
+  .ios-dock__item { transition: none; }
 }
 /* Without blur there is nothing to see through: use a solid surface. */
 @media (prefers-reduced-transparency: reduce) {
-  .ios-dock { background: #1c262a; backdrop-filter: none; }
+  .ios-dock { background: #16191b; backdrop-filter: none; }
 }
 
 /* ---- App layout ---- */
@@ -127,10 +97,10 @@ html[data-app="ios"]:has(.ios-header) [data-mobile-topbar] { display: none; }
   padding: 10px 20px 6px;
 }
 .ios-header__title { display: flex; align-items: center; gap: 11px; }
-.ios-header__title h1 { margin: 0; font-size: 24px; font-weight: 300; letter-spacing: -0.02em; color: #f3f5f5; }
+.ios-header__title h1 { margin: 0; font-size: 18px; font-weight: 300; letter-spacing: -0.02em; color: #f3f5f5; }
 .ios-header__tile {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 32%;
   display: flex;
   align-items: center;
@@ -144,8 +114,9 @@ html[data-app="ios"]:has(.ios-header) [data-mobile-topbar] { display: none; }
 .ios-header__chev { color: #9aabb1; margin-left: -4px; }
 .ios-header__actions { display: flex; gap: 8px; }
 .ios-header__btn {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   border: 1px solid rgb(214 234 240 / 0.09);
   background: rgb(214 234 240 / 0.05);
@@ -158,6 +129,10 @@ html[data-app="ios"]:has(.ios-header) [data-mobile-topbar] { display: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .ios-header__btn:active { transform: scale(0.95); }
+/* Drawn at 34px, still 44px to the finger. */
+.ios-header__btn::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; }
+.ios-header__btn svg { width: 16px; height: 16px; }
+.ios-header__tile svg { width: 16px; height: 16px; }
 .ios-header__btn--account { background: #26343a; border: 0; color: #f3f5f5; }
 
 /* ---- Console start screen: mark, greeting and the day-to-day questions in the middle, composer at the bottom ---- */
@@ -316,8 +291,10 @@ html[data-app="ios"] [data-msg="user"] + div { display: none; }
    resting on the keyboard: attach, the field, mic, send. */
 html[data-app="ios"][data-kbd] .ios-dock { display: none; }
 html[data-app="ios"][data-kbd] [data-console-composer],
-html[data-app="ios"][data-kbd] [data-console-dock] { bottom: calc(var(--kbd, 0px) + 8px); }
+html[data-app="ios"][data-kbd] [data-console-dock] { bottom: calc(max(var(--kbd, 0px), var(--native-kbd, 0px)) + 8px); }
 html[data-app="ios"][data-kbd] [data-console-messages] { padding-bottom: 90px; }
+/* The room roster is taller than the room kept above, so it covered the last reply: it steps aside with the dock. */
+html[data-app="ios"][data-kbd] [data-room-members] { display: none; }
 
 html[data-app="ios"][data-kbd] [data-console-composer] .console-input-card,
 html[data-app="ios"][data-kbd] [data-chat-card] {
@@ -332,6 +309,9 @@ html[data-app="ios"][data-kbd] [data-console-composer] [data-tour="console-compo
 html[data-app="ios"][data-kbd] [data-console-composer] [data-tour="console-composer"] + div { display: contents; }
 html[data-app="ios"][data-kbd] [data-console-composer] [data-tour="console-composer"] + div > button:first-child { order: 1; }
 html[data-app="ios"][data-kbd] [data-console-composer] [data-tour="console-composer"] + div > div:last-child { order: 3; }
+/* Dictate sits beside send; attach keeps the left end (its rule above is the more specific one). */
+html[data-app="ios"][data-kbd] [data-console-composer] .console-icon-btn { order: 3; }
+html[data-app="ios"][data-kbd] [data-console-composer] .console-send-btn { order: 4; }
 html[data-app="ios"][data-kbd] [data-console-composer] textarea { min-height: 28px; max-height: 120px; padding: 4px 4px; }
 /* Chat composer: one row instead of two. */
 html[data-app="ios"][data-kbd] [data-chat-row] { flex: 1; flex-wrap: nowrap; padding: 0; gap: 6px; }
@@ -456,6 +436,19 @@ html[data-app="ios"] .bg-surface-1 {
   background-color: #0e1315;
 }
 
+/* The app's web view keeps its full height when the keyboard comes up; the shell reports how much it
+   covers (--native-kbd) and the page shortens itself to what is left. */
+html[data-app="ios"] body { height: calc(100dvh - var(--native-kbd, 0px)); transition: height 0.25s cubic-bezier(0.38, 0.7, 0.125, 1); }
+html[data-app="ios"] [data-console-composer],
+html[data-app="ios"] [data-console-dock],
+html[data-app="ios"] [data-rooms-root] { transition: bottom 0.25s cubic-bezier(0.38, 0.7, 0.125, 1); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-app="ios"] body,
+  html[data-app="ios"] [data-console-composer],
+  html[data-app="ios"] [data-console-dock],
+  html[data-app="ios"] [data-rooms-root] { transition: none; }
+}
+
 /* Screens without the shared header (a deal, a room) still drop the web top bar. */
 html[data-app="ios"]:has([data-ios-screen]) [data-mobile-topbar] { display: none; }
 
@@ -514,7 +507,7 @@ html[data-app="ios"] [data-rooms-root] {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
   width: auto;
 }
-html[data-app="ios"][data-kbd] [data-rooms-root] { bottom: calc(var(--kbd, 0px) + 8px); }
+html[data-app="ios"][data-kbd] [data-rooms-root] { bottom: calc(max(var(--kbd, 0px), var(--native-kbd, 0px)) + 8px); }
 
 /* ---- One composer, everywhere ----
    Every message box in the app (Console, Rooms, a deal's note) follows the same rules:

@@ -12,7 +12,7 @@ import CreditUsageRing from "@/components/credits/CreditUsageRing"
 import IosConsoleHeader from "@/components/app/IosConsoleHeader"
 import IosAgentSheet from "@/components/app/IosAgentSheet"
 import IosHistoryPanel from "@/components/app/IosHistoryPanel"
-import { useIosApp } from "@/components/app/IosDock"
+import { CONSOLE_WISH_EVENT, takeConsoleWish, useIosApp } from "@/components/app/IosDock"
 import ConsoleTopBar, { type ConsoleChatMode } from "@/components/console/ConsoleTopBar"
 import AgentMentionMenu from "@/components/console/AgentMentionMenu"
 import MicButton from "@/components/console/MicButton"
@@ -118,16 +118,31 @@ const CHIPS: ChipData[] = [
 const MAX_VISIBLE_INTEGRATIONS = 4
 
 /** Room member strip — who @ can reach in this room (deployed agents only). */
+/** The iOS agent lists open with Aira, the chief of staff the others report to. */
+const airaFirst = <T extends { type: string }>(list: T[]) =>
+  [...list].sort((a, b) => Number(b.type === "chief_of_staff") - Number(a.type === "chief_of_staff"))
+
 function RoomMembers({ candidates }: { candidates: MentionCandidate[] }) {
+  // On the phone the portraits and the roster line crowded the composer: one small pill says who is here.
+  const ios = useIosApp()
+  if (ios && candidates.length > 0) {
+    return (
+      <div data-room-members className="mb-2 flex w-full justify-center">
+        <span className="rounded-full bg-[rgb(214_234_240/0.08)] px-3 py-1 text-[12px] text-white/60">
+          {candidates.length} {candidates.length === 1 ? "agent" : "agents"}
+        </span>
+      </div>
+    )
+  }
   if (candidates.length === 0) {
     return (
-      <div className="mb-2 flex w-full items-center justify-center gap-2 text-[12px] font-light text-white/35">
+      <div data-room-members className="mb-2 flex w-full items-center justify-center gap-2 text-[12px] font-light text-white/35">
         Room — no deployed agents yet · deploy one from Agents to @mention it here
       </div>
     )
   }
   return (
-    <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-2 text-[12px] font-light text-white/45">
+    <div data-room-members className="mb-2 flex w-full flex-wrap items-center justify-center gap-2 text-[12px] font-light text-white/45">
       {/* Gap, not overlap — these portraits aren't uniformly face-centered
           (chief_of_staff needs its own objectPosition crop, see
           AgentAvatar.tsx), so overlapping them let one neighbour's edge
@@ -702,6 +717,27 @@ export default function ConsolePage() {
     }
   }
 
+  // The iOS dock has its own Room tab. It waits for the restored thread before switching, so it opens
+  // the saved Room rather than starting a new one.
+  useEffect(() => {
+    if (!currentSessionId) return
+    const apply = () => {
+      const wish = takeConsoleWish()
+      if (wish === "room" && !inRoom) changeChatMode("room")
+      else if (wish === "direct" && inRoom) changeChatMode("direct")
+    }
+    apply()
+    window.addEventListener(CONSOLE_WISH_EVENT, apply)
+    return () => window.removeEventListener(CONSOLE_WISH_EVENT, apply)
+  })
+  useEffect(() => {
+    if (!inRoom) return
+    document.documentElement.dataset.room = "1"
+    return () => {
+      delete document.documentElement.dataset.room
+    }
+  }, [inRoom])
+
   const railElement = (
     <AgentRail
       workspaceId={activeWorkspaceId}
@@ -761,13 +797,16 @@ export default function ConsolePage() {
           onPanel={() => setRailOpen(true)}
           agentType={inRoom ? null : agentTarget}
           agentName={inRoom ? "Room" : activeAgentName}
+          inRoom={inRoom}
         />
       )}
       {ios && (
         <IosAgentSheet
           open={agentSheetOpen}
-          agents={mentionCandidates.filter((c) => c.type !== "chief_of_staff").map((c) => ({ type: c.type, name: c.name, title: c.title }))}
+          agents={airaFirst(mentionCandidates).map((c) => ({ type: c.type, name: c.name, title: c.title }))}
           current={inRoom ? null : agentTarget}
+          inRoom={inRoom}
+          onRoom={() => changeChatMode("room")}
           onPick={openAgentFromMissionControl}
           onClose={() => setAgentSheetOpen(false)}
         />
@@ -853,9 +892,7 @@ export default function ConsolePage() {
 
               {ios && !inRoom && iosTab === "agents" && !agentTarget && (
                 <div data-console-agents role="list" aria-label="Agents">
-                  {mentionCandidates
-                    .filter((c) => c.type !== "chief_of_staff")
-                    .map((c) => (
+                  {airaFirst(mentionCandidates).map((c) => (
                       <button
                         key={c.type}
                         type="button"
