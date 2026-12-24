@@ -11,13 +11,14 @@ describe('planOffer', () => {
     })
   })
 
-  it('annual is a separate product at twelve monthly prices', () => {
-    expect(planOffer('operational', 'annual')).toMatchObject({ productId: 'operational_annual', price: 180, priceLabel: '$180/year' })
+  it('annual is a separate product at twelve monthly prices less 10%', () => {
+    expect(planOffer('operational', 'annual')).toMatchObject({ productId: 'operational_annual', price: 162, priceLabel: '$162/year', listPriceLabel: '$180', billingNote: 'Billed annually — $13.50/month' })
     expect(planOffer('business', 'annual')).toMatchObject({
       productId: 'business_annual',
-      price: 600,
-      priceLabel: '$600/year',
-      billingNote: 'Billed annually — $50/month',
+      price: 540,
+      priceLabel: '$540/year',
+      listPriceLabel: '$600',
+      billingNote: 'Billed annually — $45/month',
     })
   })
 
