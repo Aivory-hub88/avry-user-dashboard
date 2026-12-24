@@ -15,6 +15,7 @@ import { useTaskBoard } from "@/hooks/useTaskBoard"
 import { splitTasks } from "@/lib/iosTasks"
 import { isRoomThread } from "@/lib/agentThreads"
 import { PREBUILT_AGENTS } from "@/lib/agentChat"
+import { asset } from "@/lib/asset"
 
 type Group = "Today" | "Yesterday" | "Earlier"
 const GROUPS: Group[] = ["Today", "Yesterday", "Earlier"]
@@ -122,7 +123,8 @@ export default function IosHistoryPanel({
       <div className="ios-panel__scrim" onClick={close} />
       <aside className="ios-panel__sheet" data-no-swipe="" aria-label="Side panel" onTouchStart={swipeStart} onTouchMove={swipeMove}>
         <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-3">
-          <h2 className="m-0 text-[22px] font-light tracking-[-0.02em] text-[#f3f5f5]">Aivory</h2>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset("/Aivory_logo_2026.svg?v=20261104")} alt="Aivory" className="h-[13px] w-auto" />
           <div className="flex rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] text-[#f3f5f5]">
             <button
               type="button"
