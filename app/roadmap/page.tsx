@@ -13,6 +13,7 @@ import GrainHeader from '@/components/ui/GrainHeader'
 import GenerateButton from '@/components/ui/GenerateButton'
 import PoweredByAether from '@/components/ui/PoweredByAether'
 import { generateRoadmapAsync } from '@/lib/roadmapGeneration'
+import { loadRoadmapDiagnostics, resolveRoadmapPlaceholders } from '@/lib/roadmapDiagnostics'
 
 // ─── colour tokens ────────────────────────────────────────────
 const T = {
@@ -71,24 +72,6 @@ const LS_PHASE_COMPLETE = 'aivory_roadmap_phase_complete';
 const COVER_INTRO: Record<'en' | 'id', string> = {
   en: 'This Transformation Roadmap translates the findings from your Business Operations Analysis and the architectural decisions captured in your Transformation Blueprint into a phased, milestone-driven execution plan. Use it to track deployment progress by checking off milestones, recording KPI actuals against targets, and exporting a snapshot at the end of each phase for stakeholder review.',
   id: 'Roadmap Transformasi ini menerjemahkan temuan dari Analisis Operasional Bisnis Anda dan keputusan arsitektur yang tertuang dalam Blueprint Transformasi Anda menjadi rencana eksekusi bertahap berbasis milestone. Gunakan dokumen ini untuk melacak progres penerapan dengan mencentang milestone, mencatat KPI aktual terhadap target, dan mengekspor ringkasan pada akhir setiap fase untuk ditinjau pemangku kepentingan.',
-};
-
-// ─── Contextual phase descriptions (Feature 3) ───────────────
-// Reframed around business operations transformation as the subject — AI/
-// automation is the tool the transformation uses, not what the roadmap is
-// "about". Used to open with "prove AI works in your environment", which
-// read as an AI-adoption plan rather than an operations transformation.
-const PHASE_DESCRIPTIONS: Record<'en' | 'id', Record<number, string>> = {
-  en: {
-    0: 'Start here. The goal is to prove this transformation works in your environment by shipping 3 automated workflows in 90 days. Every 90 days of delay costs your organisation approximately $3,525 in unrealized savings, so speed matters more than perfection in this phase. Automated Reporting goes first because its 5-week time to value is the fastest of all modules, and the data pipelines it establishes become the foundation that CS Ticket Automation and Process Automation depend on. Phase 1 is complete when your team has three workflows running in production, at least 10 hours per week are being reclaimed, and your internal stakeholders can point to measurable proof that the transformation delivers results in your operation.',
-    1: 'With quick wins validated, this phase expands automation into the core revenue-impacting area: CS Ticket Automation. The 40% automation coverage target is deliberately conservative — this phase prioritizes operational stability over speed, ensuring each workflow is reliable before adding the next. Connecting your CRM and communication tools is a hard prerequisite because CS Ticket Automation cannot function without real-time access to customer data and routing logic. Do not advance to Phase 3 until you have at least 5 workflows running in production; proceeding earlier creates measurement gaps that undermine the ROI validation work ahead.',
-    2: 'Shift from building to measuring. If your actual annual savings are tracking below the $14,296 target, check two factors first: the efficiency factor applied to each automated workflow and whether automation coverage has genuinely reached the projected 62.5%. The 80% team adoption rate target means more than login frequency — it means team members are incorporating the new tools into their daily workflow without being prompted, a behavioural shift that typically requires 4–6 weeks of reinforcement after deployment. Success at Month 12 builds the quantitative case for the next investment cycle, demonstrating that your $30,000 initial investment is on track to deliver a 43% return over three years.',
-  },
-  id: {
-    0: 'Mulai di sini. Tujuannya adalah membuktikan bahwa transformasi ini berhasil di lingkungan Anda dengan meluncurkan 3 alur kerja terotomasi dalam 90 hari. Setiap keterlambatan 90 hari membebani organisasi Anda sekitar $3.525 dalam penghematan yang belum terealisasi, sehingga kecepatan lebih penting daripada kesempurnaan pada fase ini. Automated Reporting dijalankan lebih dulu karena waktu-ke-value 5 minggunya adalah yang tercepat dari semua modul, dan jalur data yang dibangunnya menjadi fondasi bagi CS Ticket Automation dan Process Automation. Fase 1 dianggap selesai ketika tim Anda memiliki tiga alur kerja yang berjalan di produksi, setidaknya 10 jam per minggu berhasil dibebaskan, dan pemangku kepentingan internal Anda dapat menunjukkan bukti terukur bahwa transformasi ini memberikan hasil nyata pada operasi Anda.',
-    1: 'Setelah kemenangan cepat tervalidasi, fase ini memperluas otomasi ke area inti yang berdampak pada pendapatan: CS Ticket Automation. Target cakupan otomasi 40% sengaja dibuat konservatif — fase ini mengutamakan stabilitas operasional di atas kecepatan, memastikan setiap alur kerja andal sebelum menambahkan yang berikutnya. Menghubungkan CRM dan alat komunikasi Anda adalah prasyarat mutlak karena CS Ticket Automation tidak dapat berfungsi tanpa akses real-time ke data pelanggan dan logika perutean. Jangan lanjut ke Fase 3 sebelum Anda memiliki setidaknya 5 alur kerja yang berjalan di produksi; melanjutkan lebih awal menciptakan celah pengukuran yang merusak validasi ROI pada tahap berikutnya.',
-    2: 'Beralih dari membangun ke mengukur. Jika penghematan tahunan aktual Anda berada di bawah target $14.296, periksa dua faktor terlebih dahulu: faktor efisiensi yang diterapkan pada setiap alur kerja terotomasi dan apakah cakupan otomasi benar-benar telah mencapai proyeksi 62,5%. Target tingkat adopsi tim 80% bermakna lebih dari sekadar frekuensi login — artinya anggota tim mengintegrasikan alat baru ke dalam alur kerja harian mereka tanpa perlu diminta, suatu perubahan perilaku yang biasanya membutuhkan 4–6 minggu penguatan setelah penerapan. Keberhasilan pada Bulan ke-12 membangun basis kuantitatif untuk siklus investasi berikutnya, menunjukkan bahwa investasi awal Anda sebesar $30.000 berada di jalur untuk memberikan imbal hasil 43% dalam tiga tahun.',
-  },
 };
 
 // ─── Milestone resource links (Feature 4) ─────────────────────
@@ -395,7 +378,7 @@ function MilestoneRow({ m, checked, onToggle, onWorkflow }: {
 
   const handleAskHelp = () => {
     openAivoryAssistant(
-      `How do I complete "${m.title}" for a company dealing with manual data entry, slow customer onboarding, and repetitive content approval workflows?`,
+      `How do I complete "${m.title}" from my Transformation Roadmap?${m.description ? `\n${m.description}` : ''}`,
       { milestone: m.title, context: 'roadmap_milestone_help' }
     );
   };
@@ -485,21 +468,24 @@ function KpiCard({ kpi, actual, onActualChange }: {
       background: status !== 'none' ? colors.bg : G.fillSoft,
       border: `1px solid ${status !== 'none' ? colors.border : 'rgba(255,255,255,0.09)'}`,
       boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)',
-      borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 5,
+      borderRadius: 18, padding: '14px 16px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 5,
       transition: 'all 0.2s',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         {status !== 'none' && (
           <div style={{ width: 6, height: 6, borderRadius: '50%', background: colors.dot, flexShrink: 0 }} />
         )}
-        <span style={{ fontSize: '0.68rem', color: T.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+        <span style={{ fontSize: '0.68rem', color: T.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', minWidth: 0, overflowWrap: 'anywhere' }}>
           {kpi.label}
         </span>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
           <span style={{ fontSize: 10, color: T.textMuted, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{t("target")}</span>
-          <span style={{ fontSize: '1.1rem', fontWeight: 700, color: T.green, letterSpacing: '-0.3px' }}>
+          <span style={{
+            fontSize: kpi.target.length > 40 ? '0.95rem' : '1.1rem', fontWeight: 700, color: T.green,
+            letterSpacing: '-0.3px', lineHeight: 1.35, minWidth: 0, overflowWrap: 'anywhere',
+          }}>
             {kpi.target}
           </span>
         </div>
@@ -541,14 +527,13 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
   onPhaseComplete: () => void;
 }) {
   const t = useTranslations("roadmap");
-  const { locale } = useLocaleContext();
   const [hov, setHov] = useState(false);
 
   const checkedN = Object.values(checked).filter(Boolean).length;
   const total = phase.milestones.length;
   const pct = phaseComplete ? 100 : total > 0 ? Math.round((checkedN / total) * 100) : 0;
   const icon = PHASE_ICONS[index % 3];
-  const contextDescription = PHASE_DESCRIPTIONS[locale][index] || phase.description;
+  const contextDescription = phase.description;
 
   return (
     <div ref={phaseRef} style={{
@@ -643,7 +628,7 @@ function PhaseSection({ phase, index, open, phaseRef, onToggle, onWorkflow, chec
               <div style={{ fontSize: 10, fontWeight: 700, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: 10 }}>
                 {t("kpiTargets")}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 10 }}>
                 {phase.kpis.map(k => (
                   <KpiCard key={k.id} kpi={k}
                     actual={kpiActuals[k.id] || ''}
@@ -880,7 +865,7 @@ async function exportRoadmapPdf(
     }
 
     // Description
-    const desc = PHASE_DESCRIPTIONS[locale][i] || phase.description;
+    const desc = phase.description;
     if (desc) {
       y = renderNarrative(doc, y, desc, checkPage);
       y += 4;
@@ -916,7 +901,7 @@ async function exportRoadmapPdf(
       y += 6;
 
       for (const k of phase.kpis) {
-        checkPage(12);
+        checkPage(24);
         const actual = kpiActuals[k.id] || '—';
         const status = getKpiStatus(k.target, kpiActuals[k.id]);
         const statusLabel = status === 'green' ? tr('● On Track', '● Sesuai Target') : status === 'yellow' ? tr('● Progressing', '● Dalam Progres') : status === 'red' ? tr('● Below Target', '● Di Bawah Target') : '';
@@ -924,19 +909,23 @@ async function exportRoadmapPdf(
         doc.setFontSize(9);
         doc.setFont(FB(), 'bold');
         doc.setTextColor(30, 30, 30);
-        doc.text(k.label, ML + 2, y);
-        y += 5;
+        // Wrap: a long label or target used to run off the page.
+        const labelLines: string[] = doc.splitTextToSize(k.label, PAGE_W - 2 * ML - 2);
+        doc.text(labelLines, ML + 2, y);
+        y += 5 * labelLines.length;
 
         doc.setFont(F(), 'normal');
         doc.setFontSize(9);
         doc.setTextColor(80, 80, 80);
         const targetActualLine = tr(`Target: ${k.target}  ·  Actual: ${actual}`, `Target: ${k.target}  ·  Aktual: ${actual}`);
-        doc.text(targetActualLine, ML + 4, y);
+        const targetLines: string[] = doc.splitTextToSize(targetActualLine, PAGE_W - 2 * ML - 34);
+        doc.text(targetLines, ML + 4, y);
+        y += 5 * (targetLines.length - 1);
 
         if (statusLabel) {
           const sColor = status === 'green' ? [76, 175, 80] : status === 'yellow' ? [251, 191, 36] : [248, 113, 113];
           doc.setTextColor(sColor[0], sColor[1], sColor[2]);
-          doc.text(`  ${statusLabel}`, ML + 4 + doc.getTextWidth(targetActualLine), y);
+          doc.text(`  ${statusLabel}`, ML + 4 + doc.getTextWidth(targetLines[targetLines.length - 1]), y);
         }
         y += 7;
       }
@@ -1025,7 +1014,13 @@ export default function RoadmapPage() {
   const router = useRouter();
   const t = useTranslations("roadmap");
   const { locale, setLocale } = useLocaleContext();
-  const [roadmap, setRoadmap] = useState<AiryRoadmap | null>(null);
+  const [savedRoadmap, setRoadmap] = useState<AiryRoadmap | null>(null);
+  const [diagnostics, setDiagnostics] = useState<Record<string, any>>({});
+  // Roadmaps saved before 2026-12-25 can carry field names instead of figures.
+  const roadmap = useMemo(
+    () => savedRoadmap && resolveRoadmapPlaceholders(savedRoadmap, diagnostics, locale),
+    [savedRoadmap, diagnostics, locale],
+  );
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1088,6 +1083,7 @@ export default function RoadmapPage() {
         rm = loadRoadmap();
       }
 
+      if (rm) setDiagnostics(await loadRoadmapDiagnostics());
       setRoadmap(rm);
       if (rm) {
         setOpenPhases({ [rm.phases[0]?.id ?? '']: true });
@@ -1135,7 +1131,8 @@ export default function RoadmapPage() {
   const handleGenerate = async () => {
     setGenerating(true); setError(null);
     try {
-      const diagCtx = (() => { try { return JSON.parse(localStorage.getItem('aivory_deep_result') || '{}'); } catch { return {}; } })();
+      const diagCtx = await loadRoadmapDiagnostics();
+      setDiagnostics(diagCtx);
       const bpCtx   = (() => { try { return JSON.parse(localStorage.getItem('aivory_blueprint') || '{}'); } catch { return {}; } })();
       // 2026-08-25: enqueue + poll (lib/roadmapGeneration.ts) — the old held
       // request through /api/roadmap/generate died at the ~100s edge timeout

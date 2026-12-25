@@ -8,6 +8,11 @@ export const DIAGNOSTIC_LOCAL_KEYS = [
   'aivory_deep_result',
   'aivory_blueprint',
   'aivory_roadmap',
+  // "Not on the server yet" markers (lib/reportStorage.ts)
+  'aivory_unsaved_context',
+  'aivory_unsaved_diagnostic',
+  'aivory_unsaved_blueprint',
+  'aivory_unsaved_roadmap',
 ] as const
 
 export function clearDiagnosticLocalData(storage: Pick<Storage, 'removeItem'> | undefined = typeof localStorage === 'undefined' ? undefined : localStorage): void {

@@ -12,14 +12,16 @@
  *   storage failures must never block rendering.
  * - save*: writes localStorage + POSTs when signed in; throws only when BOTH
  *   writes fail.
- * - load*: GETs when signed in; a server value wins and refreshes the cache.
+ * - load*: GETs when signed in; a server value wins and refreshes the cache,
+ *   unless this browser holds a newer save that never reached the server (see
+ *   "Unsaved copies" below): that copy is returned and uploaded again.
  *   An empty server row means the account has nothing yet — the local cache
  *   is NOT migrated up onto it (a device/browser can be reused across
  *   accounts, e.g. demo accounts handed between prospects, and pushing a
  *   stale local copy into a different account's own row would be a
  *   cross-account data leak). Signed-out or server failure → localStorage.
  */
-import { getToken } from '@/lib/auth'
+import { getToken, getUser } from '@/lib/auth'
 import { authedFetch } from '@/lib/deployAuth'
 import { asset } from '@/lib/asset'
 import type { DeepDiagnosticResult } from '@/types/deepDiagnostic'
@@ -55,6 +57,13 @@ function lsWrite(key: string, value: unknown): boolean {
   }
 }
 
+function lsRemove(key: string): void {
+  if (!isBrowser()) return
+  try {
+    localStorage.removeItem(key)
+  } catch { /* storage unavailable */ }
+}
+
 function lsRead<T>(key: string): T | null {
   if (!isBrowser()) return null
   try {
@@ -86,23 +95,67 @@ async function apiFetch(entity: Entity, init: RequestInit): Promise<Response> {
   }
 }
 
+// ── Unsaved copies ────────────────────────────────────────────────────────────
+// A marker is written before every upload and removed once the server confirms
+// it. While it exists, the local copy is newer than the server row, so a load
+// must not overwrite it with that row: this used to swap a freshly generated
+// report for the previous one whenever its upload failed. The marker names the
+// user, so a copy is never uploaded into someone else's account.
+const UNSAVED_PREFIX = 'aivory_unsaved_'
+
+type UnsavedMarker = { id: string; at: number; user: string }
+
+function currentUserId(): string {
+  return getUser()?.user_id || ''
+}
+
+function markUnsaved(entity: Entity): string | null {
+  const user = currentUserId()
+  if (!user || !getToken()) return null
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  return lsWrite(UNSAVED_PREFIX + entity, { id, at: Date.now(), user } satisfies UnsavedMarker) ? id : null
+}
+
+/** Clears the marker; with an id, only if no later save has replaced it. */
+function clearUnsaved(entity: Entity, id?: string): void {
+  if (!isBrowser()) return
+  if (id && lsRead<UnsavedMarker>(UNSAVED_PREFIX + entity)?.id !== id) return
+  lsRemove(UNSAVED_PREFIX + entity)
+}
+
+/** The local copy that still has to reach the server, or null when the server row should win. */
+function unsavedCopy<T>(entity: Entity, serverUpdatedAt: number | null): T | null {
+  const marker = lsRead<UnsavedMarker>(UNSAVED_PREFIX + entity)
+  if (!marker) return null
+  const local = lsRead<T>(LS_KEYS[entity])
+  // The row changed after this save began: either the upload did land and only
+  // the answer was lost, or another device saved something newer.
+  const serverIsNewer = serverUpdatedAt !== null && serverUpdatedAt > marker.at
+  if (local === null || marker.user !== currentUserId() || serverIsNewer) {
+    clearUnsaved(entity)
+    return null
+  }
+  return local
+}
+
 /** GET the signed-in user's stored payload. ok=false → signed out or server unreachable. */
-async function remoteLoad<T>(entity: Entity): Promise<{ ok: boolean; value: T | null }> {
+async function remoteLoad<T>(entity: Entity): Promise<{ ok: boolean; value: T | null; updatedAt: number | null }> {
   // Fast, sync, no-network gate: skip entirely when there is no session at
   // all (incl. server-side render). authedFetch handles refreshing a
   // stale-but-present token itself.
   const token = isBrowser() ? getToken() : null
-  if (!token) return { ok: false, value: null }
+  if (!token) return { ok: false, value: null, updatedAt: null }
   try {
     const res = await apiFetch(entity, {})
     if (!res.ok) {
       if (res.status !== 401) console.warn(`[ReportStorage] load ${entity}: HTTP ${res.status}`)
-      return { ok: false, value: null }
+      return { ok: false, value: null, updatedAt: null }
     }
-    return { ok: true, value: (await res.json()) as T | null }
+    const updatedAt = Date.parse(res.headers.get('x-updated-at') ?? '')
+    return { ok: true, value: (await res.json()) as T | null, updatedAt: Number.isNaN(updatedAt) ? null : updatedAt }
   } catch (err) {
     console.warn(`[ReportStorage] load ${entity} failed:`, err instanceof Error ? err.message : err)
-    return { ok: false, value: null }
+    return { ok: false, value: null, updatedAt: null }
   }
 }
 
@@ -122,9 +175,28 @@ async function remoteSave(entity: Entity, data: unknown): Promise<boolean> {
   }
 }
 
+/** Latest upload per entity, so a load right after a save (generate → open the page) waits for it. */
+const uploads = new Map<Entity, Promise<boolean>>()
+
+async function upload(entity: Entity, data: unknown, markerId: string | null): Promise<boolean> {
+  const run = remoteSave(entity, data).then((saved) => {
+    if (saved && markerId) clearUnsaved(entity, markerId)
+    return saved
+  })
+  uploads.set(entity, run)
+  try {
+    return await run
+  } finally {
+    if (uploads.get(entity) === run) uploads.delete(entity)
+  }
+}
+
 async function saveEntity(entity: Entity, data: unknown): Promise<SaveOutcome> {
   const local = lsWrite(LS_KEYS[entity], data)
-  const remote = await remoteSave(entity, data)
+  // Without a local copy there is nothing to protect or upload again.
+  if (!local) clearUnsaved(entity)
+  const markerId = local ? markUnsaved(entity) : null
+  const remote = await upload(entity, data, markerId)
   if (!local && !remote) {
     throw new Error(`[ReportStorage] save ${entity}: both localStorage and server writes failed`)
   }
@@ -132,7 +204,16 @@ async function saveEntity(entity: Entity, data: unknown): Promise<SaveOutcome> {
 }
 
 async function loadEntity<T>(entity: Entity): Promise<T | null> {
-  const { ok, value } = await remoteLoad<T>(entity)
+  await uploads.get(entity)
+  const { ok, value, updatedAt } = await remoteLoad<T>(entity)
+  if (ok) {
+    const unsaved = unsavedCopy<T>(entity, updatedAt)
+    if (unsaved !== null) {
+      const markerId = lsRead<UnsavedMarker>(UNSAVED_PREFIX + entity)?.id ?? null
+      void upload(entity, unsaved, markerId)
+      return unsaved
+    }
+  }
   if (ok && value != null) {
     lsWrite(LS_KEYS[entity], value)
     return value
@@ -146,7 +227,9 @@ async function loadEntity<T>(entity: Entity): Promise<T | null> {
   // cross-account data leak, not just a display glitch. An authed, empty
   // server row now means "this account genuinely has nothing yet".
   if (ok) {
-    lsWrite(LS_KEYS[entity], null)
+    // Remove the key. Writing null stored the text "null", which the pages
+    // read as "there is a report" and then failed on.
+    lsRemove(LS_KEYS[entity])
     return null
   }
   // Signed out or the server was unreachable: localStorage is the only

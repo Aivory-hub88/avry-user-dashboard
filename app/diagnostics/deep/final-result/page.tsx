@@ -253,7 +253,8 @@ export default function FinalResultPage() {
 
       // localStorage fallback
       raw = localStorage.getItem('aivory_diagnostic_context')
-      if (!raw) {
+      // 'null' was written by older versions for "no report".
+      if (!raw || raw === 'null') {
         router.push('/diagnostics/deep')
         return
       }

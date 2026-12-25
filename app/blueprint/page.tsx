@@ -15,180 +15,13 @@ import { useLocaleContext } from '@/hooks/useLocale'
 import { saveRoadmap } from '@/hooks/useRoadmap'
 import { asset } from '@/lib/asset'
 import { generateRoadmapAsync } from '@/lib/roadmapGeneration'
+import { loadRoadmapDiagnostics } from '@/lib/roadmapDiagnostics'
 import { selectSoftwareForContext } from '@/lib/softwareCatalog'
 import SoftwareRecommendations from '@/components/result/SoftwareRecommendations'
 import GenerateButton from '@/components/ui/GenerateButton'
 
 // ── Lucide icons (repo standard; no hand-rolled SVGs) ─────────────────────────
 import { Database, Settings, Cpu, Zap, Map as MapIcon } from "lucide-react"
-
-// ── Static blueprint insights data ───────────────────────────────────────────
-const BLUEPRINT_INSIGHTS = {
-  score: 55,
-  maturity: 'Emerging',
-  heroDescription: `You are already well-positioned to accelerate your AI journey. At the Emerging stage, your organisation has established foundational data infrastructure and begun automating key processes — the building blocks for rapid, scalable AI adoption. With focused effort over the next 12 months, you can close the remaining gaps and unlock measurable operational gains.`,
-  levers: [
-    { label: 'Data Foundation', text: 'Partially centralised architecture makes it faster to close the remaining gaps and reach full data maturity.' },
-    { label: 'Automation Level', text: 'Current 25–50% automation creates a clear path to quick wins by extending existing pipelines.' },
-    { label: 'Process Documentation', text: '50–75% coverage means your team already has the context needed to design reliable AI workflows.' },
-    { label: 'Team Enablement', text: 'Existing operational knowledge is your strongest asset — AI tools amplify what your team already does well.' },
-  ],
-  strategicObjective: {
-    goal: 'Achieve 30% operational cost reduction and 40% productivity improvement through targeted AI automation within 12 months.',
-    rationale: `This ambition is realistic given your current state. Your partially centralised data architecture and existing automation baseline mean you are not starting from zero — you are accelerating from a running start. The two active workflow modules already demonstrate that your team can deliver AI-powered outcomes. Scaling these patterns across additional processes is the primary lever for hitting both targets.`,
-  },
-  metrics: [
-    { metric: 'Client Onboarding Cycle', current: '2 weeks', target: '3 days', impact: '85% cycle time reduction' },
-    { metric: 'Operational Cost Index', current: 'Baseline', target: '−30% by Q4', impact: 'Direct margin improvement' },
-    { metric: 'Productivity Index', current: 'Baseline', target: '+40% across key workflows', impact: 'Output per FTE increase' },
-    { metric: 'Document Generation Time', current: 'Manual, ~4 hrs/doc', target: '<15 min automated', impact: '94% time saving per document' },
-    { metric: 'Data Quality Score', current: 'Partial (est. 60%)', target: '>90% validated records', impact: 'Fewer errors, higher AI confidence' },
-  ],
-  currentState: {
-    summary: `Your organisation sits at a pivotal inflection point. Data is partially centralised across Salesforce CRM, SAP ERP, and SharePoint — a strong foundation that only requires targeted quality improvements rather than a full rebuild. Automation currently covers 25–50% of eligible processes, which means the majority of efficiency gains are still ahead of you. Process documentation at 50–75% gives your AI systems enough context to operate reliably, while leaving room to formalize the remaining workflows. Organizationally, you have the operational knowledge and leadership alignment needed to move quickly.`,
-    highlights: [
-      'Data infrastructure: partially centralised, minor quality gaps',
-      'Automation coverage: 25–50% of eligible processes',
-      'Process documentation: 50–75% complete',
-      'Two active AI workflow modules already in production',
-    ],
-  },
-  architecture: {
-    reference: 'Aligned with the Gartner AI Maturity Model for organisations at an emerging stage and consistent with McKinsey\'s AI-at-Scale best practices for building reusable AI foundations.',
-    stages: [
-      {
-        label: 'Data Sources',
-        icon: 'database',
-        items: ['Salesforce CRM', 'SAP ERP', 'SharePoint Docs'],
-      },
-      {
-        label: 'Processing',
-        icon: 'settings',
-        items: ['Data Validation', 'AI Feature Engineering'],
-      },
-      {
-        label: 'Decision Engine',
-        icon: 'cpu',
-        items: ['Rule-based Logic', 'LLM-assisted Decisions'],
-      },
-      {
-        label: 'Execution',
-        icon: 'zap',
-        items: ['Zapier Automation', 'API Layer'],
-      },
-    ],
-  },
-  workflowModules: [
-    {
-      name: 'AI-Powered Client Onboarding',
-      status: 'Active',
-      value: 'Reduces onboarding cycle from 2 weeks to 3 days by automating data collection, document generation, and stakeholder notifications.',
-      maturity: 'Currently at early production stage with manual fallback paths in place.',
-      next: 'Integrate SAP ERP data feed to eliminate the remaining manual data entry step.',
-    },
-    {
-      name: 'Intelligent Document Generation',
-      status: 'Active',
-      value: 'Cuts document preparation time from ~4 hours to under 15 minutes using LLM-assisted templates and SharePoint data.',
-      maturity: 'Stable in production; handling standard document types reliably.',
-      next: 'Expand template library to cover compliance and contract documents.',
-    },
-    {
-      name: 'Automated Data Quality Monitor',
-      status: 'Quick Win',
-      value: 'Continuously validates CRM and ERP records, flagging anomalies before they reach downstream AI systems.',
-      maturity: 'Not yet implemented — low complexity, high impact.',
-      next: 'Deploy as a scheduled n8n workflow with Slack alerting within 30 days.',
-    },
-    {
-      name: 'Intelligent Reporting & Insights',
-      status: 'Quick Win',
-      value: 'Generates weekly operational summaries from Salesforce and SAP data, reducing manual reporting effort by an estimated 60%.',
-      maturity: 'Not yet implemented — reuses existing data pipeline.',
-      next: 'Build on top of the existing data processing layer; estimated 2-week delivery.',
-    },
-  ],
-  roadmap: [
-    {
-      name: 'Wave 1 — Foundation',
-      timeline: '0–3 months',
-      impact: 'Establish data quality baseline and extend active modules',
-      deliverables: [
-        'Deploy Automated Data Quality Monitor across CRM and ERP',
-        'Complete SAP ERP integration for Client Onboarding module',
-        'Expand Document Generation template library (compliance + contracts)',
-        'Formalize remaining 25–50% of process documentation',
-        'Establish AI governance framework and data access controls',
-      ],
-      owner: 'Led by AI Champion team with support from Operations and IT',
-    },
-    {
-      name: 'Wave 2 — Expansion',
-      timeline: '3–12 months',
-      impact: 'Scale automation to hit 30% cost reduction and 40% productivity targets',
-      deliverables: [
-        'Launch Intelligent Reporting & Insights module',
-        'Extend LLM-assisted decision engine to 3+ additional workflows',
-        'Achieve >90% data quality score across core systems',
-        'Onboard 2 additional departments onto AI workflow platform',
-        'Conduct quarterly AI maturity review and recalibrate roadmap',
-      ],
-      owner: 'Led by Operations with AI Champion team as enablers',
-    },
-  ],
-  risks: [
-    {
-      theme: 'Data Quality & Silos',
-      description: 'Fragmented data across Salesforce, SAP, and SharePoint creates inconsistencies that reduce AI model confidence and increase error rates in automated decisions.',
-      actions: [
-        'Deploy a centralised data validation layer as the first Wave 1 deliverable',
-        'Assign a Data Steward role to own quality standards across systems',
-        'Implement automated anomaly detection with weekly quality score reporting',
-      ],
-    },
-    {
-      theme: 'Process Gaps & Documentation',
-      description: 'Undocumented processes create blind spots for AI systems, leading to edge cases that require manual intervention and slow down automation coverage.',
-      actions: [
-        'Run a 4-week process mapping sprint to document the remaining 25–50% of workflows',
-        'Use AI-assisted documentation tools to accelerate capture and reduce team burden',
-        'Prioritise documentation for the highest-volume, highest-impact processes first',
-      ],
-    },
-    {
-      theme: 'Team Bandwidth & Change Adoption',
-      description: 'AI initiatives compete with day-to-day operational demands. Without dedicated capacity and clear ownership, momentum stalls after initial quick wins.',
-      actions: [
-        'Designate an AI Champion with 20–30% dedicated time for Wave 1 delivery',
-        'Run a 2-day AI literacy workshop for operational leads before Wave 2 begins',
-        'Celebrate and communicate early wins to build organisational confidence',
-      ],
-    },
-  ],
-  actions: [
-    {
-      label: 'Kick off Data Quality Sprint',
-      owner: 'Data Steward / IT Lead',
-      deadline: 'Within 30 days',
-    },
-    {
-      label: 'Complete SAP ERP integration for Onboarding module',
-      owner: 'AI Champion + IT',
-      deadline: 'Within 45 days',
-    },
-    {
-      label: 'Finalize process documentation for top 5 workflows',
-      owner: 'Operations Lead',
-      deadline: 'By end of Q2',
-    },
-    {
-      label: 'Deploy Automated Data Quality Monitor',
-      owner: 'AI Champion',
-      deadline: 'Within 30 days',
-    },
-  ],
-}
-
 
 // ── Defensive coercion helpers ───────────────────────────────────────────────
 // The LLM-generated blueprint sometimes returns objects where the UI expects
@@ -329,10 +162,6 @@ function sanitizeBlueprint(bp: any): any {
       ds.primary_constraints = ds.primary_constraints
         .map((c: any) => typeof c === 'string' ? c : (c?.description || c?.title || c?.name || c?.text || ''))
         .filter((s: string) => s && !isCorruptedString(s))
-      // If all were corrupted, use static fallback
-      if (ds.primary_constraints.length === 0) {
-        ds.primary_constraints = BLUEPRINT_INSIGHTS.currentState.highlights.slice(0, 3)
-      }
     }
   }
 
@@ -407,17 +236,20 @@ function stripMarkdown(text: string, maxLength = 280): string {
   return cleaned
 }
 
-// ── Map VPS Bridge response → BLUEPRINT_INSIGHTS structure ───────────────────
+// ── Map VPS Bridge response → what the insights section shows ────────────────
+// Everything here comes from the client's own blueprint. A part the model left
+// out stays empty and its card is hidden: this used to be filled from a sample
+// company (SAP, "−30% by Q4"), which read as the client's own result.
 // `t` is this component's own `useTranslations("blueprint")` — these are the
 // only hardcoded-English strings left after the LLM prompt itself was fixed
 // (2026-09-02) to stop losing its LANGUAGE instruction to the chat-persona
 // system message's "match the user's language" rule: the LLM's own fields
 // are correctly localized now, but these three sentences wrap around them
 // client-side and were never locale-aware in the first place.
-function mapBlueprintToInsights(bp: any, t: (key: string, values?: Record<string, any>) => string) {
-  if (!bp) return BLUEPRINT_INSIGHTS
-  const score = coerceScore(bp.diagnostic_summary?.ai_readiness_score, BLUEPRINT_INSIGHTS.score)
-  const maturity = coerceToString(bp.diagnostic_summary?.maturity_level, BLUEPRINT_INSIGHTS.maturity)
+function mapBlueprintToInsights(rawBp: any, t: (key: string, values?: Record<string, any>) => string) {
+  const bp = rawBp ?? {}
+  const score = coerceScore(bp.diagnostic_summary?.ai_readiness_score)
+  const maturity = coerceToString(bp.diagnostic_summary?.maturity_level, '—')
   const strategic = bp.strategic_objective ?? {}
   const risk = bp.risk_assessment ?? {}
   const arch = bp.system_architecture ?? {}
@@ -430,13 +262,13 @@ function mapBlueprintToInsights(bp: any, t: (key: string, values?: Record<string
       400
     ),
     levers: [
-      { label: 'Data Sources', text: coerceList(arch.data_sources).join(', ') || BLUEPRINT_INSIGHTS.levers[0].text },
-      { label: 'Processing', text: coerceList(arch.processing_layers).join(', ') || BLUEPRINT_INSIGHTS.levers[1].text },
-      { label: 'Decision Engine', text: coerceToString(arch.decision_engine) || BLUEPRINT_INSIGHTS.levers[2].text },
-      { label: 'Execution', text: coerceList(arch.execution_layer).join(', ') || BLUEPRINT_INSIGHTS.levers[3].text },
-    ],
+      { label: 'Data Sources', text: coerceList(arch.data_sources).join(', ') },
+      { label: 'Processing', text: coerceList(arch.processing_layers).join(', ') },
+      { label: 'Decision Engine', text: coerceToString(arch.decision_engine) },
+      { label: 'Execution', text: coerceList(arch.execution_layer).join(', ') },
+    ].filter((lever) => lever.text),
     strategicObjective: {
-      goal: stripMarkdown(coerceToString(strategic.primary_goal) || coerceToString(strategic), 240) || BLUEPRINT_INSIGHTS.strategicObjective.goal,
+      goal: stripMarkdown(coerceToString(strategic.primary_goal) || coerceToString(strategic), 240),
       rationale: t("goalRationale", { maturity, score }),
     },
     metrics: (Array.isArray(strategic.kpi_targets) ? strategic.kpi_targets : []).map((k: any) => ({
@@ -446,7 +278,7 @@ function mapBlueprintToInsights(bp: any, t: (key: string, values?: Record<string
       // Never mirror the target into the impact column — older blueprints
       // without expected_impact show an em dash instead of a duplicate.
       impact: coerceToString(k?.expected_impact ?? k?.impact, '—'),
-    })).concat(BLUEPRINT_INSIGHTS.metrics.slice((Array.isArray(strategic.kpi_targets) ? strategic.kpi_targets : []).length)),
+    })),
     currentState: {
       summary: t("heroScoreSentence", { score, maturity }),
       highlights: [
@@ -463,7 +295,6 @@ function mapBlueprintToInsights(bp: any, t: (key: string, values?: Record<string
         { label: 'Execution', icon: 'zap', items: coerceList(arch.execution_layer) },
       ].filter(s => s.items.length > 0 && s.items[0] !== ''),
     },
-    workflowModules: BLUEPRINT_INSIGHTS.workflowModules,
     roadmap: (Array.isArray(bp.deployment_plan?.waves) ? bp.deployment_plan.waves : []).map((w: any, i: number) => ({
       name: coerceToString(w?.name, `Wave ${i + 1}`),
       timeline: i === 0 ? '0–3 months' : '3–12 months',
@@ -474,7 +305,7 @@ function mapBlueprintToInsights(bp: any, t: (key: string, values?: Record<string
         return byId?.name || wf
       }),
       owner: 'Led by AI Champion team',
-    })).concat(BLUEPRINT_INSIGHTS.roadmap.slice((Array.isArray(bp.deployment_plan?.waves) ? bp.deployment_plan.waves : []).length)),
+    })),
     risks: [
       ...coerceList(risk.data_risks).map((r: string) => ({
         theme: 'Data Risk',
@@ -623,7 +454,7 @@ function BlueprintInsightsSection({
       </div>
 
       {/* Card 3 — Metrics Table */}
-      <div className={styles.insightCard}>
+      {s.metrics.length > 0 && <div className={styles.insightCard}>
         <h3 className={styles.insightCardTitle}>{t("keyMetricsTargets")}</h3>
         <div className={styles.insightCardBody}>
           <table className={styles.metricsTable}>
@@ -647,14 +478,14 @@ function BlueprintInsightsSection({
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
 
       {/* Card 4 — Current State */}
       <div className={styles.insightCard}>
         <h3 className={styles.insightCardTitle}>{t("currentStateSummary")}</h3>
         <div className={styles.insightCardBody}>
           <p className={styles.insightParagraph}>{s.currentState.summary}</p>
-          <span className={styles.insightSubheading}>{t("highlights")}</span>
+          {s.currentState.highlights.length > 0 && <span className={styles.insightSubheading}>{t("highlights")}</span>}
           <ul className={styles.hlList}>
             {s.currentState.highlights.map((h, i) => (
               <li key={i} className={styles.hlItem}>
@@ -751,95 +582,51 @@ function BlueprintInsightsSection({
       })()}
 
       {/* Card 6 — Workflow Modules */}
-      <div className={styles.insightCard}>
+      {workflowModules.length > 0 && <div className={styles.insightCard}>
         <h3 className={styles.insightCardTitle}>{t("workflowModulesTitle")}</h3>
         <div className={styles.insightCardBody}>
           <div className={styles.workflowModulesGrid}>
-            {(workflowModules.length > 0 ? workflowModules : BLUEPRINT_INSIGHTS.workflowModules).map((wf, i) => {
+            {workflowModules.map((dynWf) => {
               // Dynamic blueprint module — rendered entirely from the
               // AI-generated blueprint. (Previously these cards were
               // "enriched" with static placeholder text by array index —
               // fake statuses and SAP/SharePoint copy unrelated to the
               // client's actual diagnostic.)
-              if ('workflow_id' in wf) {
-                const dynWf = wf as BlueprintV1WorkflowModule
-                const id = dynWf.workflow_id
-                const isGenerating = generatingWorkflow[id]
-                const generated = generatedWorkflows[id]
-                const saved = savedWorkflowIds[id]
-                const err = workflowErrors[id]
-                const steps = Array.isArray(dynWf.steps) ? dynWf.steps : []
-                const integrations = coerceList(dynWf.integrations_required)
-                return (
-                  <div key={id} className={styles.workflowModuleCard}>
-                    <div className={styles.wfRow}>
-                      <h4 className={styles.workflowModuleName}>{dynWf.name}</h4>
-                      <GenerateButton size="small" onClick={() => onGenerateWorkflow(dynWf)} busy={isGenerating}>
-                        {isGenerating ? tCommon("generating") : generated ? t("regenerate") : t("generateAction")}
-                      </GenerateButton>
-                    </div>
-                    <p className={styles.workflowModuleNext} style={{ borderTop: 'none', paddingTop: 0 }}>
-                      <span className={styles.workflowModuleNextLabel}>{t("triggerLabel")}: </span>
-                      {dynWf.trigger}
-                    </p>
-                    {steps.length > 0 && (
-                      <div className={styles.workflowModuleNext}>
-                        <span className={styles.workflowModuleNextLabel}>{t("stepsCount", { count: steps.length })}: </span>
-                        <ol className={styles.wfSteps}>
-                          {steps.map((st, j) => (
-                            <li key={j} className={styles.wfStep}>{coerceToString((st as any)?.action, '')}</li>
-                          ))}
-                        </ol>
-                      </div>
-                    )}
-                    {integrations.length > 0 && (
-                      <p className={styles.workflowModuleNext}>
-                        <span className={styles.workflowModuleNextLabel}>{t("integrationsLabel")}: </span>
-                        {integrations.join(', ')}
-                      </p>
-                    )}
-                    {err && <p className={styles.workflowError}>{err}</p>}
-                    {saved && (
-                      <button className={styles.viewInWorkflowsBtn} onClick={onViewWorkflows}>
-                        {t("viewInWorkflows")}
-                      </button>
-                    )}
-                  </div>
-                )
-              }
-              // Static fallback — synthesise a minimal BlueprintV1WorkflowModule so the
-              // generate button works the same way as the dynamic branch
-              const staticWf = wf as typeof BLUEPRINT_INSIGHTS.workflowModules[0]
-              const staticId = `static-wf-${i}`
-              const isGenerating = generatingWorkflow[staticId]
-              const generated = generatedWorkflows[staticId]
-              const saved = savedWorkflowIds[staticId]
-              const err = workflowErrors[staticId]
-              const syntheticModule: BlueprintV1WorkflowModule = {
-                workflow_id: staticId,
-                name: staticWf.name,
-                trigger: staticWf.next,
-                steps: [],
-                integrations_required: [],
-              }
+              const id = dynWf.workflow_id
+              const isGenerating = generatingWorkflow[id]
+              const generated = generatedWorkflows[id]
+              const saved = savedWorkflowIds[id]
+              const err = workflowErrors[id]
+              const steps = Array.isArray(dynWf.steps) ? dynWf.steps : []
+              const integrations = coerceList(dynWf.integrations_required)
               return (
-                <div key={i} className={styles.workflowModuleCard}>
+                <div key={id} className={styles.workflowModuleCard}>
                   <div className={styles.wfRow}>
-                    <h4 className={styles.workflowModuleName}>{staticWf.name}</h4>
-                    <GenerateButton size="small" onClick={() => onGenerateWorkflow(syntheticModule)} busy={isGenerating}>
+                    <h4 className={styles.workflowModuleName}>{dynWf.name}</h4>
+                    <GenerateButton size="small" onClick={() => onGenerateWorkflow(dynWf)} busy={isGenerating}>
                       {isGenerating ? tCommon("generating") : generated ? t("regenerate") : t("generateAction")}
                     </GenerateButton>
                   </div>
-                  <span className={styles.workflowModuleStatus}>
-                    <span className={styles.wfStatusDot} aria-hidden="true" />
-                    {staticWf.status}
-                  </span>
-                  <p className={styles.workflowModuleText}>{staticWf.value}</p>
-                  <p className={styles.finePrint}>{staticWf.maturity}</p>
-                  <p className={styles.workflowModuleNext}>
-                    <span className={styles.workflowModuleNextLabel}>{t("nextStepLabel")}: </span>
-                    {staticWf.next}
+                  <p className={styles.workflowModuleNext} style={{ borderTop: 'none', paddingTop: 0 }}>
+                    <span className={styles.workflowModuleNextLabel}>{t("triggerLabel")}: </span>
+                    {dynWf.trigger}
                   </p>
+                  {steps.length > 0 && (
+                    <div className={styles.workflowModuleNext}>
+                      <span className={styles.workflowModuleNextLabel}>{t("stepsCount", { count: steps.length })}: </span>
+                      <ol className={styles.wfSteps}>
+                        {steps.map((st, j) => (
+                          <li key={j} className={styles.wfStep}>{coerceToString((st as any)?.action, '')}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                  {integrations.length > 0 && (
+                    <p className={styles.workflowModuleNext}>
+                      <span className={styles.workflowModuleNextLabel}>{t("integrationsLabel")}: </span>
+                      {integrations.join(', ')}
+                    </p>
+                  )}
                   {err && <p className={styles.workflowError}>{err}</p>}
                   {saved && (
                     <button className={styles.viewInWorkflowsBtn} onClick={onViewWorkflows}>
@@ -851,10 +638,10 @@ function BlueprintInsightsSection({
             })}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Card 7 — Phased Roadmap */}
-      <div className={styles.insightCard}>
+      {s.roadmap.length > 0 && <div className={styles.insightCard}>
         <h3 className={styles.insightCardTitle}>{t("phasedRoadmapTitle")}</h3>
         <div className={styles.insightCardBody}>
           <div className={styles.roadmapWaves}>
@@ -878,7 +665,7 @@ function BlueprintInsightsSection({
             ))}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Card 7b — Deployment Plan */}
       {deploymentPlan && (
@@ -1160,7 +947,7 @@ export default function BlueprintPage() {
           // Supabase returned nothing — try localStorage directly
           try {
             const raw = localStorage.getItem('aivory_blueprint')
-            if (!raw) { setEmpty(true); return }
+            if (!raw || raw === 'null') { setEmpty(true); return } // 'null': written by older versions
             const parsed = JSON.parse(raw) as BlueprintV1
             setBlueprint(sanitizeBlueprint(parsed))
           } catch {
@@ -1171,7 +958,7 @@ export default function BlueprintPage() {
         // Supabase unavailable — fall back to localStorage (Req 4.7)
         try {
           const raw = localStorage.getItem('aivory_blueprint')
-          if (!raw) { setEmpty(true); return }
+          if (!raw || raw === 'null') { setEmpty(true); return } // 'null': written by older versions
           const parsed = JSON.parse(raw) as BlueprintV1
           setBlueprint(sanitizeBlueprint(parsed))
         } catch {
@@ -1254,9 +1041,7 @@ export default function BlueprintPage() {
     if (roadmapTickRef.current) clearInterval(roadmapTickRef.current)
     roadmapTickRef.current = setInterval(() => setRoadmapElapsedSec((s) => s + 1), 1000)
     try {
-      const diagnosticContext = (() => {
-        try { return JSON.parse(localStorage.getItem('aivory_deep_result') || '{}') } catch { return {} }
-      })()
+      const diagnosticContext = await loadRoadmapDiagnostics()
       // 2026-08-25: enqueue + poll — same pattern as the roadmap page; the
       // old held request died at the edge timeout on slow generations.
       const { roadmap } = await generateRoadmapAsync({

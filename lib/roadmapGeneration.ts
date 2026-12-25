@@ -13,6 +13,7 @@
  */
 import type { AiryRoadmap } from '@/types/roadmap'
 import { withoutTeamDependentFigures } from '@/lib/teamDependentFigures'
+import { pickRoadmapDiagnostics } from '@/lib/roadmapDiagnostics'
 import { asset } from '@/lib/asset'
 // The roadmap route checks the Blueprint + Roadmap purchase, so it needs the token.
 import { authedFetch } from '@/lib/deployAuth'
@@ -28,7 +29,7 @@ export function buildRoadmapPrompt(
   blueprintContext: Record<string, any>,
   locale: 'en' | 'id',
 ): string {
-  const diagnosticContext = withoutTeamDependentFigures(rawDiagnosticContext)
+  const diagnosticContext = pickRoadmapDiagnostics(withoutTeamDependentFigures(rawDiagnosticContext), locale)
   const contextParts: string[] = []
 
   if (diagnosticContext && Object.keys(diagnosticContext).length > 0) {
@@ -79,7 +80,7 @@ Return ONLY valid JSON matching this exact schema (no markdown, no explanation):
 
 Generate 3-4 phases. Each phase should have 2-4 milestones and 2-3 KPIs. Be specific and actionable.
 
-GROUNDING RULES (do not violate): every KPI "target" value must trace back to a field that is actually present in the DIAGNOSTIC RESULTS or BLUEPRINT DATA above — do not invent a number. Prefer these pre-computed fields verbatim, never recompute or approximate them: "calculations.totalAnnualSavingsLocal", "calculations.paybackMonths"/"netPaybackMonths", "calculations.horizonROIPercent"/"netHorizonROIPercent" (an ROI over "calculations.roiHorizonYears" years — always name that window, never assume three), "calculations.hoursReclaimedPerYear", and "quantitative.targetAutomationPct"/"currentAutomationPct" (the user's own answers). If none of these fields are present in the context above for a given KPI, use qualitative language (e.g. "meaningful reduction in manual hours") instead of a specific invented number.${locale === 'id' ? `
+GROUNDING RULES (do not violate): every KPI "target" value must trace back to a field that is actually present in the DIAGNOSTIC RESULTS or BLUEPRINT DATA above — do not invent a number. Prefer these pre-computed fields verbatim, never recompute or approximate them: "calculations.totalAnnualSavingsLocal", "calculations.paybackMonths"/"netPaybackMonths", "calculations.horizonROIPercent"/"netHorizonROIPercent" (an ROI over "calculations.roiHorizonYears" years — always name that window, never assume three), "calculations.hoursReclaimedPerYear", and "quantitative.targetAutomationPct"/"currentAutomationPct" (the user's own answers). Write the VALUE of the field, formatted for a business reader (e.g. "1,316 hours per year"), and NEVER the field name itself: text such as "calculations.hoursReclaimedPerYear" or "currentAutomationPct" must not appear anywhere in the output. Keep each "target" under 40 characters. If none of these fields are present in the context above for a given KPI, use qualitative language (e.g. "meaningful reduction in manual hours") instead of a specific invented number.${locale === 'id' ? `
 
 LANGUAGE: Write every freeform narrative/text field VALUE in formal Bahasa Indonesia (business register) — this includes "title", "phases[].name", "phases[].timeframe", "phases[].description", "phases[].milestones[].title/description", and "phases[].kpis[].label/target". Do NOT translate the fixed "id" slug fields ("phases[].id", "milestones[].id", "kpis[].id") — keep those exactly as specified in the schema. Currency figures and dollar amounts stay as-is (do not convert currency).` : ''}`;
 }
