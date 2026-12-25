@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractSandboxRefs } from './sandboxArtifacts'
+import { extractSandboxRefs, withoutSandboxRefs } from './sandboxArtifacts'
 
 describe('extractSandboxRefs', () => {
   it('returns empty when no sandbox URLs appear', () => {
@@ -18,5 +18,17 @@ describe('extractSandboxRefs', () => {
     expect(extractSandboxRefs(`Command finished: ${t1}`)).toEqual([
       { thumbnailUrl: t1, artifactUrl: undefined },
     ])
+  })
+})
+
+describe('withoutSandboxRefs', () => {
+  it('drops the links and hides server paths', () => {
+    const file = `/home/x/.data/agents/leads_qualifier/workspace/uploads/${'a'.repeat(64)}.pdf`
+    const link = '/api/v1/sandbox/artifacts/22222222-2222-2222-2222-222222222222'
+    expect(withoutSandboxRefs(`Saved as \`${file}\`.\n\n${link}`)).toBe('Saved as `document.pdf`.')
+  })
+
+  it('leaves other paths and text alone', () => {
+    expect(withoutSandboxRefs('See /docs/uploads/guide.pdf')).toBe('See /docs/uploads/guide.pdf')
   })
 })

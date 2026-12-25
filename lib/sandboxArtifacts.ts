@@ -24,3 +24,16 @@ export function extractSandboxRefs(content: string): SandboxRef[] {
   }
   return refs
 }
+
+/** Where the server keeps a file an agent made. Means nothing to the reader. */
+const SERVER_FILE_RE =
+  /(?:\/[^\s"'`()[\]]+)?\/agents\/[\w-]+\/workspace\/uploads\/[0-9a-f]{64}\.([a-z0-9]+)/gi
+
+/** Message text without the links and server paths that the file card replaces. */
+export function withoutSandboxRefs(content: string): string {
+  return content
+    .replace(THUMB_RE, '')
+    .replace(ARTIFACT_RE, '')
+    .replace(SERVER_FILE_RE, (_, ext: string) => (ext.toLowerCase() === 'pdf' ? 'document.pdf' : `image.${ext}`))
+    .trim()
+}
