@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic'
 import MessageActions from './chat/MessageActions'
 import ApprovalCard from './chat/ApprovalCard'
 import SandboxArtifactCard from './chat/SandboxArtifactCard'
+import { withoutSandboxRefs } from '@/lib/sandboxArtifacts'
 import { RoutingSuggestBanner } from './chat/RoutingSuggestBanner'
 import { AttachmentCard } from '@/components/AttachmentCard'
 import type { Attachment } from '@/components/UploadMenu'
@@ -447,7 +448,7 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
                     remarkPlugins={[remarkGfm]}
                     components={markdownComponents}
                   >
-                    {normalizedContent.replace(/\/api\/v1\/sandbox\/(?:thumbnails|artifacts)\/[0-9a-fA-F-]{36}/g, '').trim()}
+                    {withoutSandboxRefs(normalizedContent)}
                   </ReactMarkdown>
                   {/* Streaming cursor — brand color blinking bar */}
                   {isStreaming && (
