@@ -1,10 +1,10 @@
 'use client'
-import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { isRoomThread } from '@/lib/agentThreads'
 import { getSessionId, clearSession, generateSessionId, saveSession, getRoomSessionId, saveRoomSessionId, getLastAgent, saveLastAgent } from '@/lib/session'
 import { streamConsoleResponse, typewriterStream } from '@/lib/streaming'
-import { saveSessionMessages, loadSessionMessages, listSessions, getSession, deleteSession, ChatStorageError } from '@/lib/chatPersistence'
-import { fetchRemoteConversations, pushConversationUpsert, pushConversationDelete } from '@/lib/consoleSync'
+import { saveSessionMessages, loadSessionMessages, listSessions, getSession, deleteSession, mergeMessages, patchSession, ChatStorageError } from '@/lib/chatPersistence'
+import { pushConversation, pushConversationDelete, syncConversations, type SyncHandlers } from '@/lib/consoleSync'
 import { normalizeAssistantText } from '@/lib/normalizeAssistantText'
 import { parseLLMResponse } from '@/lib/parseLLMResponse'
 import { buildUserContextState, formatUserContextForAI } from "@/lib/userContextState"
@@ -108,14 +108,12 @@ interface UseChatParams {
  * surrounding try/catch and takes the whole page down ("This page couldn't load").
  * A full localStorage must never do that: the chat keeps working, only history is skipped.
  */
-function safeSaveSession(...args: Parameters<typeof saveSessionMessages>): boolean {
+function safeSaveSession(sessionId: string, messages: Message[], agentType: string | null, sync: SyncHandlers): boolean {
   try {
-    const saved = saveSessionMessages(...args)
+    const saved = saveSessionMessages(sessionId, messages, agentType)
     if (saved) {
-      const persisted = getSession(args[0])
-      if (persisted && persisted.messages.length > 0) {
-        void pushConversationUpsert(persisted)
-      }
+      patchSession(sessionId, { dirty: true })
+      void pushConversation(sessionId, sync)
     }
     return saved
   } catch (e) {
@@ -236,11 +234,30 @@ export function useChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Cross-device sync (Web <-> iOS): pull remote threads from Postgres on mount
-  // and whenever the app/tab returns to foreground, merge newer/missing threads
-  // into localStorage, and backfill local-only threads.
+  // What a sync does to the screen. Stable: it only touches refs and state setters.
+  const syncHandlers = useMemo<SyncHandlers>(() => ({
+    onChanged: (sessionId) => {
+      setSessions(listSessions())
+      if (currentSessionIdRef.current !== sessionId) return
+      const stored = loadSessionMessages(sessionId) as Message[]
+      // A reply that is still arriving is only on screen, not in the stored thread.
+      setMessages(prev => mergeMessages(stored, prev, 'other'))
+    },
+    onRemoved: (sessionId) => {
+      setSessions(listSessions())
+      if (currentSessionIdRef.current !== sessionId) return
+      clearSession()
+      const sid = generateSessionId()
+      saveSession(sid)
+      setCurrentSessionId(sid)
+      setMessages([])
+    },
+    isBusy: (sessionId) => streamingSessionRef.current === sessionId,
+  }), [])
+
+  // Cross-device sync (Web <-> iOS): on mount and whenever the app/tab returns to
+  // the foreground. The rules are in lib/consoleSync.
   useEffect(() => {
-    let cancelled = false
     let inFlight = false
     let lastSyncAt = 0
 
@@ -250,36 +267,7 @@ export function useChat({
       inFlight = true
       lastSyncAt = now
       try {
-        const remote = await fetchRemoteConversations()
-        if (cancelled || (remote.length === 0 && listSessions().length === 0)) return
-        const localList = listSessions()
-        const localById = new Map(localList.map(s => [s.id, s]))
-        const remoteIds = new Set(remote.map(r => r.id))
-        let changed = false
-
-        for (const rs of remote) {
-          const ls = localById.get(rs.id)
-          const remoteNewer = !ls || rs.updatedAt > ls.updatedAt || rs.messages.length > ls.messages.length
-          if (remoteNewer && rs.messages.length > 0) {
-            try {
-              saveSessionMessages(rs.id, rs.messages, rs.agentType)
-              changed = true
-              if (currentSessionIdRef.current === rs.id) {
-                setMessages(rs.messages as Message[])
-              }
-            } catch { /* ignore storage full */ }
-          }
-        }
-
-        for (const ls of localList) {
-          if (!remoteIds.has(ls.id) && ls.messages.length > 0) {
-            void pushConversationUpsert(ls)
-          }
-        }
-
-        if (changed && !cancelled) {
-          setSessions(listSessions())
-        }
+        await syncConversations(syncHandlers)
       } finally {
         inFlight = false
       }
@@ -294,11 +282,10 @@ export function useChat({
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', onFocus)
     return () => {
-      cancelled = true
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onFocus)
     }
-  }, [])
+  }, [syncHandlers])
 
   // Remember the selected agent (after the restore above has read it).
   useEffect(() => {
@@ -442,7 +429,7 @@ export function useChat({
                 const updated = prev.map(m =>
                   m.id === assistantId ? { ...m, content: finalContent, isStreaming: false, statusText: undefined, ...(m.startedAt ? { endedAt: Date.now(), activity: closeSteps(m.activity ?? [], Date.now()) } : {}), pendingApproval } : m
                 )
-                safeSaveSession(sentSessionId, updated, sentAgentTarget)
+                safeSaveSession(sentSessionId, updated, sentAgentTarget, syncHandlers)
                 setSessions(listSessions())
                 return updated
               })
@@ -452,7 +439,7 @@ export function useChat({
               const finalList = sentMessagesSnapshot.map(m =>
                 m.id === assistantId ? { ...m, content: finalContent, isStreaming: false, statusText: undefined, ...(m.startedAt ? { endedAt: Date.now(), activity: closeSteps(m.activity ?? [], Date.now()) } : {}), pendingApproval } : m
               )
-              safeSaveSession(sentSessionId, finalList, sentAgentTarget)
+              safeSaveSession(sentSessionId, finalList, sentAgentTarget, syncHandlers)
               setSessions(listSessions())
             }
           } catch (e) {
@@ -533,7 +520,7 @@ export function useChat({
                   ? { ...m, content: finalContent, isStreaming: false }
                   : m
               )
-              safeSaveSession(sentSessionId, updated, sentAgentTarget)
+              safeSaveSession(sentSessionId, updated, sentAgentTarget, syncHandlers)
               setSessions(listSessions())
               return updated
             })
@@ -541,7 +528,7 @@ export function useChat({
             const finalList = sentMessagesSnapshot.map(m =>
               m.id === assistantId ? { ...m, content: finalContent, isStreaming: false } : m
             )
-            safeSaveSession(sentSessionId, finalList, sentAgentTarget)
+            safeSaveSession(sentSessionId, finalList, sentAgentTarget, syncHandlers)
             setSessions(listSessions())
           }
         } catch (e) {
@@ -551,7 +538,7 @@ export function useChat({
         }
       }
     }
-  }, [currentSessionId, agentTarget, addToast, processEvent, triggerClassification, clearAttachments, replyTo])
+  }, [currentSessionId, agentTarget, addToast, processEvent, triggerClassification, clearAttachments, replyTo, syncHandlers])
 
   // Room mode (Mission Control chat room): LobeHub-style group orchestration
   // in "sequential" mode. Mentioned agents answer one after another in
@@ -819,13 +806,13 @@ export function useChat({
       if (currentSessionIdRef.current === sentSessionId) {
         setMessages(prev => {
           const updated = inArrivalOrder(applyRoomResults(prev))
-          safeSaveSession(sentSessionId, updated, agentTarget)
+          safeSaveSession(sentSessionId, updated, agentTarget, syncHandlers)
           setSessions(listSessions())
           return updated
         })
       } else {
         const finalList = inArrivalOrder(applyRoomResults([...baseMessages, userMsg, ...placeholders]))
-        safeSaveSession(sentSessionId, finalList, agentTarget)
+        safeSaveSession(sentSessionId, finalList, agentTarget, syncHandlers)
         setSessions(listSessions())
       }
     } catch (e) {
@@ -842,7 +829,7 @@ export function useChat({
       // Room turns can park approvals too — same rail wake-up as direct turns.
       notifyApprovalsChanged()
     }
-  }, [currentSessionId, agentTarget, handleSend, addToast, clearAttachments, replyTo])
+  }, [currentSessionId, agentTarget, handleSend, addToast, clearAttachments, replyTo, syncHandlers])
 
   // Approval from the chat bubble itself (the card under the agent's message).
   // The conversational path still works — replying "Ya"/"Batal" is resolved
@@ -858,7 +845,7 @@ export function useChat({
     const patch = (fields: Partial<Message>, extra: Message[] = []) =>
       setMessages(prev => {
         const updated = [...prev.map(m => (m.id === messageId ? { ...m, ...fields } : m)), ...extra]
-        safeSaveSession(sessionId, updated, agent)
+        safeSaveSession(sessionId, updated, agent, syncHandlers)
         return updated
       })
     patch({ approvalBusy: true, approvalError: null })
@@ -880,7 +867,7 @@ export function useChat({
           : "Couldn't send your decision. Try again.",
       })
     }
-  }, [messages, agentTarget])
+  }, [messages, agentTarget, syncHandlers])
 
   const inRoom = roomSessionId !== null && currentSessionId === roomSessionId
 

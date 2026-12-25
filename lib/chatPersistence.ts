@@ -9,7 +9,7 @@
  * device gets its own empty store instead of the previous account's
  * threads. Pre-namespace threads are claimed once, on first access.
  */
-import { claimLegacyKey } from './userScopedStorage'
+import { claimLegacyKey, scopedKey } from './userScopedStorage'
 
 // Local Message type to avoid circular imports with console page
 export interface Message {
@@ -31,6 +31,10 @@ export interface PersistedSession {
   updatedAt: number       // Unix timestamp of last message
   /** Prebuilt-agent type this thread belongs to; null = Aivory Console (Generalist). */
   agentType: string | null
+  /** Server version this copy is based on; absent = never synced (see lib/consoleSync). */
+  syncedAt?: number
+  /** Holds changes the server doesn't have yet. */
+  dirty?: boolean
 }
 
 export class ChatStorageError extends Error {
@@ -41,6 +45,7 @@ export class ChatStorageError extends Error {
 }
 
 const SESSIONS_KEY_BASE = "aivory_chat_sessions"
+const PENDING_DELETES_KEY_BASE = "aivory_chat_pending_deletes"
 
 /**
  * Load all persisted sessions from localStorage.
@@ -103,10 +108,39 @@ function persistSessions(sessions: PersistedSession[]): boolean {
   }
 }
 
+const outcomeOf = (m: Message) => (m as { approvalOutcome?: unknown }).approvalOutcome
+
+/**
+ * All messages of both lists, in the order of `base`. Messages only `other` has go after
+ * what `base` ends with, except older ones, which keep their place.
+ */
+export function mergeMessages<M extends Message>(base: M[], other: M[], prefer: 'base' | 'other'): M[] {
+  const otherById = new Map(other.map((m) => [m.id, m]))
+  const baseIds = new Set(base.map((m) => m.id))
+  const result = base.map((m) => {
+    const o = otherById.get(m.id)
+    if (!o) return m
+    const [first, second] = prefer === 'other' ? [o, m] : [m, o]
+    // A decision made on either device stands.
+    return !outcomeOf(first) && outcomeOf(second) ? second : first
+  })
+  let lastShared = -1
+  other.forEach((m, i) => { if (baseIds.has(m.id)) lastShared = i })
+  let insertAt = 0
+  other.forEach((m, i) => {
+    if (baseIds.has(m.id)) insertAt = result.findIndex((r) => r.id === m.id) + 1
+    else if (i < lastShared) result.splice(insertAt++, 0, m)
+    else result.push(m)
+  })
+  return result
+}
+
 /**
  * Save messages for a given session ID.
  * Auto-generates title from first user message (max 50 chars).
  * Updates `updatedAt` timestamp.
+ * Finished messages already stored are never dropped: another device or tab may have
+ * added them while the caller's list was on screen.
  * `agentType` stamps which agent this thread belongs to — only applied the
  * first time a session is created; an existing session keeps the agent it
  * started with even if the caller's current agent selection has moved on.
@@ -124,7 +158,9 @@ export function saveSessionMessages(
     messages.find(m => m.role === "user")?.content.slice(0, 50) || "New chat"
 
   if (existing) {
-    existing.messages = messages
+    const given = new Set(messages.map(m => m.id))
+    const stored = existing.messages.filter(m => !m.isStreaming)
+    existing.messages = stored.some(m => !given.has(m.id)) ? mergeMessages(stored, messages, 'other') : messages
     existing.updatedAt = Date.now()
     if (existing.title === "New chat" && title !== "New chat") {
       existing.title = title
@@ -175,6 +211,39 @@ export function deleteSession(sessionId: string): void {
   const sessions = loadAllSessions()
   const filtered = sessions.filter(s => s.id !== sessionId)
   persistSessions(filtered)
+}
+
+/** Add a session, or replace the stored one with the same ID. */
+export function putSession(session: PersistedSession): void {
+  const sessions = loadAllSessions()
+  const at = sessions.findIndex(s => s.id === session.id)
+  if (at >= 0) sessions[at] = session
+  else sessions.unshift(session)
+  persistSessions(sessions)
+}
+
+/** Change some fields of a stored session. No-op if it isn't stored. */
+export function patchSession(sessionId: string, fields: Partial<PersistedSession>): void {
+  const session = getSession(sessionId)
+  if (session) putSession({ ...session, ...fields })
+}
+
+/** Threads deleted here that the server has not confirmed yet. */
+export function pendingDeletes(): string[] {
+  try {
+    const ids = JSON.parse(localStorage.getItem(scopedKey(PENDING_DELETES_KEY_BASE)) ?? "[]")
+    return Array.isArray(ids) ? ids : []
+  } catch {
+    return []
+  }
+}
+
+export function addPendingDelete(sessionId: string): void {
+  localStorage.setItem(scopedKey(PENDING_DELETES_KEY_BASE), JSON.stringify([...new Set([...pendingDeletes(), sessionId])]))
+}
+
+export function removePendingDelete(sessionId: string): void {
+  localStorage.setItem(scopedKey(PENDING_DELETES_KEY_BASE), JSON.stringify(pendingDeletes().filter(id => id !== sessionId)))
 }
 
 /**
