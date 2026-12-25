@@ -82,7 +82,7 @@ export const TIER_DISPLAY_NAMES: Readonly<Record<SubscriptionTier, string>> = Ob
  */
 export const TIER_MONTHLY_PRICE_USD: Readonly<Record<string, number>> = Object.freeze({
   operational: 15,
-  business: 50,
+  business: 75,
 })
 
 /**
@@ -149,7 +149,7 @@ export const NO_PLAN_SEAT_LIMIT = 1
  */
 export const TIER_CREDIT_ALLOWANCE: Readonly<Record<SubscriptionTier, number>> = Object.freeze({
   operational: 1500,
-  business: 6500,
+  business: 7500,
   enterprise: 90000,
 })
 
