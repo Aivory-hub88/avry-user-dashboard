@@ -15,10 +15,10 @@ describe('planOffer', () => {
     expect(planOffer('operational', 'annual')).toMatchObject({ productId: 'operational_annual', price: 162, priceLabel: '$162/year', listPriceLabel: '$180', billingNote: 'Billed annually — $13.50/month' })
     expect(planOffer('business', 'annual')).toMatchObject({
       productId: 'business_annual',
-      price: 540,
-      priceLabel: '$540/year',
-      listPriceLabel: '$600',
-      billingNote: 'Billed annually — $45/month',
+      price: 810,
+      priceLabel: '$810/year',
+      listPriceLabel: '$900',
+      billingNote: 'Billed annually — $67.50/month',
     })
   })
 
