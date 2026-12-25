@@ -464,7 +464,7 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
               {approval && <ApprovalCard {...approval} />}
             </div>
           </div>
-          <MessageActions role="ai" content={content} onRegenerate={onRegenerate} onReply={onReply} />
+          <MessageActions role="ai" content={withoutSandboxRefs(content)} onRegenerate={onRegenerate} onReply={onReply} />
         </div>
         {/* Intent routing banner - sits below the message full-width */}
         {pendingRoute && (
