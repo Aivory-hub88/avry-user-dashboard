@@ -25,15 +25,23 @@ export function extractSandboxRefs(content: string): SandboxRef[] {
   return refs
 }
 
-/** Where the server keeps a file an agent made. Means nothing to the reader. */
-const SERVER_FILE_RE =
-  /(?:\/[^\s"'`()[\]]+)?\/agents\/[\w-]+\/workspace\/uploads\/[0-9a-f]{64}\.([a-z0-9]+)/gi
+/**
+ * Replace the internal name of a file an agent made ("uploads/<sha256>.pdf", with or
+ * without its server path) by a plain one. Web addresses are left alone.
+ */
+export function plainFileNames(text: string): string {
+  return text.replace(/[^\s"'`()[\]<>*]+/g, (word) => {
+    const m = /(?:^|[/:])[0-9a-f]{64}\.([a-z0-9]{1,5})([.,;:!?]*)$/i.exec(word)
+    if (!m || word.includes('://')) return word
+    const labelEnd = word.lastIndexOf(':', m.index) + 1
+    const before = word.slice(labelEnd, m.index + 1)
+    if (before.includes('/') && !/(?:^|\/)uploads\/$/i.test(before)) return word
+    const ext = m[1].toLowerCase()
+    return `${word.slice(0, labelEnd)}${/^(png|jpe?g|webp|gif)$/.test(ext) ? 'image' : 'document'}.${ext}${m[2]}`
+  })
+}
 
-/** Message text without the links and server paths that the file card replaces. */
+/** Message text without the links that the file card replaces, and with plain file names. */
 export function withoutSandboxRefs(content: string): string {
-  return content
-    .replace(THUMB_RE, '')
-    .replace(ARTIFACT_RE, '')
-    .replace(SERVER_FILE_RE, (_, ext: string) => (ext.toLowerCase() === 'pdf' ? 'document.pdf' : `image.${ext}`))
-    .trim()
+  return plainFileNames(content.replace(THUMB_RE, '').replace(ARTIFACT_RE, '')).trim()
 }

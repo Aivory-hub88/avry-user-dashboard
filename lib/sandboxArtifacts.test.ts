@@ -28,7 +28,33 @@ describe('withoutSandboxRefs', () => {
     expect(withoutSandboxRefs(`Saved as \`${file}\`.\n\n${link}`)).toBe('Saved as `document.pdf`.')
   })
 
-  it('leaves other paths and text alone', () => {
-    expect(withoutSandboxRefs('See /docs/uploads/guide.pdf')).toBe('See /docs/uploads/guide.pdf')
+  it('renames internal files however they are written', () => {
+    const id = '0a'.repeat(32)
+    const dir = '/home/x/.data/agents/leads_qualifier/workspace/uploads'
+    for (const [text, shown] of [
+      [`saved as a PDF at uploads/${id}.pdf.`, 'saved as a PDF at document.pdf.'],
+      [`./uploads/${id}.png, done`, 'image.png, done'],
+      [`**${id}.docx**`, '**document.docx**'],
+      [`File:${dir}/${id}.pdf`, 'File:document.pdf'],
+      [`[open](${dir}/${id}.PDF)`, '[open](document.pdf)'],
+      [`uploads/${id}.pdf and uploads/${id}.jpg`, 'document.pdf and image.jpg'],
+    ]) expect(withoutSandboxRefs(text)).toBe(shown)
+  })
+
+  it('leaves web addresses and other paths alone', () => {
+    const id = '0a'.repeat(32)
+    for (const text of [
+      'See /docs/uploads/guide.pdf',
+      `https://cdn.example.com/uploads/${id}.png`,
+      `http://host:8080/uploads/${id}.png`,
+      `/other/${id}.pdf`,
+      `sha256 ${id}`,
+    ]) expect(withoutSandboxRefs(text)).toBe(text)
+  })
+
+  it('stays fast on a long unbroken text', () => {
+    const start = performance.now()
+    withoutSandboxRefs('a0'.repeat(500_000))
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 })
