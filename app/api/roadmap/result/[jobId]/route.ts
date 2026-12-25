@@ -15,6 +15,7 @@
 import { NextRequest } from 'next/server'
 import { SERVICES } from '@/config/services'
 import { parseRoadmapContent, buildFallbackRoadmap } from '@/lib/roadmapGeneration'
+import { resolveRoadmapPlaceholders } from '@/lib/roadmapDiagnostics'
 import { requireFeatureBought } from '@/lib/featureUses'
 import { bridgeCallerHeadersFor } from '@/lib/bridgeCaller'
 
@@ -77,7 +78,8 @@ export async function GET(
 
   if (content) {
     try {
-      const roadmap = parseRoadmapContent(content, source, blueprintId, locale)
+      const roadmap = resolveRoadmapPlaceholders(
+        parseRoadmapContent(content, source, blueprintId, locale), diagnosticContext, locale)
       return Response.json({ jobStatus: 'completed', success: true, roadmap })
     } catch (parseErr) {
       console.error('[roadmap/result] content unusable, using flagged fallback:', parseErr)

@@ -82,8 +82,11 @@ export async function GET(
   if ('response' in auth) return auth.response
 
   try {
-    const result = await query(`SELECT data FROM ${table} WHERE user_id = $1`, [auth.user.user_id])
-    return NextResponse.json(result.rows[0]?.data ?? null)
+    const result = await query(`SELECT data, updated_at FROM ${table} WHERE user_id = $1`, [auth.user.user_id])
+    const row = result.rows[0]
+    // Lets the client tell whether its own unsaved copy is newer (lib/reportStorage.ts).
+    const headers = row?.updated_at ? { 'x-updated-at': new Date(row.updated_at).toISOString() } : undefined
+    return NextResponse.json(row?.data ?? null, { headers })
   } catch (err) {
     console.error(`[api/storage/${entity}] GET failed:`, err)
     return NextResponse.json({ error: 'Storage unavailable' }, { status: 500 })
