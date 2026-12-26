@@ -43,7 +43,8 @@ export interface ConsentCopy {
   loading: string
 }
 
-export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
+/** Version .4, shown while the process engine is off. People agreed to these exact words: do not edit them. */
+const CURRENT_COPY: Record<ConsentLocale, ConsentCopy> = {
   en: {
     title: 'Before we start',
     lead: 'The Deep Diagnostic reads only what you give it. It does not connect to your email, chats, accounts or files.',
@@ -51,10 +52,8 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       { icon: 'read', heading: 'Only what you share', body: 'Your answers, plus a website or a document if you add them. Both are optional.' },
       {
         icon: 'send',
-        heading: PROCESS_MATCHING ? 'Read by an AI provider' : 'Written up by an AI provider',
-        body: PROCESS_MATCHING
-          ? 'Sent to OpenRouter to recognise which processes you describe and to write the narrative, possibly outside Indonesia. Your score and figures come from fixed rules, not the AI.'
-          : 'Sent to OpenRouter to write the narrative, possibly outside Indonesia. Your score comes from fixed rules, not the AI.',
+        heading: 'Written up by an AI provider',
+        body: 'Sent to OpenRouter to write the narrative, possibly outside Indonesia. Your score comes from fixed rules, not the AI.',
       },
       { icon: 'keep', heading: 'Yours to delete', body: 'Saved to your account until you delete it yourself in Settings, under Account. You can also write to hello@aivory.uk.' },
     ],
@@ -66,9 +65,7 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       },
       {
         heading: 'Who processes it',
-        body: PROCESS_MATCHING
-          ? 'Aivory runs the analysis and sends your answers, a short profile of your website and an excerpt of your document to an AI model provider (OpenRouter). The AI has two tasks: recognising which business processes you describe, and writing the narrative. That provider may process data outside Indonesia. Your score, hours and savings are calculated by fixed rules in Aivory, not by the AI.'
-          : 'Aivory runs the analysis and sends your answers, a short profile of your website and an excerpt of your document to an AI model provider (OpenRouter) to write the narrative. That provider may process data outside Indonesia. Your score is calculated by fixed rules in Aivory, not by the AI.',
+        body: 'Aivory runs the analysis and sends your answers, a short profile of your website and an excerpt of your document to an AI model provider (OpenRouter) to write the narrative. That provider may process data outside Indonesia. Your score is calculated by fixed rules in Aivory, not by the AI.',
       },
       {
         heading: 'How long it stays',
@@ -99,10 +96,8 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       { icon: 'read', heading: 'Hanya yang Anda bagikan', body: 'Jawaban Anda, ditambah website atau dokumen bila Anda menambahkannya. Keduanya opsional.' },
       {
         icon: 'send',
-        heading: PROCESS_MATCHING ? 'Dibaca penyedia AI' : 'Narasi ditulis penyedia AI',
-        body: PROCESS_MATCHING
-          ? 'Dikirim ke OpenRouter untuk mengenali proses yang Anda ceritakan dan menulis narasi, mungkin di luar Indonesia. Skor dan angka Anda berasal dari aturan tetap, bukan AI.'
-          : 'Dikirim ke OpenRouter untuk menulis narasi, mungkin di luar Indonesia. Skor Anda berasal dari aturan tetap, bukan AI.',
+        heading: 'Narasi ditulis penyedia AI',
+        body: 'Dikirim ke OpenRouter untuk menulis narasi, mungkin di luar Indonesia. Skor Anda berasal dari aturan tetap, bukan AI.',
       },
       { icon: 'keep', heading: 'Anda yang menentukan', body: 'Disimpan di akun Anda sampai Anda hapus sendiri di Settings, tab Account. Anda juga bisa menulis ke hello@aivory.uk.' },
     ],
@@ -114,9 +109,7 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       },
       {
         heading: 'Siapa yang memprosesnya',
-        body: PROCESS_MATCHING
-          ? 'Aivory menjalankan analisis dan mengirim jawaban Anda, profil singkat website, serta kutipan dokumen ke penyedia model AI (OpenRouter). Tugas AI ada dua: mengenali proses bisnis yang Anda ceritakan, dan menulis narasinya. Penyedia itu dapat memproses data di luar Indonesia. Skor, jam, dan penghematan Anda dihitung dengan aturan tetap di Aivory, bukan oleh AI.'
-          : 'Aivory menjalankan analisis dan mengirim jawaban Anda, profil singkat website, serta kutipan dokumen ke penyedia model AI (OpenRouter) untuk menulis narasinya. Penyedia itu dapat memproses data di luar Indonesia. Skor Anda dihitung dengan aturan tetap di Aivory, bukan oleh AI.',
+        body: 'Aivory menjalankan analisis dan mengirim jawaban Anda, profil singkat website, serta kutipan dokumen ke penyedia model AI (OpenRouter) untuk menulis narasinya. Penyedia itu dapat memproses data di luar Indonesia. Skor Anda dihitung dengan aturan tetap di Aivory, bukan oleh AI.',
       },
       {
         heading: 'Berapa lama disimpan',
@@ -141,3 +134,63 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
     loading: 'Memuat…',
   },
 }
+
+/**
+ * Version .5, for when the process engine runs. Short and plain on purpose: business owners read this, not lawyers.
+ * The screen speaks of Aether, the product name. Aether and Aivory are one: never word them as two
+ * parties. The details keep one line on third-party cloud services, possibly abroad: that is part of what people agree to.
+ */
+const PROCESS_COPY: Record<ConsentLocale, ConsentCopy> = {
+  en: {
+    ...CURRENT_COPY.en,
+    lead: 'We only use what you give us here. Your email, chats and accounts are not connected.',
+    highlights: [
+      { icon: 'read', heading: 'You choose what to share', body: 'Your answers. A website or a document is optional.' },
+      { icon: 'send', heading: 'Aether writes your report', body: 'Aether reads your answers, spots the work that takes up your time, and calculates your score and possible savings.' },
+      { icon: 'keep', heading: 'Delete it any time', body: 'Your results stay in your account until you delete them in Settings.' },
+    ],
+    detailsLabel: 'More details',
+    items: [
+      {
+        heading: 'What we use',
+        body: 'Your answers and, if you add them, the public pages of your website and the text of one document. We do not keep the file. Please leave out other people\'s personal data, such as payroll or customer lists.',
+      },
+      {
+        heading: 'What Aether does',
+        body: 'Aether reads your answers, a short profile of your website and part of your document, recognises the work you describe and writes the text of your report. Part of this runs on third-party cloud services, possibly outside Indonesia.',
+      },
+      {
+        heading: 'Your data stays yours',
+        body: 'You can delete your results or withdraw your agreement in Settings, under Account. Questions? Write to hello@aivory.uk.',
+      },
+    ],
+    legal: 'By continuing, you agree that Aivory uses your information as described here.',
+  },
+  id: {
+    ...CURRENT_COPY.id,
+    lead: 'Kami hanya memakai apa yang Anda isi di sini. Email, chat, dan akun Anda tidak terhubung.',
+    highlights: [
+      { icon: 'read', heading: 'Anda yang memilih', body: 'Cukup jawaban Anda. Website dan dokumen boleh dilewati.' },
+      { icon: 'send', heading: 'Aether menyusun laporan Anda', body: 'Aether membaca jawaban Anda, mengenali pekerjaan yang menyita waktu, lalu menghitung skor dan potensi penghematannya.' },
+      { icon: 'keep', heading: 'Bisa dihapus kapan saja', body: 'Hasilnya tersimpan di akun Anda sampai Anda menghapusnya di Settings.' },
+    ],
+    detailsLabel: 'Selengkapnya',
+    items: [
+      {
+        heading: 'Yang kami pakai',
+        body: 'Jawaban Anda dan, kalau Anda menambahkannya, halaman publik website serta teks satu dokumen. Filenya tidak kami simpan. Jangan sertakan data pribadi orang lain, misalnya daftar gaji atau daftar pelanggan.',
+      },
+      {
+        heading: 'Yang dilakukan Aether',
+        body: 'Aether membaca jawaban Anda, profil singkat website, dan sebagian isi dokumen, lalu mengenali pekerjaan yang Anda ceritakan dan menulis isi laporan. Sebagian prosesnya memakai layanan cloud pihak lain, mungkin di luar Indonesia.',
+      },
+      {
+        heading: 'Data tetap milik Anda',
+        body: 'Anda bisa menghapus hasil atau mencabut persetujuan di Settings, tab Account. Ada pertanyaan? Tulis ke hello@aivory.uk.',
+      },
+    ],
+    legal: 'Dengan melanjutkan, Anda setuju Aivory memakai informasi Anda seperti dijelaskan di sini.',
+  },
+}
+
+export const CONSENT_COPY = PROCESS_MATCHING ? PROCESS_COPY : CURRENT_COPY
