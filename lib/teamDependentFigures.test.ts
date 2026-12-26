@@ -37,6 +37,7 @@ describe('withoutTeamDependentFigures', () => {
     expect(compact.calculations.paybackMonths).toBeUndefined()
     expect(compactDiagnosticForBlueprint(base).calculations).toMatchObject({ totalAnnualSavingsLocal: 18_450_672, paybackMonths: 15 })
     expect(deriveEstimatedRoiMonths(base)).toBe(15)
-    expect(deriveEstimatedRoiMonths(withTeam)).not.toBe(15)
+    expect(deriveEstimatedRoiMonths(withTeam)).toBeNull()
+    expect(deriveEstimatedRoiMonths({})).toBeNull()
   })
 })
