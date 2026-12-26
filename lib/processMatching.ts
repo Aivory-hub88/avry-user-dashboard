@@ -5,7 +5,7 @@
  * anywhere. `validateMatches` is the gate every match goes through whoever produced it: the process must exist and the
  * quote must really be in the answers. Hours are always read here, by code, from the client's own text.
  */
-import { hoursLabel, readWeeklyHours, splitHourEntries } from '@/lib/weeklyHours'
+import { hoursLabel, parseHoursLine, readWeeklyHours, splitHourEntries } from '@/lib/weeklyHours'
 import { PROCESS_LIBRARY, isProcessId, type ProcessId, type ProcessTemplate } from '@/lib/processLibrary'
 
 export type MatchSource = 'pain_points' | 'manual_processes'
@@ -130,6 +130,25 @@ function assignHours(answer: unknown, found: DetectedProcess[]): void {
   }
 }
 
+/**
+ * Hours typed next to a problem go to the process quoted from that very problem, whatever a matcher suggested.
+ * Two problems about the same process add up. Hours of a problem without a process are left out.
+ */
+function assignHourLines(lines: { label: string; hours: number }[], found: DetectedProcess[]): void {
+  for (const p of found) p.statedHours = null
+  const quotes = (p: DetectedProcess) => p.evidence.filter((e) => e.source === 'pain_points').map((e) => normalize(e.quote))
+  const wider: typeof lines = []
+  for (const line of lines) {
+    const label = normalize(line.label)
+    const fits = found.filter((p) => quotes(p).some((q) => label.includes(q)))
+    const p = fits.find((x) => x.statedHours === null) ?? fits[0]
+    if (p) p.statedHours = (p.statedHours ?? 0) + line.hours
+    // Several problems on one line: the quote is the whole line, so the wording has to decide.
+    else if (found.some((x) => quotes(x).some((q) => q.includes(label)))) wider.push(line)
+  }
+  if (wider.length > 0) assignHours(wider.map((l) => `${l.label}: ${l.hours} hours/week`).join('\n'), found)
+}
+
 /** Turn validated matches into one entry per process, in the order the client raised them. */
 export function detectProcesses(matches: ProcessMatch[], answers: MatchAnswers): MatchResult {
   const pains = splitItems(answers.pain_points)
@@ -146,7 +165,9 @@ export function detectProcesses(matches: ProcessMatch[], answers: MatchAnswers):
     byId.set(m.processId, entry)
   }
   const processes = [...byId.values()].sort((a, b) => (a.painIndex ?? 99) - (b.painIndex ?? 99))
-  if (processes.every((p) => p.statedHours === null)) assignHours(answers.pain_point_hours, processes)
+  const lines = splitHourEntries(text(answers.pain_point_hours)).map(parseHoursLine)
+  if (lines.length > 0 && lines.every((l) => l !== null)) assignHourLines(lines, processes)
+  else if (processes.every((p) => p.statedHours === null)) assignHours(answers.pain_point_hours, processes)
   const covered = new Set(matches.filter((m) => m.source === 'pain_points').map((m) => normalize(m.quote)))
   const unmapped = pains.filter((p) => {
     const n = normalize(p)

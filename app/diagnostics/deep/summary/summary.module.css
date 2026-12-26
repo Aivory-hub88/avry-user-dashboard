@@ -53,7 +53,7 @@
 .qaList { display: flex; flex-direction: column; padding-bottom: 8px; }
 .qaItem { composes: row from '../../../../components/diagnostics/appleSurface.module.css'; }
 .questionLabel { composes: rowLabel from '../../../../components/diagnostics/appleSurface.module.css'; }
-.answerText { composes: rowValue from '../../../../components/diagnostics/appleSurface.module.css'; overflow-wrap: anywhere; }
+.answerText { composes: rowValue from '../../../../components/diagnostics/appleSurface.module.css'; overflow-wrap: anywhere; white-space: pre-line; }
 
 .errorBox {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
