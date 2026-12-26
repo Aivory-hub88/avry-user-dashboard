@@ -13,6 +13,7 @@
  */
 import { asset } from "@/lib/asset";
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 import { useRef, useState, useEffect, useCallback } from 'react'
 import ReactMarkdown from 'react-markdown'
@@ -288,14 +289,15 @@ function useFloatingPosition(wrapRef: React.RefObject<HTMLDivElement | null>, st
 /* ── Window dots: close (red) + minimize (yellow) ─────── */
 
 function WindowDots({ onClose, onMinimize }: { onClose: () => void; onMinimize?: () => void }) {
+  const t = useTranslations('aether')
   const base = 'group/dot relative w-3 h-3 rounded-full flex items-center justify-center transition-[filter] duration-150 hover:brightness-110'
   return (
     <div className="flex items-center gap-1.5 group/dots" onDoubleClick={e => e.stopPropagation()}>
       <button
         type="button"
         onClick={onClose}
-        title="Close"
-        aria-label="Close Aether"
+        title={t('close')}
+        aria-label={t('closeAether')}
         className={`${base} bg-[#ff5f57]`}
       >
         <svg width="7" height="7" viewBox="0 0 8 8" fill="none" stroke="rgba(0,0,0,0.6)" strokeWidth="1.4" strokeLinecap="round" className="opacity-0 group-hover/dots:opacity-100 transition-opacity">
@@ -306,8 +308,8 @@ function WindowDots({ onClose, onMinimize }: { onClose: () => void; onMinimize?:
         <button
           type="button"
           onClick={onMinimize}
-          title="Minimize"
-          aria-label="Minimize Aether"
+          title={t('minimize')}
+          aria-label={t('minimizeAether')}
           className={`${base} bg-[#febc2e]`}
         >
           <svg width="7" height="7" viewBox="0 0 8 8" fill="none" stroke="rgba(0,0,0,0.6)" strokeWidth="1.4" strokeLinecap="round" className="opacity-0 group-hover/dots:opacity-100 transition-opacity">
@@ -332,6 +334,7 @@ function CopilotChip({
   onClose: () => void
   onResetPosition: () => void
 }) {
+  const t = useTranslations('aether')
   return (
     <div
       className={`flex items-center gap-3 pl-3.5 pr-2 h-11 rounded-full border border-white/[0.1] select-none touch-none ${dragging ? 'cursor-grabbing shadow-[0_18px_44px_rgba(0,0,0,0.55)]' : 'cursor-grab shadow-xl'} transition-shadow duration-150`}
@@ -343,21 +346,21 @@ function CopilotChip({
         if (!wasDragged()) onRestore()
       }}
       role="group"
-      aria-label="Aivory Aether (minimized)"
-      title="Drag to move · click to open"
+      aria-label={t('minimized')}
+      title={t('chipHint')}
     >
       <WindowDots onClose={onClose} />
       <AetherLogo className="h-[13px] w-auto shrink-0" />
       <span className="w-px h-4 bg-white/10 shrink-0" aria-hidden="true" />
       <span className="flex items-center gap-2 min-w-0 flex-1 text-[12px] text-[#c9c9cf] truncate" aria-live="polite">
         <StatusDot status={status} />
-        <span className="truncate">{status.text}</span>
+        <span className="truncate">{t(`status.${status.key}`)}</span>
       </span>
       <button
         type="button"
         onClick={onRestore}
-        title="Open"
-        aria-label="Open Aether"
+        title={t('open')}
+        aria-label={t('openAether')}
         className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-white/55 hover:text-white hover:bg-white/10 transition-colors"
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -371,16 +374,18 @@ function CopilotChip({
 /* ── Collapsed pill ───────────────────────────────────── */
 
 function CopilotBarCollapsed({ onClick, status }: { onClick: () => void; status: AetherStatus }) {
+  const t = useTranslations('aether')
+  const active = status.busy || status.ready
   return (
     <button
       className="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-3 border border-white/10 text-[#f7f7f7] text-[13px] font-medium cursor-pointer shadow-lg hover:border-zinc-600 hover:shadow-xl transition-all duration-150 select-none"
       onClick={onClick}
-      aria-label={status.busy || status.ready ? `Open Aivory Aether — ${status.text}` : 'Open Aivory Aether'}
-      title={status.busy || status.ready ? status.text : undefined}
+      aria-label={active ? t('openWithStatus', { status: t(`status.${status.key}`) }) : t('openAether')}
+      title={active ? t(`status.${status.key}`) : undefined}
     >
       <AetherLogo className="h-[13px] w-auto" />
       <StatusDot status={status} />
-      <span className="text-[11px] text-[#a1a1aa] ml-1">/ or &#8984;K</span>
+      <span className="text-[11px] text-[#a1a1aa] ml-1">{t('shortcut')}</span>
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#a1a1aa] ml-0.5">
         <polyline points="6 9 12 15 18 9"/>
       </svg>
@@ -425,6 +430,7 @@ function CopilotPanelExpanded({
   onSendMessage, onEditMessage, onDeleteMessage, onApplyWorkflow, onClear,
   canvasTarget, canvasName, getChangePreview, isDeployed,
 }: CopilotPanelExpandedProps) {
+  const t = useTranslations('aether')
   const [input, setInput] = useState('')
   const [attachedFiles, setAttachedFiles] = useState<File[]>([])
   const [panelHeight, setPanelHeight] = useState(360)
@@ -522,7 +528,7 @@ function CopilotPanelExpanded({
         className={`flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08] shrink-0 select-none touch-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         onPointerDown={onDragStart}
         onDoubleClick={e => { if (!(e.target as HTMLElement).closest('button')) onResetPosition() }}
-        title="Drag to move · double-click to reset"
+        title={t('dragHint')}
       >
         <div className="flex items-center gap-3">
           <WindowDots onClose={onClose} onMinimize={onMinimize} />
@@ -530,13 +536,13 @@ function CopilotPanelExpanded({
           {/* Active stage badge */}
           {stageBadge && (
             <span className="text-[10px] text-[#a1a1aa] font-light animate-pulse">
-              {stageBadge}
+              {t(`status.${stageBadge}`)}
             </span>
           )}
           {/* isTesting indicator — shown during SANDBOX_TESTING / FIXING */}
           {isTesting && !stageBadge && (
             <span className="text-[10px] text-amber-400 font-light animate-pulse">
-              Testing workflow...
+              {t('testing')}
             </span>
           )}
         </div>
@@ -544,8 +550,8 @@ function CopilotPanelExpanded({
           <button
             className="text-white/40 hover:text-white/80 p-1 rounded-md transition-colors"
             onClick={onClear}
-            title="Clear conversation"
-            aria-label="Clear conversation"
+            title={t('clear')}
+            aria-label={t('clear')}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="3 6 5 6 21 6"/>
@@ -561,7 +567,7 @@ function CopilotPanelExpanded({
       {!hasMessages ? (
         <div className="flex items-center justify-center px-6 py-8 min-h-[96px]" style={{ height: `${panelHeight}px` }}>
           <p className="text-[22px] font-normal text-[#f7f7f7] text-center tracking-tight">
-            What do you want to automate?
+            {t('title')}
           </p>
         </div>
       ) : (
@@ -606,18 +612,18 @@ function CopilotPanelExpanded({
           <div className="flex flex-col text-left">
             <span className="text-[13px] text-[#f7f7f7] font-medium">
               {canvasTarget
-                ? `Changes ready for “${canvasTarget.title}”`
-                : `Workflow ready — ${workflow.steps.length} steps`}
+                ? t('changesReady', { name: canvasTarget.title })
+                : t('workflowReady', { count: workflow.steps.length })}
             </span>
             <span className="text-[11px] text-[#a1a1aa]">
-              Validated. Setup items: {workflow.setupReport?.nodeRequirements?.length ?? 0}
+              {t('validated', { count: workflow.setupReport?.nodeRequirements?.length ?? 0 })}
             </span>
           </div>
           <button
             className="text-[13px] font-semibold px-4 py-1.5 rounded-lg bg-[#48484f] text-white cursor-pointer hover:bg-[#55555d] transition-colors duration-150"
             onClick={() => onApplyWorkflow(workflow)}
           >
-            {canvasTarget ? (isDeployed ? 'Update & save' : 'Update canvas') : 'Apply to canvas'}
+            {canvasTarget ? (isDeployed ? t('updateSave') : t('updateCanvas')) : t('applyCanvas')}
           </button>
           </div>
         </div>
@@ -627,7 +633,7 @@ function CopilotPanelExpanded({
       {isCompleted && !loading && (
         <div className="flex items-center px-4 py-2 bg-emerald-900/20 border-t border-emerald-700/30 shrink-0">
           <span className="text-[13px] text-emerald-400 font-medium text-left">
-            {canvasTarget ? 'Canvas updated — ask for the next change anytime' : 'Workflow successfully applied to canvas'}
+            {canvasTarget ? t('canvasUpdated') : t('applied')}
           </span>
         </div>
       )}
@@ -646,7 +652,7 @@ function CopilotPanelExpanded({
                 <button
                   onClick={() => removeFile(i)}
                   className="text-white/30 hover:text-white/70 ml-1 shrink-0 leading-none"
-                  aria-label="Remove attachment"
+                  aria-label={t('removeAttachment')}
                 >x</button>
               </div>
             )
@@ -669,8 +675,8 @@ function CopilotPanelExpanded({
             <button
               className="console-icon-btn mb-[2px]"
               onClick={() => fileInputRef.current?.click()}
-              title="Attach file"
-              aria-label="Attach file"
+              title={t('attach')}
+              aria-label={t('attach')}
               type="button"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -684,15 +690,15 @@ function CopilotPanelExpanded({
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder={canvasName ? `Ask Aether to change “${canvasName}”…` : 'Enter an idea or app name to get started'}
+              placeholder={canvasName ? t('placeholderEdit', { name: canvasName }) : t('placeholder')}
               disabled={busy}
-              aria-label="Message Aivory"
+              aria-label={t('messageLabel')}
             />
             <button
               className="console-send-btn"
               onClick={handleSend}
               disabled={!hasContent || busy}
-              aria-label="Send"
+              aria-label={t('send')}
               type="button"
             >
               <SendArrowIcon size={16} />
@@ -764,6 +770,7 @@ function MessageRow({
   onEdit: (index: number, newText: string) => Promise<void>
   onDelete: (index: number) => void
 }) {
+  const t = useTranslations('aether')
   const [copied, setCopied] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(msg.content)
@@ -819,16 +826,16 @@ function MessageRow({
               if (e.key === 'Escape') setEditing(false)
             }}
             rows={2}
-            aria-label="Edit message"
+            aria-label={t('editMessage')}
           />
           <div className="flex items-center justify-end gap-2">
-            <span className="text-[10px] text-white/30 mr-auto">Regenerates the conversation from this turn</span>
+            <span className="text-[10px] text-white/30 mr-auto">{t('editHint')}</span>
             <button
               type="button"
-              className="text-[11px] font-medium px-3 py-1 rounded-lg text-white/60 hover:text-white/90 border border-white/10 hover:border-white/25 transition-colors"
+              className="text-[11px] font-medium px-3 py-1 rounded-lg bg-[#3a3a40] text-white/80 hover:bg-[#46464d] hover:text-white transition-colors"
               onClick={() => setEditing(false)}
             >
-              Cancel
+              {t('cancel')}
             </button>
             <button
               type="button"
@@ -836,7 +843,7 @@ function MessageRow({
               onClick={submitEdit}
               disabled={!draft.trim() || busy}
             >
-              Send
+              {t('send')}
             </button>
           </div>
         </div>
@@ -863,8 +870,8 @@ function MessageRow({
             )}
           </div>
           <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <ActionBtn label={copied ? 'Copied' : 'Copy'} onClick={handleCopy}>{copied ? ICONS.check : ICONS.copy}</ActionBtn>
-            <ActionBtn label="Delete message" onClick={() => onDelete(index)}>{ICONS.trash}</ActionBtn>
+            <ActionBtn label={copied ? t('copied') : t('copy')} onClick={handleCopy}>{copied ? ICONS.check : ICONS.copy}</ActionBtn>
+            <ActionBtn label={t('deleteMessage')} onClick={() => onDelete(index)}>{ICONS.trash}</ActionBtn>
           </div>
         </div>
       </div>
@@ -880,9 +887,9 @@ function MessageRow({
         </p>
       </div>
       <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <ActionBtn label={copied ? 'Copied' : 'Copy'} onClick={handleCopy}>{copied ? ICONS.check : ICONS.copy}</ActionBtn>
-        {!busy && <ActionBtn label="Edit and resend" onClick={startEdit}>{ICONS.edit}</ActionBtn>}
-        <ActionBtn label="Delete message" onClick={() => onDelete(index)}>{ICONS.trash}</ActionBtn>
+        <ActionBtn label={copied ? t('copied') : t('copy')} onClick={handleCopy}>{copied ? ICONS.check : ICONS.copy}</ActionBtn>
+        {!busy && <ActionBtn label={t('editResend')} onClick={startEdit}>{ICONS.edit}</ActionBtn>}
+        <ActionBtn label={t('deleteMessage')} onClick={() => onDelete(index)}>{ICONS.trash}</ActionBtn>
       </div>
     </div>
   )
@@ -891,16 +898,17 @@ function MessageRow({
 /* ── Change preview (edit mode) ───────────────────────── */
 
 function ChangePreviewList({ preview }: { preview: ChangePreview }) {
+  const t = useTranslations('aether')
   const summary = [
-    preview.added ? `${preview.added} added` : '',
-    preview.removed ? `${preview.removed} removed` : '',
-    preview.renamed ? `${preview.renamed} renamed` : '',
-    `${preview.kept} kept`,
+    preview.added ? t('added', { count: preview.added }) : '',
+    preview.removed ? t('removed', { count: preview.removed }) : '',
+    preview.renamed ? t('renamed', { count: preview.renamed }) : '',
+    t('kept', { count: preview.kept }),
   ].filter(Boolean).join(', ')
 
   return (
     <div className="flex flex-col gap-1 text-left" data-testid="aether-change-preview">
-      <span className="text-[11px] uppercase tracking-wide text-[#a1a1aa]">Changes · {summary}</span>
+      <span className="text-[11px] text-[#a1a1aa]">{t('changes')} · {summary}</span>
       <ul className="m-0 p-0 list-none max-h-[132px] overflow-y-auto [scrollbar-width:thin] flex flex-col gap-0.5">
         {preview.changes.map((c, i) => (
           <li
@@ -919,14 +927,14 @@ function ChangePreviewList({ preview }: { preview: ChangePreview }) {
             </span>
             <span className="min-w-0 break-words">
               {c.title}
-              {c.kind === 'renamed' && c.from ? <span className="text-white/30"> (was {c.from})</span> : null}
+              {c.kind === 'renamed' && c.from ? <span className="text-white/30"> {t('was', { name: c.from })}</span> : null}
             </span>
           </li>
         ))}
       </ul>
       {preview.removed > 0 && (
         <span className="text-[11px] text-red-400/90">
-          {preview.removed === 1 ? '1 step will be deleted' : `${preview.removed} steps will be deleted`} — you can Undo on the canvas.
+          {t('deleteWarning', { count: preview.removed })}
         </span>
       )}
     </div>

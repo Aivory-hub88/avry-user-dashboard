@@ -45,6 +45,8 @@ export interface CopilotApiResponse {
 
 export async function sendCopilotMessage(params: {
   prompt: string
+  /** Dashboard language, so the fixed replies match it. */
+  locale?: string
   sessionId?: string | null
   currentState?: CopilotConversationState | null
   canvas?: CanvasEditContext | null
@@ -54,6 +56,7 @@ export async function sendCopilotMessage(params: {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       prompt: params.prompt,
+      locale: params.locale,
       sessionId: params.sessionId ?? undefined,
       currentState: params.currentState ?? undefined,
       canvas: params.canvas ?? undefined,
@@ -61,7 +64,7 @@ export async function sendCopilotMessage(params: {
   })
 
   if (!res.ok) {
-    let msg = 'Copilot request failed'
+    let msg = '' // empty: the caller shows its own translated message
     try {
       const err = await res.json()
       msg = err.message || msg

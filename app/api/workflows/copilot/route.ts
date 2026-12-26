@@ -86,7 +86,8 @@ export async function POST(request: NextRequest) {
       currentSessionId,
       currentState as CopilotConversationState | undefined,
       organizationId,
-      bridgeCallerHeadersFor(request)
+      bridgeCallerHeadersFor(request),
+      (body as Record<string, unknown>).locale === 'id' ? 'id' : 'en'
     )
 
     // ------------------------------------------------------------------

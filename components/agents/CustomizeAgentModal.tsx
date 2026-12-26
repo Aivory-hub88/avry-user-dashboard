@@ -308,16 +308,16 @@ function MultiSelect({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`${inputClass} flex items-center justify-between gap-2 text-left cursor-pointer`}
+        className="w-full px-3.5 py-2.5 rounded-lg bg-[#3a3a40]! hover:bg-[#46464d]! border-0! shadow-none! text-white/90 text-[13px] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
       >
         {selected.length === 0 ? (
-          <span className="text-white/25">{placeholder}</span>
+          <span className="text-white/60">{placeholder}</span>
         ) : (
           <span className="flex flex-wrap gap-1.5 min-w-0">
             {selected.map((v) => (
               <span
                 key={v}
-                className="inline-flex items-center gap-1 px-2 py-[2px] rounded-full bg-accent/15 border border-accent/25 text-[var(--color-accent-text)] text-[11px]"
+                className="inline-flex items-center gap-1 px-2 py-[2px] rounded-full bg-white/[0.12] text-white/90 text-[11px]"
               >
                 {v}
                 <span
@@ -325,7 +325,7 @@ function MultiSelect({
                   tabIndex={0}
                   onClick={(e) => { e.stopPropagation(); toggle(v); }}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); toggle(v); } }}
-                  className="text-[var(--color-accent-text)]/60 hover:text-white leading-none cursor-pointer"
+                  className="text-white/50 hover:text-white leading-none cursor-pointer"
                   aria-label={t('removeSelection', { value: v })}
                 >
                   ×
@@ -1258,7 +1258,7 @@ export default function CustomizeAgentModal({
                       type="button"
                       disabled={knowledgeUploadBusy}
                       onClick={() => knowledgeFileInputRef.current?.click()}
-                      className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-white/60 hover:text-white/90 hover:border-white/20 text-[11.5px] font-medium disabled:opacity-40 transition-colors"
+                      className="px-2.5 py-1 rounded-lg text-[11.5px] font-medium disabled:opacity-40 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                     >
                       {knowledgeUploadBusy ? t('uploadReading') : t('uploadDocument')}
                     </button>
@@ -1349,7 +1349,7 @@ export default function CustomizeAgentModal({
                                 else if (app) handleConnect(app);
                                 else setConnectFeedback({ type: 'error', message: t('connectStartError', { toolkit: TOOLKIT_LABELS[slug] || slug }) });
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/25 text-[var(--color-accent-text)] hover:bg-accent/25 text-[11px] font-medium disabled:opacity-40 transition-colors"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-medium disabled:opacity-40 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                             >
                               {busy ? '…' : conn?.status === 'needs_reauth' ? t('reconnect') : t('connect')}
                             </button>
@@ -1363,7 +1363,7 @@ export default function CustomizeAgentModal({
                                 setApiKeyFormSlug(next ? slug : null);
                                 setApiKeyError(null);
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/25 text-[var(--color-accent-text)] hover:bg-accent/25 text-[11px] font-medium transition-colors"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                             >
                               {formOpenForRow ? t('close') : t('connect')}
                             </button>
@@ -1373,7 +1373,7 @@ export default function CustomizeAgentModal({
                               type="button"
                               disabled={connectBusyId === slug}
                               onClick={() => handleRevoke({ id: (connections || []).find((c) => c.appId === slug)?.id ?? '', appId: slug, status: 'connected' } as ConnectedApp)}
-                              className="px-2.5 py-1 rounded-lg border border-red-500/20 text-red-300/70 hover:text-red-300 hover:border-red-500/40 text-[11px] font-medium disabled:opacity-40 transition-colors"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-medium disabled:opacity-40 bg-[#3a3a40] hover:bg-[#46464d] text-red-300 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                             >
                               {t('revoke')}
                             </button>
@@ -1420,7 +1420,7 @@ export default function CustomizeAgentModal({
                             type="button"
                             disabled={apiKeyBusy}
                             onClick={handleErpNextConnect}
-                            className="w-full px-3 py-2 rounded-lg bg-accent/15 border border-accent/25 text-[var(--color-accent-text)] hover:bg-accent/25 text-[12px] font-medium disabled:opacity-40 transition-colors"
+                            className="w-full px-3 py-2 rounded-lg text-[12px] font-medium disabled:opacity-40 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                           >
                             {apiKeyBusy ? t('connecting') : t('saveAndConnect')}
                           </button>
@@ -1445,7 +1445,7 @@ export default function CustomizeAgentModal({
                             type="button"
                             disabled={apiKeyBusy}
                             onClick={() => handleTier2Connect(slug)}
-                            className="w-full px-3 py-2 rounded-lg bg-accent/15 border border-accent/25 text-[var(--color-accent-text)] hover:bg-accent/25 text-[12px] font-medium disabled:opacity-40 transition-colors"
+                            className="w-full px-3 py-2 rounded-lg text-[12px] font-medium disabled:opacity-40 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                           >
                             {apiKeyBusy ? t('connecting') : t('saveAndConnect')}
                           </button>
@@ -1605,7 +1605,7 @@ export default function CustomizeAgentModal({
                                   <button
                                     type="submit"
                                     disabled={mcpBusyId === s.id || !mcpTokenDraft.trim()}
-                                    className="shrink-0 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 px-3 py-1.5 text-[11.5px] text-white/80 disabled:opacity-40"
+                                    className="shrink-0 rounded-lg px-3 py-1.5 text-[11.5px] disabled:opacity-40 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                                   >
                                     {mcpBusyId === s.id ? t('mcpReverifyWorking') : t('mcpUpdateTokenSave')}
                                   </button>
@@ -1623,7 +1623,7 @@ export default function CustomizeAgentModal({
                   <button
                     type="button"
                     onClick={() => { setMcpFormError(null); setMcpTemplate(null); setMcpFormOpen(true); }}
-                    className="w-full py-2.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white/90 text-[13px] font-medium transition-colors"
+                    className="w-full py-2.5 rounded-lg text-[13px] font-medium bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                   >
                     {t('mcpAddServer')}
                   </button>
@@ -1638,7 +1638,7 @@ export default function CustomizeAgentModal({
                     <button
                       type="button"
                       onClick={() => { setMcpFormError(null); setMcpTemplate('odoo'); }}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] text-left transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-left transition-colors"
                     >
                       <Image src={asset('/integrations/odoo.svg')} alt="" width={28} height={28} className="shrink-0 rounded-md" />
                       <div className="min-w-0">
@@ -1659,7 +1659,7 @@ export default function CustomizeAgentModal({
                         }));
                         setMcpTemplate('aivory-mail');
                       }}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] text-left transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-left transition-colors"
                     >
                       <Image src={asset('/integrations/icons/aivory-mail.svg')} alt="" width={28} height={28} className="shrink-0 rounded-md" />
                       <div className="min-w-0">
@@ -1680,7 +1680,7 @@ export default function CustomizeAgentModal({
                         }));
                         setMcpTemplate('aivory-crm');
                       }}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] text-left transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-left transition-colors"
                     >
                       <Image src={asset('/integrations/icons/aivory-crm.svg?v=20260929b')} alt="" width={28} height={28} className="shrink-0 rounded-md" />
                       <div className="min-w-0">
@@ -1691,7 +1691,7 @@ export default function CustomizeAgentModal({
                     <button
                       type="button"
                       onClick={() => { setMcpFormError(null); setMcpTemplate('custom'); }}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] text-left transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-left transition-colors"
                     >
                       <div className="shrink-0 w-7 h-7 rounded-md bg-white/[0.06] flex items-center justify-center text-white/40 text-[15px] font-medium">+</div>
                       <div className="min-w-0">
@@ -1763,7 +1763,7 @@ export default function CustomizeAgentModal({
                           type="button"
                           onClick={handleConnectOdoo}
                           disabled={mcpRegistering}
-                          className="w-full py-2.5 rounded-lg bg-accent/20 hover:bg-accent/30 text-[var(--color-accent-text)] text-[13px] font-medium transition-all border border-accent/30 disabled:opacity-50"
+                          className="w-full py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                         >
                           {mcpRegistering ? t('mcpRegistering') : t('mcpRegisterButton')}
                         </button>
@@ -1831,10 +1831,10 @@ export default function CustomizeAgentModal({
                                       key={transportOption}
                                       type="button"
                                       onClick={() => setMcpForm((f) => ({ ...f, transport: transportOption }))}
-                                      className={`px-3.5 py-2 rounded-lg border text-[12.5px] transition-colors ${
+                                      className={`px-3.5 py-2 rounded-lg text-[12.5px] transition-colors ${
                                         mcpForm.transport === transportOption
-                                          ? 'bg-accent/15 border-accent/30 text-[var(--color-accent-text)]'
-                                          : 'bg-white/[0.04] border-white/10 text-white/50 hover:text-white/75'
+                                          ? 'bg-white/[0.17] text-white'
+                                          : 'bg-white/[0.05] text-white/60 hover:bg-white/[0.09] hover:text-white/85'
                                       }`}
                                     >
                                       {transportOption}
@@ -1865,7 +1865,7 @@ export default function CustomizeAgentModal({
                           type="button"
                           onClick={handleRegisterMcpServer}
                           disabled={mcpRegistering}
-                          className="w-full py-2.5 rounded-lg bg-accent/20 hover:bg-accent/30 text-[var(--color-accent-text)] text-[13px] font-medium transition-all border border-accent/30 disabled:opacity-50"
+                          className="w-full py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                         >
                           {mcpRegistering ? t('mcpRegistering') : t('mcpRegisterButton')}
                         </button>
@@ -1927,7 +1927,7 @@ export default function CustomizeAgentModal({
                   <button
                     onClick={startSlackDeploy}
                     disabled={!agentType || deployLoading}
-                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
                       <Image src={asset('/integrations/icons/slack.svg')} alt="Slack" width={20} height={20} />
@@ -1950,7 +1950,7 @@ export default function CustomizeAgentModal({
                   <button
                     onClick={() => startTelegramDeploy()}
                     disabled={!agentType || deployLoading}
-                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                       <Image src={asset('/integrations/icons/telegram.svg')} alt="Telegram" width={40} height={40} />
@@ -1973,7 +1973,7 @@ export default function CustomizeAgentModal({
                   <button
                     onClick={startDiscordDeploy}
                     disabled={!agentType || deployLoading}
-                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                       <Image src={asset('/integrations/icons/discord.svg')} alt="Discord" width={40} height={40} />
@@ -1996,7 +1996,7 @@ export default function CustomizeAgentModal({
                   <button
                     onClick={() => { setDeployError(null); setDeployView('api'); }}
                     disabled={!agentType}
-                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                       <Image src={asset('/integrations/icons/http-api.svg')} alt="API" width={40} height={40} />
@@ -2015,7 +2015,7 @@ export default function CustomizeAgentModal({
                   <button
                     onClick={startWhatsappDeploy}
                     disabled={!agentType || deployLoading}
-                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                       <Image src={asset('/integrations/icons/whatsapp.svg')} alt="WhatsApp" width={40} height={40} />
@@ -2079,7 +2079,7 @@ export default function CustomizeAgentModal({
                           <button
                             onClick={startSlackDeploy}
                             disabled={deployLoading}
-                            className="px-4 py-2 rounded-lg bg-[#242424] text-white text-[12px] font-medium border border-white/20 hover:border-accent/50 transition-all"
+                            className="px-4 py-2 rounded-lg text-[12px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                           >
                             {deployLoading ? t('generating') : t('generateNewLink')}
                           </button>
@@ -2095,7 +2095,7 @@ export default function CustomizeAgentModal({
                       href={buildSlackOpenUrl(slackTeamId)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 w-full py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 text-[13px] font-medium text-center transition-all border border-white/10"
+                      className="mt-4 w-full py-2.5 rounded-lg text-[13px] font-medium text-center bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                     >
                       {t('openChatInSlack')}
                     </a>
@@ -2178,7 +2178,7 @@ export default function CustomizeAgentModal({
                           <button
                             onClick={() => startTelegramDeploy()}
                             disabled={deployLoading}
-                            className="px-4 py-2 rounded-lg bg-[#242424] text-white text-[12px] font-medium border border-white/20 hover:border-accent/50 transition-all"
+                            className="px-4 py-2 rounded-lg text-[12px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                           >
                             {deployLoading ? t('generating') : t('generateNewQr')}
                           </button>
@@ -2246,7 +2246,7 @@ export default function CustomizeAgentModal({
                           <button
                             onClick={startWhatsappDeploy}
                             disabled={deployLoading}
-                            className="px-4 py-2 rounded-lg bg-[#242424] text-white text-[12px] font-medium border border-white/20 hover:border-accent/50 transition-all"
+                            className="px-4 py-2 rounded-lg text-[12px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                           >
                             {deployLoading ? t('generating') : t('generateNewQr')}
                           </button>
@@ -2313,7 +2313,7 @@ export default function CustomizeAgentModal({
                         href={discordLink.invite_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 text-[13px] font-medium transition-all mb-4"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[13px] font-medium mb-4 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                       >
                         <Image src={asset('/integrations/icons/discord.svg')} alt="Discord" width={18} height={18} />
                         {t('inviteBotStep')}
@@ -2327,7 +2327,7 @@ export default function CustomizeAgentModal({
                         <button
                           onClick={startDiscordDeploy}
                           disabled={deployLoading}
-                          className="mt-3 px-4 py-2 rounded-lg bg-[#242424] text-white text-[12px] font-medium border border-white/20 hover:border-accent/50 transition-all"
+                          className="mt-3 px-4 py-2 rounded-lg text-[12px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                         >
                           {deployLoading ? t('generating') : t('generateNewCode')}
                         </button>
@@ -2380,7 +2380,7 @@ export default function CustomizeAgentModal({
                     <button
                       onClick={startApiKeyCreate}
                       disabled={deployLoading}
-                      className="w-full py-2.5 rounded-lg bg-accent/20 hover:bg-accent/30 text-[var(--color-accent-text)] text-[13px] font-medium transition-all border border-accent/30 disabled:opacity-50"
+                      className="w-full py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                     >
                       {deployLoading ? t('creating') : t('createApiKey')}
                     </button>
@@ -2425,7 +2425,7 @@ export default function CustomizeAgentModal({
             <button
               onClick={handleSave}
               disabled={saving || loading}
-              className="flex-1 py-2.5 rounded-lg bg-accent/20 hover:bg-accent/30 text-[var(--color-accent-text)] text-[13px] font-medium transition-all border border-accent/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 disabled:cursor-not-allowed bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
             >
               {saving ? t('saving') : saved ? t('saved') : t('saveIdentity')}
             </button>
@@ -2433,7 +2433,7 @@ export default function CustomizeAgentModal({
               <button
                 onClick={handleReset}
                 disabled={saving || loading}
-                className="px-4 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white/85 text-[13px] transition-all border border-white/10 disabled:opacity-50"
+                className="px-4 py-2.5 rounded-lg text-[13px] disabled:opacity-50 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
               >
                 {t('resetToDefault')}
               </button>

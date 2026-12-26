@@ -454,7 +454,7 @@ function AgentCard({ agent, deployments, onConfigure, onDisconnect }: { agent: t
           <button
             data-tour="agent-configure"
             onClick={onConfigure}
-            className="flex-1 py-2 rounded-lg bg-gradient-to-b from-white/[0.09] to-white/[0.03] hover:from-accent/25 hover:to-accent/10 text-white/95 hover:text-white text-[12.5px] font-medium transition-all border border-white/10 hover:border-accent/30 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center gap-2 group/btn"
+            className="flex-1 py-2 rounded-lg text-[12.5px] font-medium flex items-center justify-center gap-2 group/btn bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
           >
             {t('configure')}
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-200">
@@ -654,10 +654,10 @@ function CreditsPill() {
         title={t('creditsTooltip')}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors ${
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
           low
-            ? 'bg-amber-warn/[0.08] border-amber-warn/25 text-amber-warn/90'
-            : 'bg-white/[0.04] border-white/[0.08] text-white/60 hover:text-white/80'
+            ? 'bg-amber-warn/[0.12] text-amber-warn/90'
+            : 'bg-[#3a3a40] hover:bg-[#46464d] text-white/85'
         }`}
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-3 h-3 text-accent/90">
@@ -793,9 +793,9 @@ export default function AgentsPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/agents/teams"
-              className="rounded-full border border-white/10 px-3 py-1 text-[12px] text-[#a1a1aa] transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="rounded-full px-3 py-1 text-[12px] bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
             >
-              Agent teams
+              {t('agentTeams')}
             </Link>
             <CreditsPill />
           </div>
