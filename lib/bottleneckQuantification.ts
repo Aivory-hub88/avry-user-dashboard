@@ -22,6 +22,7 @@
  * report.
  */
 
+import { matchProcessesLocally } from '@/lib/processMatching'
 import { hoursLabel, readWeeklyHours, splitHourEntries } from '@/lib/weeklyHours'
 
 export interface QuantifiedPainPoint {
@@ -64,7 +65,7 @@ interface ParsedHoursEntry {
 function parsePainPointHoursText(text: string | null | undefined): ParsedHoursEntry[] {
   return splitHourEntries(normalizeText(text)).flatMap((entry) => {
     const hoursPerWeek = readWeeklyHours(entry)
-    return hoursPerWeek === null ? [] : [{ label: hoursLabel(entry) || entry, hoursPerWeek }]
+    return hoursPerWeek === null ? [] : [{ label: hoursLabel(entry), hoursPerWeek }]
   })
 }
 
@@ -106,57 +107,34 @@ function overlapScore(a: string, b: string): number {
   return hits
 }
 
+const processesIn = (s: string): Set<string> => new Set(matchProcessesLocally({ pain_points: [s] }).map((m) => m.processId))
+
 /**
- * Best-effort alignment of parsed `painPointHours` entries to the
- * `topPainPoints` list, by shared-word overlap (greedy, highest score
- * first). A pain point with no matching hours entry gets `null` — we never
- * invent a figure for it.
+ * Give each hours entry to the problem it is about: first by shared words, then by describing the same kind of work
+ * ("nagih 5 jam" and "Pelanggan telat bayar"). An entry that fits no problem is left out and the problem gets `null`:
+ * a cost next to the wrong problem is worse than none.
  */
 function matchHoursToPainPoints(painPoints: string[], parsed: ParsedHoursEntry[]): (number | null)[] {
-  const result: (number | null)[] = painPoints.map(() => null)
-  if (parsed.length === 0) return result
+  // One answer to one problem, or bare numbers in the order of the problems: nothing to guess.
+  const bare = parsed.every((h) => !/[a-z]{3}/i.test(h.label))
+  if (painPoints.length === parsed.length && (painPoints.length === 1 || bare)) return parsed.map((h) => h.hoursPerWeek)
 
-  const pairs: { pi: number; hi: number; score: number }[] = []
-  painPoints.forEach((pp, pi) => {
-    parsed.forEach((h, hi) => {
-      const score = overlapScore(pp, h.label)
-      if (score > 0) pairs.push({ pi, hi, score })
-    })
-  })
+  const painProcesses = painPoints.map(processesIn)
+  const pairs = parsed.flatMap((h, hi) => {
+    const hourProcesses = [...processesIn(h.label)]
+    return painPoints.map((pp, pi) => ({
+      pi, hi, score: overlapScore(pp, h.label) * 10 + hourProcesses.filter((id) => painProcesses[pi].has(id)).length,
+    }))
+  }).filter((x) => x.score > 0)
   pairs.sort((a, b) => b.score - a.score)
 
-  const usedP = new Set<number>()
-  const usedH = new Set<number>()
+  const result: (number | null)[] = painPoints.map(() => null)
+  const usedHours = new Set<number>()
   for (const { pi, hi } of pairs) {
-    if (usedP.has(pi) || usedH.has(hi)) continue
+    if (result[pi] !== null || usedHours.has(hi)) continue
     result[pi] = parsed[hi].hoursPerWeek
-    usedP.add(pi)
-    usedH.add(hi)
+    usedHours.add(hi)
   }
-
-  // Single pain point + single (unmatched-by-words) hours entry — trivially
-  // aligned even if wording didn't overlap (e.g. label rephrased entirely).
-  if (painPoints.length === 1 && parsed.length === 1 && result[0] == null) {
-    result[0] = parsed[0].hoursPerWeek
-  }
-
-  // Equal counts strongly imply a 1:1 correspondence the user intended (they
-  // listed N pain points and N hour estimates) even when a couple of labels
-  // didn't share a stem at all (e.g. "laporan tersebar" vs "koordinasi ~4j"
-  // once the other two pairs already claimed their better-scoring matches).
-  // Fill any still-unmatched slots positionally in original order rather
-  // than leaving them blank or falling through to the equal-weight
-  // fallback — this is what actually differentiates 3 distinct pain points
-  // instead of showing the same estimated figure for all of them.
-  if (painPoints.length === parsed.length) {
-    const remainingP = painPoints.map((_, i) => i).filter((i) => !usedP.has(i))
-    const remainingH = parsed.map((_, i) => i).filter((i) => !usedH.has(i))
-    remainingP.forEach((pi, idx) => {
-      const hi = remainingH[idx]
-      if (hi !== undefined) result[pi] = parsed[hi].hoursPerWeek
-    })
-  }
-
   return result
 }
 

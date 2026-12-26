@@ -60,7 +60,13 @@ export function hoursLabel(entry: string): string {
 /** One string per entry, separated by semicolons, line breaks, list numbers or commas. */
 export function splitHourEntries(answer: string): string[] {
   const lines = answer.split(/[;\n]+|(?:^|\s)\d{1,2}[.)]\s+/).map((s) => s.trim()).filter(Boolean)
-  return lines.flatMap(splitCommas)
+  return lines.flatMap(splitCommas).flatMap(splitAnd)
+}
+
+// "order 2 jam dan resi 1 jam" is two entries, "1 jam dan 30 menit" is one: every part needs its own label and amount.
+function splitAnd(entry: string): string[] {
+  const parts = entry.split(/\s+(?:dan|and)\s+/i)
+  return parts.every((p) => AMOUNT.test(p) && /[a-z]{2}/i.test(hoursLabel(p))) ? parts : [entry]
 }
 
 // "3 people, 4 hours each" and "2 hours, 3 times a week" are one entry; "7,5 jam" is one number.
