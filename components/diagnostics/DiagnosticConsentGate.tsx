@@ -13,7 +13,7 @@ import { ChevronDown, Clock, FileText, Send, ShieldCheck, type LucideIcon } from
 import { asset } from '@/lib/asset'
 import { authedFetch } from '@/lib/deployAuth'
 import { useLocaleContext } from '@/hooks/useLocale'
-import { CONSENT_COPY, CONSENT_VERSION, type ConsentIcon, type ConsentLocale } from '@/lib/diagnosticConsent'
+import { CONSENT_COPY, CONSENT_VERSION, coversCurrentUse, type ConsentIcon, type ConsentLocale } from '@/lib/diagnosticConsent'
 import styles from './DiagnosticConsentGate.module.css'
 
 type State = 'loading' | 'needed' | 'granted' | 'load-error'
@@ -43,8 +43,7 @@ export default function DiagnosticConsentGate({ children }: { children: ReactNod
       })
       .then(data => {
         if (cancelled) return
-        const ok = data?.consent?.granted === true && data.consent.version === CONSENT_VERSION
-        setState(ok ? 'granted' : 'needed')
+        setState(coversCurrentUse(data?.consent) ? 'granted' : 'needed')
       })
       .catch(() => { if (!cancelled) setState('load-error') })
     return () => { cancelled = true }

@@ -18,7 +18,18 @@ const PROCESS_MATCHING = processEngineMode() !== 'off'
  * Two wordings, because the AI provider gets a second job only when the process engine runs (ADR-027). While it is
  * off nobody is asked again; turning it on in any mode brings the new wording and version with it.
  */
-export const CONSENT_VERSION = PROCESS_MATCHING ? '2026-12-26.5' : '2026-12-06.4'
+const VERSION_CURRENT = '2026-12-06.4'
+const VERSION_PROCESS = '2026-12-26.5'
+export const CONSENT_VERSION = PROCESS_MATCHING ? VERSION_PROCESS : VERSION_CURRENT
+
+/**
+ * Whether the latest consent row covers what runs now. Version .5 covers more than .4, so turning the process engine
+ * off again must not ask the people who agreed to .5 a second time. Never the other way round.
+ */
+export function coversCurrentUse(consent: { version?: string; granted?: boolean } | null | undefined): boolean {
+  if (consent?.granted !== true) return false
+  return consent.version === CONSENT_VERSION || (!PROCESS_MATCHING && consent.version === VERSION_PROCESS)
+}
 
 export type ConsentScopes = { website: boolean; document: boolean }
 
