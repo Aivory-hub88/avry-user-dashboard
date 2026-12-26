@@ -208,7 +208,7 @@ export default function FreeAnalysisResult() {
 
         {/* Header: what this report is about */}
         {/* Same grainy-gradient world as the /diagnostics hero card */}
-        <GrainHeader world="harbour" className={styles.hero}>
+        <GrainHeader world="harbour" quiet className={styles.hero}>
           <div className={styles.heroInner}>
             <span className={styles.heroEyebrow}>{c.eyebrow} · {c.completed(completed)}</span>
             <h1 className={styles.heroTitle}>{a.ui.resultsTitle}</h1>

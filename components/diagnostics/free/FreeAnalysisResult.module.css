@@ -103,18 +103,18 @@
 .primary {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 10px 18px; border-radius: 10px; border: none;
-  background: #f4f4f2; color: #0b0b10; font: inherit; font-size: 0.875rem; font-weight: 700;
+  background: #48484f; color: #f4f4f5; font: inherit; font-size: 0.875rem; font-weight: 700;
   cursor: pointer; text-decoration: none;
 }
-.primary:hover { filter: brightness(0.94); }
+.primary:hover { background: #55555d; }
 .primary:disabled { opacity: 0.6; cursor: default; }
 .ghost {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18);
-  background: transparent; color: #e5e5e3; font: inherit; font-size: 0.875rem; font-weight: 600;
+  padding: 9px 16px; border-radius: 10px; border: 0;
+  background: #2f2f34; color: #e5e5e3; font: inherit; font-size: 0.875rem; font-weight: 600;
   cursor: pointer; text-decoration: none;
 }
-.ghost:hover { border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.ghost:hover { background: #3a3a40; }
 .ghost:disabled { opacity: 0.6; cursor: default; }
 .runsNote { font-size: 12px; color: #a3a39c; }
 
@@ -145,14 +145,13 @@
 .heroGhost {
   display: inline-flex; align-items: center; justify-content: center;
   height: 36px; padding: 0 16px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08); color: #f4f4f5;
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 0;
+  background: #48484f; color: #f4f4f5;
   font: inherit; font-size: 13px; font-weight: 600;
   cursor: pointer; text-decoration: none; white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: background-color 150ms ease;
 }
 .heroPrimary:hover,
-.heroGhost:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+.heroGhost:hover { background: #55555d; }
 .heroPrimary:disabled { opacity: 0.55; cursor: default; }
 .heroNote { font-size: 12px; color: rgba(255, 255, 255, 0.8); }

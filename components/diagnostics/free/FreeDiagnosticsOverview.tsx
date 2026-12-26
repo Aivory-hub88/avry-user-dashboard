@@ -97,21 +97,21 @@ export default function FreeDiagnosticsOverview() {
 
         <HeroPromptNote />
 
-        <GrainHeader world="harbour" className="rounded-2xl p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+        <GrainHeader world="harbour" quiet className="rounded-2xl p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
           <div className="relative z-10 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/55 mb-3">
+              <span className="block text-[13px] font-medium text-white/60 mb-2">
                 {latest ? c.badgeDone : inProgress ? c.badgeProgress : c.badgeNew}
               </span>
-              <h2 className="text-white" style={{ fontSize: 30, fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.4px', margin: '0 0 12px' }}>
+              <h2 className="text-white" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.2, letterSpacing: '-0.4px', margin: '0 0 12px' }}>
                 {c.heading}
               </h2>
-              <p style={{ fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.95)', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: 15, fontWeight: 400, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, margin: 0 }}>
                 {latest ? c.lastScore(latest.score, latest.maturity) : c.body}
               </p>
               <div className="flex flex-wrap gap-2 mt-5">
                 {c.chips.map(label => (
-                  <span key={label} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.1] border border-white/[0.22] text-white/90">{label}</span>
+                  <span key={label} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.1] text-white/85">{label}</span>
                 ))}
               </div>
               {remaining !== null && (
@@ -137,7 +137,7 @@ export default function FreeDiagnosticsOverview() {
         <section className={styles.diagnosticSection}>
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] mb-3 text-white/60">
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium mb-2 text-white/60">
                 <LockIcon /> {c.locked}
               </span>
               <h2 className={styles.sectionTitle}>{c.deepTitle}</h2>

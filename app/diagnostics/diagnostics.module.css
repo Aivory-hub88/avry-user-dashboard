@@ -18,7 +18,7 @@
 
 .pageTitle {
   font-size: 26px;
-  font-weight: 300;
+  font-weight: 600;
   font-family: var(--font-manrope), sans-serif;
   color: var(--text-primary);
   margin-bottom: 0.375rem;
@@ -67,36 +67,6 @@
   color: var(--text-tertiary);
   margin: 0;
   line-height: 1.6;
-}
-
-/* CTA button — matches dashboard ctaBtn primary */
-.diagnosticCta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0.875rem 1.125rem;
-  background: var(--bg-main);
-  border: 1px solid #52525b;
-  border-radius: 20px;
-  font-family: var(--font-manrope), sans-serif;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  line-height: 1.4;
-}
-
-.diagnosticCta:hover {
-  background: rgba(255,255,255,0.08);
-  border-color: #71717a;
-  box-shadow: 0 0 20px rgba(82, 82, 91, 0.35);
-  transform: translateY(-1px);
-}
-
-.diagnosticCta:active {
-  transform: scale(0.98) translateY(0);
 }
 
 /* Completed state — score + actions row */
@@ -228,35 +198,32 @@
 }
 
 
-/* ── Hero card buttons: uniform size, translucent frosted single-tone ── */
+/* ── Hero card buttons: one flat tone, no outline ── */
 .heroPrimary,
-.heroGhost {
+.heroGhost,
+.diagnosticCta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 16px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
   border-radius: 999px;
   font-family: var(--font-manrope), sans-serif;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.08);
+  background: #48484f;
   color: #f4f4f5;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: none;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.heroPrimary:hover,
-.heroGhost:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #fff;
-  transform: none;
+.heroGhost { background: #2f2f34; }
+@media (hover: hover) and (pointer: fine) {
+  .heroPrimary:hover, .diagnosticCta:hover { background: #55555d; }
+  .heroGhost:hover { background: #3a3a40; }
 }
-.heroPrimary:active,
-.heroGhost:active { transform: scale(0.98); }
+.heroPrimary:active, .heroGhost:active, .diagnosticCta:active { transform: scale(0.97); }
+.heroPrimary:focus-visible, .heroGhost:focus-visible, .diagnosticCta:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }

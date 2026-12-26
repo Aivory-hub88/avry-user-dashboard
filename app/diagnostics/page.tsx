@@ -12,7 +12,23 @@ import PoweredByAether from '@/components/ui/PoweredByAether'
 import HeroPromptNote from '@/components/diagnostics/HeroPromptNote'
 import FreeDiagnosticsOverview from '@/components/diagnostics/free/FreeDiagnosticsOverview'
 import { useIsFreeAccount } from '@/hooks/usePlanAccess'
+import { useLocaleContext } from '@/hooks/useLocale'
 import styles from './diagnostics.module.css'
+
+const COPY = {
+  en: {
+    description: 'See how your business runs today and what is worth improving first.',
+    ready: 'Report ready', progress: 'In progress', fresh: 'Four phases',
+    body: 'Questions about your goals, data, risks and bottlenecks. Your answers become a full business operations report with projected savings and ROI.',
+    view: 'View full report', retake: 'Retake diagnostic', resume: 'Continue diagnostic',
+  },
+  id: {
+    description: 'Lihat bagaimana bisnis Anda berjalan hari ini dan apa yang layak dibenahi lebih dulu.',
+    ready: 'Laporan siap', progress: 'Sedang berjalan', fresh: 'Empat fase',
+    body: 'Pertanyaan tentang tujuan, data, risiko, dan hambatan bisnis Anda. Jawaban Anda menjadi laporan operasional lengkap dengan proyeksi penghematan dan ROI.',
+    view: 'Lihat laporan lengkap', retake: 'Ulangi diagnostik', resume: 'Lanjutkan diagnostik',
+  },
+}
 
 /**
  * Free accounts get the free analysis as the primary action and the Deep
@@ -30,6 +46,8 @@ function DeepDiagnosticsPage() {
   const [deepDiagnosticInProgress, setDeepDiagnosticInProgress] = useState(false)
   const [routingNotice, setRoutingNotice] = useState<string | null>(null)
   const t = useTranslations('diagnostics')
+  const { locale } = useLocaleContext()
+  const c = COPY[locale === 'id' ? 'id' : 'en']
 
   const { pendingContext, clearPendingContext } = useRouterContext()
 
@@ -91,7 +109,7 @@ function DeepDiagnosticsPage() {
         <header className={styles.pageHeader} data-tour="diag-header">
           <h1 className={styles.pageTitle}>{t('title')}</h1>
           <p className={styles.pageDescription}>
-            Take our comprehensive deep dive analysis to generate a full business operations report.
+            {c.description}
           </p>
         </header>
 
@@ -99,36 +117,29 @@ function DeepDiagnosticsPage() {
 
         {/* Deep Diagnostic: one grainy-gradient hero card with the status and the next action */}
         <div data-tour="diag-hero">
-        <GrainHeader world="harbour" className="rounded-2xl p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+        <GrainHeader world="harbour" quiet className="rounded-2xl p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
           <div className="relative z-10 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/55 mb-3">
-                {deepDiagnosticCompleted ? 'Report ready' : deepDiagnosticInProgress ? 'In progress' : '4-phase business analysis'}
+              <span className="block text-[13px] font-medium text-white/60 mb-2">
+                {deepDiagnosticCompleted ? c.ready : deepDiagnosticInProgress ? c.progress : c.fresh}
               </span>
-              <h2 className="text-white" style={{ fontSize: 30, fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.4px', margin: '0 0 12px' }}>
+              <h2 className="text-white" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.2, letterSpacing: '-0.4px', margin: '0 0 12px' }}>
                 {t('deepDiagnostic')}
               </h2>
-              <p style={{ fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.95)', lineHeight: 1.6, margin: 0 }}>
-                Covers business objectives, data maturity, risk constraints, and AI opportunity mapping, then turns your answers into a full business operations report with ROI projections.
+              <p style={{ fontSize: 15, fontWeight: 400, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, margin: 0 }}>
+                {c.body}
               </p>
-              <div className="flex flex-wrap gap-2 mt-5">
-                {['Business objectives', 'Data maturity', 'Risk constraints', 'AI opportunities'].map(label => (
-                  <span key={label} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.1] border border-white/[0.22] text-white/90">
-                    {label}
-                  </span>
-                ))}
-              </div>
               <PoweredByAether className="mt-6" />
             </div>
 
             <div className="flex flex-wrap gap-3 shrink-0">
               {deepDiagnosticCompleted ? (
                 <>
-                  <Link href="/diagnostics/deep/final-result" data-tour="diag-start" className={styles.heroPrimary}>View Full Report</Link>
-                  <Link href="/diagnostics/deep" className={styles.heroGhost}>Retake Diagnostic</Link>
+                  <Link href="/diagnostics/deep/final-result" data-tour="diag-start" className={styles.heroPrimary}>{c.view}</Link>
+                  <Link href="/diagnostics/deep" className={styles.heroGhost}>{c.retake}</Link>
                 </>
               ) : deepDiagnosticInProgress ? (
-                <Link href="/diagnostics/deep" data-tour="diag-start" className={styles.heroPrimary}>Continue Diagnostic</Link>
+                <Link href="/diagnostics/deep" data-tour="diag-start" className={styles.heroPrimary}>{c.resume}</Link>
               ) : (
                 <Link href="/diagnostics/deep" data-tour="diag-start" className={styles.heroPrimary}>{t('startDeep')}</Link>
               )}
