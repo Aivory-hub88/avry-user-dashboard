@@ -163,6 +163,11 @@ describe("Aivory's own apps", () => {
     expect(run(['Email pelanggan menumpuk di inbox pribadi'])).toContain('Aivory Mail')
     expect(run(['Stok gudang sering tidak sesuai'])).not.toContain('Aivory Mail')
   })
+  it('never presents the Suite as free', () => {
+    const suite = CATALOG_FOR_TESTS.find((e) => e.name === SUITE)!
+    expect(suite.priceBasis).toBe('quote')
+    expect(formatPick(suite, 'IDR', 16_000, 'id')).toBe('Berbayar · harga dikonfirmasi Aivory')
+  })
   it('shows the yearly Mail price, not a rounded monthly one', () => {
     const mail = CATALOG_FOR_TESTS.find((e) => e.name === 'Aivory Mail')!
     expect(formatPick(mail, 'USD', 1, 'en')).toBe('US$15/year for 15 mailboxes')

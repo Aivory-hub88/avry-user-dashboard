@@ -664,8 +664,11 @@ const CATALOG: CatalogEntry[] = [
   {
     name: 'Aivory Suite (Sheet, Paper, PDF)',
     category: { en: 'Office suite', id: 'Office suite' },
+    // Paid, with no public price yet: 'quote' keeps it out of the priced costs
+    // instead of counting it as free.
     priceUSD: 0,
-    priceBasis: 'flat',
+    priceBasis: 'quote',
+    priceNote: { en: 'Paid · price confirmed by Aivory', id: 'Berbayar · harga dikonfirmasi Aivory' },
     priceCheckedAt: '2026-12-26',
     regions: ['global'],
     signals: ['spreadsheet', 'excel', 'sheets', 'pdf', 'letterhead', 'kop surat', 'proposal', 'dokumen', 'document'],
