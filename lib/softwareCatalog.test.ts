@@ -51,10 +51,10 @@ const pick = (market: Parameters<typeof resolveMarket>[0], currency: 'IDR' | 'SA
 
 describe('market-aware selection', () => {
   const pains = ['Daily sales recap from each outlet is done by hand at the cashier', 'Chasing payment from customers and reconciliation of invoices']
-  it('Indonesia → Moka POS + Xendit', () => {
+  it('Indonesia → Moka POS + Midtrans', () => {
     const names = pick('Indonesia', 'IDR', pains)
     expect(names).toContain('Moka POS')
-    expect(names).toContain('Xendit')
+    expect(names).toContain('Midtrans')
     expect(names).not.toContain('Foodics')
     expect(names).not.toContain('Stripe')
   })
@@ -95,8 +95,8 @@ describe('selectSoftwareForContext', () => {
 
 describe('formatPick', () => {
   it('shows the published note for fee, usage and quote bases', () => {
-    const xendit = CATALOG_FOR_TESTS.find((e) => e.name === 'Xendit')!
-    expect(formatPick(xendit, 'IDR', 16_000, 'id')).toContain('QRIS')
+    const midtrans = CATALOG_FOR_TESTS.find((e) => e.name === 'Midtrans')!
+    expect(formatPick(midtrans, 'IDR', 16_000, 'id')).toContain('QRIS')
     expect(formatPick({ priceUSD: 0, priceBasis: 'quote' }, 'SAR', 3.75, 'en')).toBe('Pricing on request')
     expect(formatPick({ priceUSD: 18, priceBasis: 'per_location' }, 'IDR', 16_600, 'id')).toMatch(/\/outlet\/bln$/)
   })
@@ -135,7 +135,7 @@ describe('coverage and CRM de-duplication', () => {
     expect(names).toContain('Odoo') // stock
     expect(names).toContain('Mekari Qontak') // WhatsApp follow-up
     expect(names).toContain('Google Looker Studio') // manual reports
-    expect(names.some((n) => n === 'Xendit' || n === 'Mekari Jurnal')).toBe(true) // invoicing
+    expect(names.some((n) => n === 'Midtrans' || n === 'Mekari Jurnal')).toBe(true) // invoicing
     expect(names).toContain('Zoho Desk') // complaints
     expect(names.length).toBeLessThanOrEqual(6)
   })
@@ -147,5 +147,25 @@ describe('coverage and CRM de-duplication', () => {
 
   it('still fills the list from opportunity titles when no pain points are given', () => {
     expect(run([], 40, ['Automate invoice collection', 'Weekly report automation']).length).toBeGreaterThan(0)
+  })
+})
+
+describe("Aivory's own apps", () => {
+  const run = (painPoints: string[]) => selectSoftwareRecommendations({ currency: 'IDR', market: 'id', fteCountInScope: 10, painPoints }).map((p) => p.name)
+  const SUITE = 'Aivory Suite (Sheet, Paper, PDF)'
+
+  it('recommends the Suite for office files, and never next to Google Workspace', () => {
+    const names = run(['Dokumen proposal dan PDF tercecer di file Excel', 'Formulir masih diisi manual'])
+    expect(names).toContain(SUITE)
+    expect(names).not.toContain('Google Workspace')
+  })
+  it('recommends Mail for email pains and not without them', () => {
+    expect(run(['Email pelanggan menumpuk di inbox pribadi'])).toContain('Aivory Mail')
+    expect(run(['Stok gudang sering tidak sesuai'])).not.toContain('Aivory Mail')
+  })
+  it('shows the yearly Mail price, not a rounded monthly one', () => {
+    const mail = CATALOG_FOR_TESTS.find((e) => e.name === 'Aivory Mail')!
+    expect(formatPick(mail, 'USD', 1, 'en')).toBe('US$15/year for 15 mailboxes')
+    expect(mail.priceUSD * 12).toBe(15)
   })
 })

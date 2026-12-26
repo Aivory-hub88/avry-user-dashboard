@@ -17,6 +17,7 @@
  */
 import type { CurrencyCode } from '@/lib/resultFormatters'
 import { formatCompactLocal } from '@/lib/currencyBands'
+import { MAIL_ANNUAL_PRICE_USD, MAIL_INCLUDED_MAILBOXES } from '@/lib/tiers'
 
 /**
  * Short signals ("pos", "form", "lead", "sku") must match as whole words —
@@ -73,7 +74,8 @@ export interface SoftwareRecommendation {
   /**
    * For bases a single monthly number can't express — 'transaction_fee',
    * 'usage', 'quote' — the rate as published (e.g. "2.9% + 30¢ per card
-   * payment"). Shown instead of priceUSD.
+   * payment"). Shown instead of priceUSD. Also for a flat price sold per
+   * year, where the monthly equivalent would round to a wrong figure.
    */
   priceNote?: { en: string; id: string }
   /** ISO date the price was last checked against the vendor's pricing page. */
@@ -514,20 +516,20 @@ const CATALOG: CatalogEntry[] = [
   },
   // Payments
   {
-    name: 'Xendit',
+    name: 'Midtrans',
     category: { en: 'Payment gateway', id: 'Payment gateway' },
     priceUSD: 0,
     priceBasis: 'transaction_fee',
-    priceNote: { en: 'No subscription · VA Rp 4,000 · QRIS ~0.7% per transaction', id: 'Tanpa langganan · VA Rp 4.000 · QRIS ~0,7% per transaksi' },
-    priceCheckedAt: '2026-10-11',
-    regions: ['id', 'my'],
+    priceNote: { en: 'No subscription · VA Rp 4,000 · QRIS 0.7% per transaction', id: 'Tanpa langganan · VA Rp 4.000 · QRIS 0,7% per transaksi' },
+    priceCheckedAt: '2026-12-26',
+    regions: ['id'],
     signals: ['payment', 'pembayaran', 'invoice', 'tagihan', 'penagihan', 'collection', 'chasing payment', 'billing', 'checkout', 'transfer', 'reconciliation', 'rekonsiliasi'],
     priority: 8,
     reason: {
-      en: 'Virtual accounts, QRIS and e-wallets with automatic payment matching — ends manual payment chasing and reconciliation.',
-      id: 'Virtual account, QRIS, dan e-wallet dengan pencocokan pembayaran otomatis — mengakhiri penagihan dan rekonsiliasi manual.',
+      en: 'Virtual accounts, QRIS, e-wallets and cards through one gateway, with the status of every payment in one dashboard — less manual payment chasing and reconciliation.',
+      id: 'Virtual account, QRIS, e-wallet, dan kartu lewat satu gateway, dengan status setiap pembayaran di satu dashboard — mengurangi penagihan dan rekonsiliasi manual.',
     },
-    vendorUrl: 'https://www.xendit.co/en-id/pricing/',
+    vendorUrl: 'https://midtrans.com/id/biaya',
   },
   {
     name: 'Stripe',
@@ -657,6 +659,43 @@ const CATALOG: CatalogEntry[] = [
     },
     vendorUrl: 'https://slack.com/pricing',
   },
+  // Aivory's own office apps. The Suite fills the same job as Google Workspace
+  // (see jobsOf), so a report lists one of them, never both.
+  {
+    name: 'Aivory Suite (Sheet, Paper, PDF)',
+    category: { en: 'Office suite', id: 'Office suite' },
+    priceUSD: 0,
+    priceBasis: 'flat',
+    priceCheckedAt: '2026-12-26',
+    regions: ['global'],
+    signals: ['spreadsheet', 'excel', 'sheets', 'pdf', 'letterhead', 'kop surat', 'proposal', 'dokumen', 'document'],
+    priority: 7,
+    reason: {
+      en: 'Spreadsheets, documents and a PDF editor in one browser app — opens the Excel, Word and PDF files you already have, so nothing has to be rebuilt.',
+      id: 'Spreadsheet, dokumen, dan editor PDF dalam satu aplikasi browser — membuka file Excel, Word, dan PDF yang sudah Anda punya, jadi tidak perlu membuat ulang.',
+    },
+    vendorUrl: 'https://suite.aivory.uk',
+  },
+  {
+    name: 'Aivory Mail',
+    category: { en: 'Business email', id: 'Email bisnis' },
+    priceUSD: MAIL_ANNUAL_PRICE_USD / 12,
+    priceBasis: 'flat',
+    priceNote: {
+      en: `US$${MAIL_ANNUAL_PRICE_USD}/year for ${MAIL_INCLUDED_MAILBOXES} mailboxes`,
+      id: `US$${MAIL_ANNUAL_PRICE_USD}/tahun untuk ${MAIL_INCLUDED_MAILBOXES} mailbox`,
+    },
+    priceCheckedAt: '2026-12-26',
+    regions: ['global'],
+    aivoryIntegration: true,
+    signals: ['email', 'e-mail', 'mailbox', 'inbox', 'kotak masuk', 'surel'],
+    priority: 7,
+    reason: {
+      en: 'Team mailboxes on your own domain — and incoming mail can start an Aivory workflow, so requests stop waiting in a personal inbox.',
+      id: 'Mailbox tim di domain Anda sendiri — dan email masuk bisa memicu workflow Aivory, jadi permintaan tidak lagi menunggu di inbox pribadi.',
+    },
+    vendorUrl: 'https://mail.aivory.uk',
+  },
   {
     name: 'Google Workspace',
     category: { en: 'Office suite & forms', id: 'Office suite & formulir' },
@@ -768,6 +807,7 @@ function jobsOf(entry: CatalogEntry): string[] {
   const jobs: string[] = []
   if (/\bERP\b/.test(label)) jobs.push('erp')
   if (/\bCRM\b/.test(label)) jobs.push('crm')
+  if (/^Office suite\b/.test(label)) jobs.push('office')
   return jobs.length ? jobs : [label]
 }
 
@@ -884,15 +924,15 @@ export function formatPickPrice(
   return `~ ${label}${per[basis]}`
 }
 
-/** Price line for any pick — the published note for fee/usage/quote bases. */
+/** Price line for any pick — the published note when there is one. */
 export function formatPick(
   pick: Pick<SoftwareRecommendation, 'priceUSD' | 'priceBasis' | 'priceNote'>,
   currency: CurrencyCode,
   rate: number,
   locale: 'en' | 'id',
 ): string {
+  if (pick.priceNote) return pick.priceNote[locale]
   if (pick.priceBasis === 'transaction_fee' || pick.priceBasis === 'usage' || pick.priceBasis === 'quote') {
-    if (pick.priceNote) return pick.priceNote[locale]
     return locale === 'id' ? 'Harga lewat sales' : 'Pricing on request'
   }
   return formatPickPrice(pick.priceUSD, currency, rate, locale, pick.priceBasis)

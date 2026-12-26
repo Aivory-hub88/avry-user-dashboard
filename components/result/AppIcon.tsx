@@ -29,7 +29,9 @@ const LOGO: Record<string, string> = {
   'Mailchimp': 'mailchimp',
   'Airtable': 'airtable',
   'Google Looker Studio': 'lookerStudio',
-  'Xendit': 'xendit',
+  'Midtrans': 'midtrans',
+  'Aivory Suite (Sheet, Paper, PDF)': 'aivorySuite',
+  'Aivory Mail': 'icons/aivory-mail',
   'Mekari Qontak': 'qontak',
   'Mekari Jurnal': 'mekariJurnal',
   'Mekari Talenta': 'mekariTalenta',
@@ -45,7 +47,7 @@ const LOGO: Record<string, string> = {
 }
 
 /** Logos that are already a complete app icon, so they fill the tile. */
-const FILLS_TILE = new Set(['xendit', 'foodics', 'qontak', 'scribe'])
+const FILLS_TILE = new Set(['foodics', 'qontak', 'scribe'])
 
 export function logoFileFor(name: string): string | null {
   return LOGO[name] ?? null
