@@ -55,8 +55,10 @@
     "updateCredentials": "Perbarui Kredensial n8n",
     "designWorkflow": "Desain Alur Kerja",
     "onboardingTitle": "Apa yang ingin Anda otomasi?",
-    "onboardingSubtitle": "Jelaskan sebuah proses dan Aivory akan membuat alur kerja untuk Anda — atau buka Cetak Biru untuk membuatnya dari diagnostik.",
+    "onboardingSubtitle": "Jelaskan sebuah proses dan Aivory akan membuat alur kerja untuk Anda, atau buka Cetak Biru untuk membuatnya dari diagnostik.",
     "askAivoryCopilot": "Minta Aivory Aether membuat alur kerja",
+    "openWorkflowBuilder": "Buka Workflow Builder",
+    "copilotHotkey": "Tekan <kbd>/</kbd> atau <kbd>⌘K</kbd> untuk membuka Aether",
     "hotkeyHint": "Tekan {key1} atau {key2} kapan saja untuk membuka Aivory Aether",
     "alreadyHaveBlueprint": "Sudah punya cetak biru?",
     "goToBlueprint": "Buka Cetak Biru →",
@@ -791,7 +793,6 @@
   },
   "agents": {
     "breadcrumb": "Agen",
-    "heroBadge": "Agen",
     "heroTitle": "Temui tim Anda di tempat mereka biasa bekerja",
     "heroSubtitle": "Deploy agen Aivory langsung ke saluran komunikasi Anda, tanpa aplikasi tambahan, tanpa ribet.",
     "availableAllTiers": "Tersedia untuk semua paket",
@@ -927,7 +928,7 @@
   "templates": {
     "badgeLabel": "Template",
     "heroTitle": "Jelajahi template berdasarkan kasus penggunaan",
-    "heroSubtitle": "Temukan template sesuai kebutuhan Anda dan mulai otomasi—tanpa perlu coding.",
+    "heroSubtitle": "Temukan template sesuai kebutuhan Anda dan mulai otomasi, tanpa perlu coding.",
     "searchPlaceholder": "Cari template",
     "categoriesLabel": "Kategori",
     "usesCount": "{count} kali dipakai",

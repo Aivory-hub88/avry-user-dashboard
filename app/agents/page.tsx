@@ -207,9 +207,6 @@ function HeroBanner() {
   return (
     <GrainHeader world="sunset" className="rounded-2xl p-6 md:p-8 mb-8 shadow-lg">
       <div className="relative z-10">
-        <span className="inline-block font-mono text-[10.5px] font-medium text-white/55 uppercase tracking-[0.16em] mb-3">
-          {t('heroBadge')}
-        </span>
         <h2
           className="text-white text-balance"
           style={{ fontSize: 22, fontWeight: 300, lineHeight: 1.25, letterSpacing: '-0.2px', margin: '0 0 10px', color: '#fff' }}

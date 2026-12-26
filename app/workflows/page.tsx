@@ -14,6 +14,7 @@ import { WorkflowCanvas as N8nWorkflowCanvas, type CanvasCopilotBridge } from '@
 import { applyEditToCanvas, canvasToGeneratedWorkflow, diffSteps, normalizeStepTitle, stepIdAliases, type CanvasEditContext } from '@/lib/workflows/canvasCopilot'
 import type { CopilotApplyTarget } from '@/components/workflow/CopilotTogglePanel'
 import { CopilotTogglePanel } from '@/components/workflow/CopilotTogglePanel'
+import { openCopilotPanel } from '@/hooks/useCopilotPanel'
 import { WorkflowGenerationModal } from '@/components/workflow/WorkflowGenerationModal'
 import { retrieveWorkflowSpec, clearWorkflowSpec, convertHandoffToNodes } from '@/lib/workflowHandoff'
 import { StandardNodePalette } from '@/components/workflow/StandardNodePalette'
@@ -1643,7 +1644,7 @@ function WorkflowsPageInner() {
           <div className={styles.onboardingActions}>
             <button
               className={styles.onboardingCTA}
-              onClick={() => {}}
+              onClick={openCopilotPanel}
             >
               <Image src={asset("/Aivory_Avatar.svg?v=20261104")} alt="" width={16} height={16} aria-hidden="true" />
               {t('askAivoryCopilot')}
@@ -1652,11 +1653,11 @@ function WorkflowsPageInner() {
               className={styles.onboardingWorkflowBuilderBtn}
               onClick={handleOpenWorkflowBuilder}
             >
-              Open Workflow Builder
+              {t('openWorkflowBuilder')}
             </button>
           </div>
           <p className={styles.onboardingHotkey}>
-            Press <kbd>/</kbd> or <kbd>⌘K</kbd> anytime to open Aivory Copilot
+            {t.rich('copilotHotkey', { kbd: (keys) => <kbd>{keys}</kbd> })}
           </p>
           <p className={styles.onboardingSecondary}>
             {t('alreadyHaveBlueprint')}{' '}
