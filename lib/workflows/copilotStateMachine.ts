@@ -11,6 +11,7 @@
 
 import { countSteps, reconcileEditedIds, type CanvasEditContext } from './canvasCopilot'
 import { callCopilotOperation } from './bridgeCopilot'
+import { attachmentsTurn, cleanAttachments, mergeAttachments, type CopilotAttachment } from './copilotAttachments'
 import { analyzeRequest, matchTemplate, findMissingApps, sanitizeWorkflow } from './deterministicPlanner'
 
 // ============================================================
@@ -205,6 +206,8 @@ export interface CopilotConversationState {
    * that canvas on apply rather than forking a new draft.
    */
   canvasTarget?: { workflowId: string; title: string } | null
+  /** Text of the files the user attached, so every later turn can use them. */
+  attachments?: CopilotAttachment[]
 }
 
 // ============================================================
@@ -446,6 +449,7 @@ class BridgeClient {
     user_request: string
     current_workflow: GeneratedWorkflow
     edit_request: string
+    files_turn?: { role: 'user'; content: string } | null
   }): Promise<BridgeEditResponse> {
     return this.call('edit', params as unknown as Record<string, unknown>)
   }
@@ -489,7 +493,11 @@ export class CopilotStateMachine {
     this.bridge = new BridgeClient(callerHeaders)
 
     if (initialState) {
-      this.state = { ...initialState, organizationId: organizationId ?? initialState.organizationId }
+      this.state = {
+        ...initialState,
+        organizationId: organizationId ?? initialState.organizationId,
+        attachments: cleanAttachments(initialState.attachments),
+      }
     } else {
       this.state = {
         sessionId,
@@ -531,6 +539,7 @@ export class CopilotStateMachine {
     this.state.testAttempts = 0
     this.state.clarifyRounds = 0
     this.state.pendingAutoAction = null
+    this.state.attachments = []
     this.state.userApprovals = {
       confirmedWorkflow: false,
       approvedTest: false,
@@ -545,8 +554,12 @@ export class CopilotStateMachine {
   async processMessage(
     userMessage: string,
     canvas?: CanvasEditContext | null,
+    files: CopilotAttachment[] = [],
   ): Promise<CopilotConversationState> {
     this.discardIfStale()
+    // Files stay available to the whole conversation; an explicitly new workflow starts without the old ones.
+    const kept = isNewWorkflowRequest(userMessage) ? [] : (this.state.attachments ?? [])
+    this.state.attachments = mergeAttachments(kept, files)
     const idleMs = Date.now() - new Date(this.state.updatedAt).getTime()
     this.addMessage('user', userMessage)
 
@@ -697,7 +710,8 @@ export class CopilotStateMachine {
 
     // 1) Template fast-path: a recognised pattern with both pipeline
     //    endpoints explicitly named builds instantly — zero LLM calls.
-    const template = matchTemplate(userMessage, analysis)
+    //    Never with a file attached: a ready-made template would ignore it.
+    const template = this.state.attachments?.length ? null : matchTemplate(userMessage, analysis)
     if (template) {
       console.log('[CopilotStateMachine] template fast-path', {
         session_id: this.state.sessionId,
@@ -741,7 +755,7 @@ export class CopilotStateMachine {
         session_id: this.state.sessionId,
         organization_id: this.state.organizationId || 'copilot',
         user_request: userMessage,
-        conversation_history: this.state.conversationHistory,
+        conversation_history: this.historyForModel(),
       })
 
       this.state.clarifyRounds = 1
@@ -812,7 +826,7 @@ export class CopilotStateMachine {
         session_id: this.state.sessionId,
         organization_id: this.state.organizationId || 'copilot',
         user_request: this.state.userRequest,
-        conversation_history: this.state.conversationHistory,
+        conversation_history: this.historyForModel(),
       })
 
       const msg = chatSafeMessage(result.message) ?? ''
@@ -844,7 +858,7 @@ export class CopilotStateMachine {
         session_id: this.state.sessionId,
         organization_id: this.state.organizationId || 'copilot',
         user_request: this.state.userRequest,
-        conversation_history: this.state.conversationHistory,
+        conversation_history: this.historyForModel(),
       })
 
       // Normalize: Zeroclaw may return { model, response } instead of { workflow }.
@@ -1046,7 +1060,7 @@ export class CopilotStateMachine {
         session_id: this.state.sessionId,
         organization_id: this.state.organizationId || 'copilot',
         user_request: withContext,
-        conversation_history: this.state.conversationHistory,
+        conversation_history: this.historyForModel(),
       })
       const answer =
         chatSafeMessage(result.message) ??
@@ -1299,6 +1313,7 @@ export class CopilotStateMachine {
         user_request: this.state.userRequest,
         current_workflow: this.state.generatedWorkflow,
         edit_request: userMessage,
+        files_turn: attachmentsTurn(this.state.attachments ?? []),
       })
 
       // Guard: only accept edit result if it has valid steps
@@ -1509,6 +1524,13 @@ export class CopilotStateMachine {
   }
 
   // ---- STATE UTILS ----
+
+  /** The conversation as the model sees it: attached files first, then the turns. */
+  private historyForModel(): Message[] {
+    const files = attachmentsTurn(this.state.attachments ?? [])
+    const turns = this.state.conversationHistory
+    return files ? [{ ...files, timestamp: this.state.updatedAt } as Message, ...turns] : turns
+  }
 
   /** The reply in the reader's language. */
   private say(en: string, id: string): string {
@@ -1762,8 +1784,8 @@ export function matchEditCapabilityQuestion(
  */
 export function isNewWorkflowRequest(message: string): boolean {
   const lower = message.toLowerCase().trim()
-  if (/\b(new|another|separate)\s+(workflow|automation|flow)\b|\b(workflow|alur|otomasi)\s+(baru|lain)\b|\bfrom scratch\b|\bdari (awal|nol)\b/i.test(lower)) return true
+  if (/\b(new|another|separate)\s+(workflow|automation|flow)\b|\b(workflow|alur kerja|alur|otomasi)\s+(baru|lain)\b|\bfrom scratch\b|\bdari (awal|nol)\b/i.test(lower)) return true
   // "buatin workflow yang…", "create a workflow that…" — a build verb aimed
   // at a workflow (not at a step) opens a new one.
-  return /^(tolong\s+|please\s+|can you\s+|bisa\s+)?(buat|bikin|create|build|make|generate)\w*\s+(me\s+|a\s+|an\s+|sebuah\s+|satu\s+)?(workflow|automation|otomasi)\b/i.test(lower)
+  return /^(tolong\s+|please\s+|can you\s+|bisa\s+)?(buat|bikin|create|build|make|generate)\w*\s+(me\s+|a\s+|an\s+|sebuah\s+|satu\s+)?(workflow|automation|otomasi|alur kerja)\b/i.test(lower)
 }

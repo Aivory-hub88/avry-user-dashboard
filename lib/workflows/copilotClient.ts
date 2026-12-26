@@ -20,6 +20,7 @@ import type {
 } from '@/lib/workflows/copilotStateMachine'
 import { asset } from '@/lib/asset'
 import type { CanvasEditContext } from '@/lib/workflows/canvasCopilot'
+import { precheckAttachment, type AttachmentError, type CopilotAttachment } from '@/lib/workflows/copilotAttachments'
 
 // Re-export types so consumers don't need to import from the server file
 export type { CopilotConversationState, CopilotStage, GeneratedWorkflow, TestResult, Message }
@@ -50,6 +51,8 @@ export async function sendCopilotMessage(params: {
   sessionId?: string | null
   currentState?: CopilotConversationState | null
   canvas?: CanvasEditContext | null
+  /** Files attached to this message (text already read). */
+  attachments?: CopilotAttachment[]
 }): Promise<CopilotApiResponse> {
   const res = await authedFetch(asset('/api/workflows/copilot'), {
     method: 'POST',
@@ -60,6 +63,7 @@ export async function sendCopilotMessage(params: {
       sessionId: params.sessionId ?? undefined,
       currentState: params.currentState ?? undefined,
       canvas: params.canvas ?? undefined,
+      attachments: params.attachments?.length ? params.attachments : undefined,
     }),
   })
 
@@ -75,4 +79,22 @@ export async function sendCopilotMessage(params: {
   }
 
   return res.json() as Promise<CopilotApiResponse>
+}
+
+/** Reads one attached file on the server. Resolves to its text, or to why it could not be read. */
+export async function readAttachment(file: File): Promise<CopilotAttachment | { error: AttachmentError }> {
+  const problem = precheckAttachment(file)
+  if (problem) return { error: problem }
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await authedFetch(asset('/api/workflows/copilot/attachment'), { method: 'POST', body: form })
+    const body = await res.json().catch(() => ({}))
+    if (res.ok) return body as CopilotAttachment
+    handleUpgradeRequired(res.status, body, 'Workflow Copilot')
+    const known: AttachmentError[] = ['TOO_LARGE', 'UNSUPPORTED', 'NO_TEXT', 'UNREADABLE']
+    return { error: known.includes(body.code) ? body.code : 'FAILED' }
+  } catch {
+    return { error: 'FAILED' }
+  }
 }

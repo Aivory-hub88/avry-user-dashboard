@@ -21,7 +21,10 @@ import remarkGfm from 'remark-gfm'
 import { useCopilotPanel, type CopilotPanelMode } from '@/hooks/useCopilotPanel'
 import { useWorkflowCopilot } from '@/hooks/useWorkflowCopilot'
 import type { CopilotMessage } from '@/hooks/useWorkflowCopilot'
-import type { GeneratedWorkflow } from '@/lib/workflows/copilotClient'
+import { readAttachment, type GeneratedWorkflow } from '@/lib/workflows/copilotClient'
+import {
+  ATTACHMENT_ACCEPT, ATTACHMENT_MAX_FILES, type AttachmentError, type CopilotAttachment,
+} from '@/lib/workflows/copilotAttachments'
 import type { CanvasEditContext, ChangePreview } from '@/lib/workflows/canvasCopilot'
 import { getAetherStatus, getStageBadge, type AetherStatus } from '@/lib/workflows/aetherStatus'
 import { ThinkingDots } from '@/components/ui/ThinkingDots'
@@ -30,13 +33,11 @@ import { SendArrowIcon } from '@/components/ChatInput'
 // File icon helpers
 const FILE_ICONS = {
   pdf: { color: '#60a5fa', path: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM14 2v6h6' },
-  image: { color: '#f59e0b', path: 'M21 15a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h4l2 3h8a2 2 0 012 2z' },
   default: { color: '#2dd4a0', path: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM14 2v6h6M8 13h8M8 17h4' },
 }
 
 function getFileIcon(name: string) {
   const ext = name.split('.').pop()?.toLowerCase() ?? ''
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return FILE_ICONS.image
   if (ext === 'pdf') return FILE_ICONS.pdf
   return FILE_ICONS.default
 }
@@ -48,6 +49,10 @@ function AetherLogo({ className = 'h-[15px] w-auto' }: { className?: string }) {
     <img src={asset('/Aivory_Aether_white.svg')} alt="Aivory Aether" className={className} />
   )
 }
+
+/** A picked file: being read, ready to send, or refused with a reason. */
+interface PanelFile { id: number; name: string; ready?: CopilotAttachment; error?: AttachmentError }
+let nextFileId = 1
 
 const POS_KEY = 'aivory.aether.panelOffset.v1'
 
@@ -411,7 +416,7 @@ interface CopilotPanelExpandedProps {
   workflow: GeneratedWorkflow | null
   canApply: boolean
   isCompleted: boolean
-  onSendMessage: (text: string) => Promise<void>
+  onSendMessage: (text: string, files?: CopilotAttachment[]) => Promise<void>
   onEditMessage: (index: number, newText: string) => Promise<void>
   onDeleteMessage: (index: number) => void
   onApplyWorkflow?: (workflow: GeneratedWorkflow) => void
@@ -432,7 +437,8 @@ function CopilotPanelExpanded({
 }: CopilotPanelExpandedProps) {
   const t = useTranslations('aether')
   const [input, setInput] = useState('')
-  const [attachedFiles, setAttachedFiles] = useState<File[]>([])
+  const [attachedFiles, setAttachedFiles] = useState<PanelFile[]>([])
+  const [tooMany, setTooMany] = useState(false)
   const [panelHeight, setPanelHeight] = useState(360)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -472,7 +478,9 @@ function CopilotPanelExpanded({
   const preview = canApply && workflow && canvasTarget && getChangePreview ? getChangePreview(workflow) : null
 
   const hasMessages = messages.length > 0 || loading
-  const hasContent = input.trim().length > 0 || attachedFiles.length > 0
+  const readyFiles = attachedFiles.flatMap(f => (f.ready ? [f.ready] : []))
+  const reading = attachedFiles.some(f => !f.ready && !f.error)
+  const hasContent = !reading && (input.trim().length > 0 || readyFiles.length > 0)
   const busy = loading || isStreamingReply
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -482,14 +490,15 @@ function CopilotPanelExpanded({
     ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'
   }
 
-  const handleSend = useCallback(() => {
+  const handleSend = () => {
     const trimmed = input.trim()
     if (!hasContent || busy) return
     setInput('')
     setAttachedFiles([])
+    setTooMany(false)
     if (textareaRef.current) textareaRef.current.style.height = 'auto'
-    if (trimmed) onSendMessage(trimmed)
-  }, [input, hasContent, busy, onSendMessage])
+    onSendMessage(trimmed || t('fileOnly'), readyFiles)
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -499,19 +508,23 @@ function CopilotPanelExpanded({
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newFiles = Array.from(e.target.files ?? [])
-    setAttachedFiles(prev => {
-      const merged = [...prev]
-      newFiles.forEach(f => {
-        if (!merged.find(a => a.name === f.name)) merged.push(f)
-      })
-      return merged
-    })
+    const picked = Array.from(e.target.files ?? []).filter(f => !attachedFiles.some(a => a.name === f.name && !a.error))
     if (fileInputRef.current) fileInputRef.current.value = ''
+    // Picking files again clears the refused ones.
+    const current = attachedFiles.filter(a => !a.error)
+    const room = Math.max(0, ATTACHMENT_MAX_FILES - current.length)
+    setTooMany(picked.length > room)
+    const added = picked.slice(0, room).map(file => ({ file, id: nextFileId++ }))
+    setAttachedFiles([...current, ...added.map(({ file, id }) => ({ id, name: file.name }))])
+    added.forEach(async ({ file, id }) => {
+      const result = await readAttachment(file)
+      setAttachedFiles(prev => prev.map(f => (f.id !== id ? f : 'error' in result ? { ...f, error: result.error } : { ...f, ready: result })))
+    })
   }
 
-  const removeFile = (index: number) => {
-    setAttachedFiles(prev => prev.filter((_, i) => i !== index))
+  const removeFile = (id: number) => {
+    setTooMany(false)
+    setAttachedFiles(prev => prev.filter(f => f.id !== id))
   }
 
   const stageBadge = getStageBadge(stage, loading || isStreamingReply)
@@ -640,23 +653,39 @@ function CopilotPanelExpanded({
 
       {/* ── File preview strip ── */}
       {attachedFiles.length > 0 && (
-        <div className="flex flex-wrap gap-2 px-4 pt-3 shrink-0">
-          {attachedFiles.map((file, i) => {
-            const icon = getFileIcon(file.name)
-            return (
-              <div key={i} className="flex items-center gap-2 bg-[#35353a] border border-white/10 rounded-lg px-3 py-1.5 text-[13px] text-white/75 max-w-[180px]">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={icon.color} strokeWidth="1.8" className="shrink-0">
-                  <path d={icon.path}/>
-                </svg>
-                <span className="truncate flex-1">{file.name}</span>
-                <button
-                  onClick={() => removeFile(i)}
-                  className="text-white/30 hover:text-white/70 ml-1 shrink-0 leading-none"
-                  aria-label={t('removeAttachment')}
-                >x</button>
-              </div>
-            )
-          })}
+        <div className="flex flex-col gap-1.5 px-4 pt-3 shrink-0">
+          <div className="flex flex-wrap gap-2">
+            {attachedFiles.map(file => {
+              const icon = getFileIcon(file.name)
+              return (
+                <div
+                  key={file.id}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] max-w-[240px] ${file.error ? 'bg-red-400/10 text-red-300' : 'bg-white/[0.07] text-white/80'}`}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={file.error ? 'currentColor' : icon.color} strokeWidth="1.8" className="shrink-0" aria-hidden="true">
+                    <path d={icon.path}/>
+                  </svg>
+                  <span className="truncate flex-1" title={file.name}>{file.name}</span>
+                  {!file.ready && !file.error && <span className="text-[11px] text-white/45 shrink-0">{t('fileReading')}</span>}
+                  {file.ready?.truncated && <span className="text-[11px] text-white/45 shrink-0">{t('filePartial')}</span>}
+                  <button
+                    type="button"
+                    onClick={() => removeFile(file.id)}
+                    className="text-white/40 hover:text-white/80 shrink-0 p-0.5 -mr-1 transition-colors"
+                    aria-label={t('removeAttachment')}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+          <div role="status" className="text-[12px] text-red-300 empty:hidden">
+            {[...new Set(attachedFiles.flatMap(f => (f.error ? [f.error] : [])))].map(code => (
+              <p key={code} className="m-0">{t(`fileError.${code}`)}</p>
+            ))}
+            {tooMany && <p className="m-0">{t('fileTooMany', { max: ATTACHMENT_MAX_FILES })}</p>}
+          </div>
         </div>
       )}
 
@@ -668,7 +697,7 @@ function CopilotPanelExpanded({
             type="file"
             className="hidden"
             multiple
-            accept=".json,.txt,.csv,.pdf,.png,.jpg,.jpeg,.yaml,.yml,.env,.log"
+            accept={ATTACHMENT_ACCEPT}
             onChange={handleFileChange}
           />
           <div className="flex items-end gap-2 px-3 py-[10px]">
@@ -885,6 +914,9 @@ function MessageRow({
         <p className="m-0 text-[13px] leading-[1.6] text-[#f7f7f7] whitespace-pre-wrap break-words text-left">
           {msg.content}
         </p>
+        {msg.files?.map(name => (
+          <p key={name} className="m-0 mt-1 text-[11.5px] text-white/50 text-left truncate" title={name}>{name}</p>
+        ))}
       </div>
       <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <ActionBtn label={copied ? t('copied') : t('copy')} onClick={handleCopy}>{copied ? ICONS.check : ICONS.copy}</ActionBtn>

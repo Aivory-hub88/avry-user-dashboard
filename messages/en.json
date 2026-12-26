@@ -1071,6 +1071,17 @@
     "clear": "Clear conversation",
     "attach": "Attach file",
     "removeAttachment": "Remove attachment",
+    "fileOnly": "Use this file.",
+    "fileReading": "Reading...",
+    "filePartial": "First part only",
+    "fileTooMany": "Attach up to {max} files at a time.",
+    "fileError": {
+      "TOO_LARGE": "The file is too large. The limit is 5 MB.",
+      "UNSUPPORTED": "This format cannot be read. Use PDF, Word (.docx), Excel (.xlsx), CSV or a text file.",
+      "NO_TEXT": "There is no readable text in this file. It may be a scan.",
+      "UNREADABLE": "The file could not be opened. It may be damaged or locked.",
+      "FAILED": "The file could not be uploaded. Please try again."
+    },
     "changesReady": "Changes ready for “{name}”",
     "workflowReady": "Workflow ready, {count, plural, one {# step} other {# steps}}",
     "validated": "Validated. Setup items: {count}",

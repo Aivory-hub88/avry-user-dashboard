@@ -281,7 +281,8 @@ function buildOutbound(op: CopilotOperation, bodyRecord: Record<string, unknown>
         targetPath: '/console/stream',
         outbound: {
           message: (bodyRecord.edit_request ?? bodyRecord.user_request ?? '') + WORKFLOW_JSON_HINT,
-          history: [],
+          // Attached files, if any; the edit itself needs no other history.
+          history: bodyRecord.files_turn ? [bodyRecord.files_turn] : [],
           mode: 'console',
           channel: 'console_ui',
           entrypoint: 'workflow_edit',
