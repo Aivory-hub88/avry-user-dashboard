@@ -12,7 +12,10 @@ export interface TeamHoursSource {
   teamSizeSource?: 'solo' | 'fte' | 'assumed_one' | 'team_total'
 }
 
-const h = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1))
+const num = (n: number, locale: Locale): string => {
+  const s = Number.isInteger(n) ? String(n) : n.toFixed(1)
+  return locale === 'id' ? s.replace('.', ',') : s
+}
 
 export function describeTeamHours(q: TeamHoursSource | null | undefined, locale: Locale): string | null {
   if (!q || q.manualHoursPerPersonWeekly == null || q.teamSizeCounted == null || !q.teamSizeSource || q.teamSizeSource === 'team_total') return null
@@ -20,6 +23,7 @@ export function describeTeamHours(q: TeamHoursSource | null | undefined, locale:
   const n = q.teamSizeCounted
   const total = q.totalManualHoursWeekly ?? per * n
   const id = locale === 'id'
+  const h = (v: number) => num(v, locale)
   if (q.teamSizeSource === 'assumed_one') {
     return id
       ? `Dihitung untuk 1 orang (${h(per)} jam/minggu) karena ukuran tim tidak diisi. Isi ukuran tim agar nilai mencerminkan seluruh tim.`

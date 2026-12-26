@@ -65,7 +65,7 @@ export default function AdvisoryContactModal({ open, onClose, companyName, local
     : 'I would like to schedule a session to walk through my Business Operations Analysis.'
 
   const mailtoFallback = () => {
-    const subject = `Advisory session request — ${company.trim() || name.trim()}`
+    const subject = `Advisory session request, ${company.trim() || name.trim()}`
     const body =
       `Name: ${name.trim()}\n` +
       `Company: ${company.trim()}\n` +
@@ -89,7 +89,7 @@ export default function AdvisoryContactModal({ open, onClose, companyName, local
           company: company.trim(),
           email: email.trim(),
           message: message.trim() || defaultMessage,
-          _subject: `Advisory session request — ${company.trim() || name.trim()}`,
+          _subject: `Advisory session request, ${company.trim() || name.trim()}`,
           _captcha: 'false',
           _template: 'table',
         }),
@@ -116,10 +116,10 @@ export default function AdvisoryContactModal({ open, onClose, companyName, local
             </div>
             <p className={styles.intro}>
               {locale === 'id' ? (
-                <>Terima kasih, {name.trim().split(' ')[0]} — kami telah menerima permintaan Anda dan akan menghubungi Anda di{' '}
+                <>Terima kasih, {name.trim().split(' ')[0]}. Kami telah menerima permintaan Anda dan akan menghubungi Anda di{' '}
                 {email.trim()} untuk menjadwalkan sesi.</>
               ) : (
-                <>Thanks, {name.trim().split(' ')[0]} — we&apos;ve received your request and will follow up at{' '}
+                <>Thanks, {name.trim().split(' ')[0]}. We&apos;ve received your request and will follow up at{' '}
                 {email.trim()} to schedule your session.</>
               )}
             </p>
@@ -210,8 +210,8 @@ export default function AdvisoryContactModal({ open, onClose, companyName, local
           {state === 'error' && (
             <p className={styles.errorNote}>
               {locale === 'id'
-                ? 'Tidak dapat terhubung ke layanan formulir kami — membuka klien email Anda sebagai gantinya.'
-                : "Couldn't reach our form service — opening your email client instead."}
+                ? 'Tidak dapat terhubung ke layanan formulir kami, membuka klien email Anda sebagai gantinya.'
+                : "Couldn't reach our form service, opening your email client instead."}
             </p>
           )}
 

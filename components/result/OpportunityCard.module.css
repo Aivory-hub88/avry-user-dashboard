@@ -33,7 +33,7 @@
 .name {
   font-size: 15px;
   font-weight: 600;
-  color: #e5e5e3;
+  color: #f5f5f7;
   margin: 0;
 }
 
@@ -70,6 +70,8 @@
 }
 
 .roiNote {
+  margin: 0;
+  line-height: 1.5;
   font-size: 13.5px;
   color: rgb(245 245 247 / 0.66);
 }
@@ -128,27 +130,9 @@
   color: #d4d4d8;
 }
 
-.trainingBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.trainingTrack {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
+.roiSubNote {
+  margin: 0;
+  font-size: 13.5px;
   line-height: 1.5;
-}
-
-.trainingAudience {
-  font-weight: 600;
-  color: #d4d4d8;
-}
-
-.trainingDetail {
-  color: #a1a1aa;
+  color: rgb(245 245 247 / 0.66);
 }

@@ -70,6 +70,8 @@ export default function AivoryAssistant() {
   }
 
   const pageContext = getPageContext(pathname ?? "")
+  // On phones the diagnostic form and its review page keep their main button in the bottom corner this button floats over.
+  const yieldsOnPhone = /^\/diagnostics\/deep(\/summary)?\/?$/.test(pathname ?? "")
   const visible = ALLOWED_PATHS.some(p => (pathname ?? "").startsWith(p))
 
   // Init session once
@@ -465,7 +467,7 @@ export default function AivoryAssistant() {
       {/* FAB */}
       <button
         ref={fabRef}
-        className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full shadow-lg hover:scale-105 transition-transform duration-200 flex items-center justify-center flex-shrink-0 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+        className={`fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full shadow-lg active:scale-95 transition-transform duration-150 ease-out flex items-center justify-center flex-shrink-0 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3${yieldsOnPhone && !open ? ' max-md:hidden' : ''}`}
         style={{
           background: 'rgba(53,53,50,0.85)',
           backdropFilter: 'blur(8px)',

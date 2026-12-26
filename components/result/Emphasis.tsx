@@ -25,7 +25,9 @@ const PATTERN = new RegExp(
   'g',
 )
 
-export function emphasise(text: string): ReactNode[] {
+export function emphasise(raw: string): ReactNode[] {
+  // Stored reports and written analysis can still carry long dashes; Aivory copy does not use them.
+  const text = raw.replace(/\s+—\s+/g, ', ')
   const out: ReactNode[] = []
   let last = 0
   for (const m of text.matchAll(PATTERN)) {

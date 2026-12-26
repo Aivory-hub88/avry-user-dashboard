@@ -46,7 +46,6 @@
   font: inherit; font-size: 0.9rem; font-weight: 500; color: rgb(140 180 255);
   transition: background 150ms ease, transform 120ms ease-out;
 }
-.textButton:hover { background: rgb(255 255 255 / 0.08); }
 .textButton:active { transform: scale(0.97); }
 .textButton:focus-visible { outline: 2px solid rgb(255 255 255 / 0.75); outline-offset: 2px; }
 
@@ -55,24 +54,23 @@
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   padding: 12px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 0;
   border-radius: 999px;
   color: #f4f4f5;
-  background: #27272a;
+  background: #48484f;
   backdrop-filter: none;
   box-shadow: none;
   font: inherit; font-size: 0.94rem; font-weight: 600; letter-spacing: -0.01em;
   text-shadow: none;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.glassButton:hover:not(:disabled) {
-  background: #323238;
-  border-color: rgba(255, 255, 255, 0.32);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .textButton:hover { background: rgb(255 255 255 / 0.08); }
+  .glassButton:hover:not(:disabled) { background: #55555d; }
 }
 .glassButton:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .glassButton:focus-visible { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 3px; }
 .glassButton:disabled { opacity: 0.55; cursor: default; }
@@ -97,5 +95,5 @@
 @media (prefers-contrast: more) {
   .group { background: #232327; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
   .rowLabel, .groupNote { color: rgb(245 245 247 / 0.85); }
-  .glassButton { background: #4a4a50; border-color: #fff; }
+  .glassButton { background: #63636b; }
 }

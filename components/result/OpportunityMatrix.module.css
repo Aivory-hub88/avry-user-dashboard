@@ -1,20 +1,21 @@
 .container {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
 }
 
 .svg {
   display: block;
-  overflow: visible;
+  max-width: 100%;
+  height: auto;
 }
 
 .legend {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 4px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .legendItem {
@@ -31,9 +32,8 @@
 }
 
 .legendLabel {
-  font-size: 12px;
-  color: #a1a1aa;
-  white-space: nowrap;
+  font-size: 13.5px;
+  color: rgb(245 245 247 / 0.72);
 }
 
 .axis {
@@ -42,26 +42,26 @@
 }
 
 .axisLabel {
-  font-size: 11px;
-  fill: #a3a39c;
+  font-size: 12px;
+  fill: #a1a1aa;
   text-anchor: middle;
 }
 
 .axisLabelY {
-  font-size: 11px;
-  fill: #a3a39c;
+  font-size: 12px;
+  fill: #a1a1aa;
   text-anchor: middle;
 }
 
 .quadrantLabel {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.03em;
 }
 
-.labelQuickWin { fill: var(--color-accent); }
+.labelQuickWin { fill: var(--color-accent-report); }
 .labelThankless { fill: #e08a8a; }
-.labelNeutral { fill: #8f9089; }
+.labelNeutral { fill: #a1a1aa; }
 
 .quadQuickWin { fill: rgb(from var(--color-accent-report) r g b / 0.06); }
 .quadMajorProject { fill: rgba(96, 165, 250, 0.04); }
@@ -76,5 +76,5 @@
 
 .dot {
   cursor: pointer;
-  transition: r 0.15s ease;
+  transition: opacity 150ms ease;
 }

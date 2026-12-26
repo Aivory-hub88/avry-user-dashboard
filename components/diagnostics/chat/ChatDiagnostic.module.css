@@ -5,7 +5,13 @@
      report accent read as cheap on these surfaces. */
   --accent: #f4f4f5;
   --line: rgba(255, 255, 255, 0.09);
-  --glass: rgba(255, 255, 255, 0.045);
+  --glass: rgba(255, 255, 255, 0.06);
+  /* Every control is one flat tone, with no outline and never white: a fill that gets lighter as it gets closer to use. */
+  --fill: rgba(255, 255, 255, 0.07);
+  --fill-hover: rgba(255, 255, 255, 0.11);
+  --fill-on: rgba(255, 255, 255, 0.17);
+  --button: #48484f;
+  --button-hover: #55555d;
   height: 100%;
   min-height: 0;
   display: flex;
@@ -42,14 +48,19 @@
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.75rem; font-weight: 700;
   color: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--line);
-  transition: all 0.25s ease;
+  background: var(--fill);
+  transition: background-color 200ms ease, color 200ms ease;
 }
-.dotActive { color: #0b0b10; background: var(--accent); border-color: var(--accent); }
-.dotDone { color: var(--accent); border-color: var(--accent); }
+.dotDone { color: #f5f5f4; background: var(--fill-on); }
+.dotActive { color: #fff; background: #63636b; }
 .lang, .summaryBtn {
-  background: var(--glass); border: 1px solid var(--line); border-radius: 8px;
-  color: #f5f5f4; font: inherit; font-size: 0.8rem; padding: 6px 10px; cursor: pointer;
+  background-color: var(--fill); border: 0; border-radius: 999px;
+  color: #f5f5f4; font: inherit; font-size: 0.8rem; padding: 8px 14px; cursor: pointer;
+}
+.lang {
+  appearance: none; -webkit-appearance: none; color-scheme: dark; padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a1a1aa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
 }
 .summaryBtn { display: none; }
 
@@ -63,6 +74,7 @@
 
 .botRow, .userRow { display: flex; animation: rise 0.28s ease both; }
 .userRow { justify-content: flex-end; }
+@keyframes pop { from { opacity: 0; transform: scale(0.97) translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .bot {
@@ -82,19 +94,21 @@
   text-align: left;
   font: inherit; font-size: 0.92rem; line-height: 1.5; color: #f1f1f2;
   background: #2b2b2f;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 0;
   border-radius: 18px 18px 4px 18px;
   cursor: pointer;
   white-space: pre-wrap; overflow-wrap: anywhere;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.user:hover { background: #343439; }
-.userEditing { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.user:active { transform: scale(0.985); }
+.user:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.75); outline-offset: 2px; }
+.userEditing { background: #44444b; }
 .editHint {
   display: block; margin-top: 2px; font-size: 0.68rem; color: rgba(255, 255, 255, 0.4);
-  max-height: 0; opacity: 0; overflow: hidden; transition: all 0.15s ease;
+  position: absolute; right: 4px; top: calc(100% + 2px); margin: 0; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 150ms ease;
 }
-.user:hover .editHint { max-height: 16px; opacity: 1; }
+.user:focus-visible .editHint { opacity: 1; }
 
 .typing { display: inline-flex; gap: 5px; align-items: center; padding: 10px 0; }
 .typing i {
@@ -116,11 +130,10 @@
 .composerWrap { flex-shrink: 0; padding: 8px 20px 18px; }
 .composer {
   max-width: 720px; margin: 0 auto;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  background: #232326;
+  border: 0;
+  border-radius: 20px;
   padding: 12px;
-  backdrop-filter: blur(18px);
   animation: rise 0.25s ease both;
 }
 .composerRow { display: flex; gap: 8px; align-items: flex-end; }
@@ -143,22 +156,23 @@
 .option {
   display: flex; align-items: center; gap: 10px; width: 100%;
   text-align: left; font: inherit; font-size: 0.9rem; line-height: 1.4; color: #f5f5f4;
-  background: var(--glass); border: 1px solid var(--line); border-radius: 12px;
-  padding: 10px 14px; cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  background: var(--fill); border: 0; border-radius: 12px;
+  padding: 11px 14px; cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.option:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.07); }
-.option:active { transform: scale(0.99); }
-.optionOn { border-color: rgba(255, 255, 255, 0.65); background: rgba(255, 255, 255, 0.1); }
+.option:active { transform: scale(0.985); }
+.option:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.75); outline-offset: -2px; }
+.optionOn { background: var(--fill-on); }
 .select {
   width: 100%; color-scheme: dark;
   appearance: none; -webkit-appearance: none;
   font: inherit; font-size: 0.95rem; color: #f5f5f4;
-  background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23aaa' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border: 1px solid var(--line); border-radius: 12px;
-  padding: 12px 40px 12px 14px; cursor: pointer; outline: none;
+  background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23aaa' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 0; border-radius: 12px;
+  transition: background-color 150ms ease;
+  padding: 13px 40px 13px 14px; cursor: pointer; outline: none;
 }
-.select:hover, .select:focus, .selectOpen { border-color: rgba(255, 255, 255, 0.45); }
+.select:focus-visible, .selectOpen { background-color: var(--fill-hover); }
 .select { text-align: left; }
 .selectPh { color: rgba(255, 255, 255, 0.45); }
 
@@ -168,9 +182,11 @@
   position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30;
   display: flex; flex-direction: column;
   max-height: min(340px, 50vh);
-  background: #17171d; border: 1px solid var(--line); border-radius: 14px;
+  /* Solid on purpose: the composer behind it is already blurred, and a blur inside a blur cannot see the page, so a
+     translucent panel let the chat text show through the options. */
+  background: #303035; border: 0; border-radius: 16px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-  overflow: hidden; animation: rise 0.18s ease both;
+  overflow: hidden; transform-origin: bottom center; animation: pop 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 .ddSearch {
   flex-shrink: 0; width: 100%; box-sizing: border-box;
@@ -184,15 +200,13 @@
   background: transparent; border: none; border-radius: 9px;
   padding: 9px 12px; cursor: pointer;
 }
-.ddItem:hover { background: rgba(255, 255, 255, 0.08); }
 .ddItemOn { background: rgba(255, 255, 255, 0.14); font-weight: 600; }
 
 .cardHead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 .chip {
   font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em;
   padding: 3px 10px; border-radius: 999px;
-  color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--line);
+  color: rgba(255, 255, 255, 0.8); background: var(--fill);
 }
 .hint { font-size: 0.75rem; color: rgba(255, 255, 255, 0.45); }
 .cardHead .editTag { margin: 0 0 0 auto; }
@@ -200,33 +214,39 @@
   flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.75rem; font-weight: 700; color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line);
+  background: var(--fill);
 }
 /* multi-select shares the numbered badge; selected fills and shows a tick */
-.optionOn .num { background: var(--accent); border-color: var(--accent); color: #0b0b10; }
+.optionOn .num { background: #71717a; color: #fff; }
 .optText { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .optTitle { font-weight: 600; }
 .optDesc { font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); }
 
 .primary {
   flex-shrink: 0; border: none; cursor: pointer;
-  background: var(--accent); color: #0b0b10;
-  font: inherit; font-size: 0.85rem; font-weight: 700;
+  background: var(--button); color: #f5f5f4;
+  font: inherit; font-size: 0.85rem; font-weight: 600;
   padding: 9px 18px; border-radius: 10px;
 }
-.primary:hover { filter: brightness(1.08); }
+.primary { transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.primary:active { transform: scale(0.97); }
 .ghost {
-  border: 1px solid var(--line); background: transparent; color: rgba(255, 255, 255, 0.75); cursor: pointer;
-  font: inherit; font-size: 0.8rem; padding: 7px 14px; border-radius: 10px;
+  border: 0; background: var(--fill); color: rgba(255, 255, 255, 0.85); cursor: pointer;
+  font: inherit; font-size: 0.85rem; padding: 9px 16px; border-radius: 10px;
 }
-.ghost:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+.ghost { transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ghost:active { transform: scale(0.97); }
 /* Skip chip shown under an optional question */
 .skipChip {
-  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.85); cursor: pointer;
+  border: 0; background: var(--fill); color: rgba(255, 255, 255, 0.85); cursor: pointer;
   font: inherit; font-size: 0.85rem; padding: 7px 16px; border-radius: 999px;
 }
-.skipChip:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.skipChip { transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.skipChip:active:not(:disabled) { transform: scale(0.97); }
 .skipChip:disabled { opacity: 0.5; cursor: default; }
+
+/* Behind the phone summary sheet; the desktop layout has no scrim. */
+.scrim { display: none; }
 
 /* ── side panel ── */
 .panel {
@@ -237,23 +257,23 @@
 }
 .panelHead {
   display: flex; justify-content: space-between; align-items: center;
-  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.45); margin-bottom: 10px;
+  font-size: 0.82rem; font-weight: 600;
+  color: rgba(255, 255, 255, 0.62); margin-bottom: 10px;
 }
-.sheetClose { display: none; background: none; border: none; color: var(--accent); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.sheetClose { display: none; background: none; border: none; color: var(--accent); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 10px 12px; margin: -10px -12px; }
 .facts { display: flex; flex-direction: column; gap: 10px; }
 .company { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .companyName { font-weight: 700; font-size: 1.05rem; }
 .companySite { font-size: 0.8rem; color: rgba(255, 255, 255, 0.55); margin-top: 2px; overflow-wrap: anywhere; }
 .fact { display: flex; flex-direction: column; gap: 2px; animation: rise 0.3s ease both; }
-.factLabel { font-size: 0.7rem; color: rgba(255, 255, 255, 0.4); }
+.factLabel { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); }
 .factValue { font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
 .muted { color: rgba(255, 255, 255, 0.4); font-size: 0.8rem; margin: 0; }
 .progressBlock { margin-top: auto; }
 .phaseRow { margin-bottom: 12px; }
 .phaseRowTop { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; margin-bottom: 5px; }
 .bar { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.barFill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+.barFill { width: 100%; height: 100%; background: var(--accent); transform-origin: left; transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1); }
 
 /* ── narrow: panel becomes a bottom sheet ── */
 @media (max-width: 960px) {
@@ -264,27 +284,35 @@
   .panel {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     width: auto; max-height: 72vh;
-    background: #121218; border: 1px solid var(--line); border-radius: 20px 20px 0 0;
-    transform: translateY(105%); transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    background: #202023; border: 1px solid var(--line); border-radius: 20px 20px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom)); visibility: hidden;
+    transform: translateY(105%); transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 280ms;
   }
-  .panelOpen { transform: none; }
+  .panelOpen { transform: none; visibility: visible; transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s; }
+  .scrim {
+    display: block; position: fixed; inset: 0; z-index: 39; border: 0; padding: 0;
+    background: rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+  }
+  .scrimOpen { opacity: 1; pointer-events: auto; }
   .sheetClose { display: inline-block; }
   .scroll { padding: 18px 14px 8px; }
-  /* keep clear of the app's floating assistant button (bottom-right) */
-  .composerWrap { padding: 6px 84px 14px 12px; }
+  .composerWrap { padding: 6px 12px calc(14px + env(safe-area-inset-bottom)); }
   .bot { max-width: 94%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .botRow, .userRow, .divider, .composer, .fact { animation: none; }
   .typing i { animation: none; }
+  .panel, .barFill { transition: none; }
+  .ddPanel { animation: none; }
+  .option:active, .primary:active, .ghost:active, .skipChip:active, .user:active, .sendBtn:active { transform: none !important; }
 }
 
 /* ── summary card: muted recap on top, white lead line below ── */
 .summaryCard {
   width: 100%; box-sizing: border-box;
-  background: #1b1b1d;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #232326;
+  border: 0;
   border-radius: 18px;
   padding: 18px 22px;
 }
@@ -316,11 +344,11 @@
 .sendBtn {
   flex-shrink: 0; width: 32px; height: 32px; border-radius: 20px;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid transparent; background: #52525b; color: rgba(255, 255, 255, 0.6);
-  cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  border: 0; background: var(--fill); color: rgba(255, 255, 255, 0.5);
+  cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.sendBtnOn { background: #17171b; color: #fff; border-color: #52525b; }
-.sendBtnOn:hover { background: rgba(255, 255, 255, 0.1); }
+.sendBtn:active { transform: scale(0.95); }
+.sendBtnOn { background: #5d5d66; color: #fff; }
 
 /* Aivory Aether mark under the composer, right-aligned like the Console */
 .aetherRow { max-width: 720px; margin: 8px auto 0; display: flex; justify-content: flex-end; padding-right: 4px; }
@@ -349,14 +377,6 @@
 @keyframes streamBlink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .streamCaret { animation: none; } }
 
-/* Frosted glass pop-up, see styles/globals.css */
-.ddPanel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(34, 34, 38, 0.82) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
-}
-
 /* ── hours question: one number per problem ── */
 .hoursEarlier { margin: 0 0 10px; font-size: 0.8rem; line-height: 1.5; color: rgba(255, 255, 255, 0.5); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hoursList { max-height: 40vh; overflow-y: auto; }
@@ -366,11 +386,11 @@
 .hoursField { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .hoursInput {
   width: 72px; box-sizing: border-box; padding: 8px 10px; text-align: right;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 10px;
+  background: var(--fill); border: 0; border-radius: 10px;
   color: #fff; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; outline: none;
 }
-.hoursInput:focus-visible { border-color: rgba(255, 255, 255, 0.55); }
-.hoursInputBad, .hoursInputBad:focus-visible { border-color: #f87171; }
+.hoursInput:focus-visible { background: var(--fill-on); }
+.hoursInputBad, .hoursInputBad:focus-visible { background: rgba(248, 113, 113, 0.2); color: #fecaca; }
 .hoursUnit { font-size: 0.8rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
 @media (max-width: 520px) {
   .hoursRow { gap: 10px; }
@@ -379,3 +399,24 @@
   .hoursFoot { flex-wrap: wrap; }
   .hoursFoot > span:first-child { flex: 0 0 100%; }
 }
+
+/* The question behind an answer that is being edited, so it is clear what is changing. */
+.editing { width: 100%; box-sizing: border-box; margin: 0 0 10px; }
+.editingTag { display: block; font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); }
+.editingQuestion { display: block; margin-top: 2px; font-size: 0.95rem; font-weight: 600; line-height: 1.45; color: #f5f5f4; }
+.composerInline .editing { flex: 0 0 100%; margin: 6px 0 0; }
+
+/* Hover only where there is a real pointer: on touch it would stick after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .user:hover { background: #343439; }
+  .user:hover .editHint { opacity: 1; }
+  .option:hover, .select:hover, .lang:hover, .summaryBtn:hover { background-color: var(--fill-hover); }
+  .optionOn:hover { background-color: var(--fill-on); }
+  .ddItem:hover { background: rgba(255, 255, 255, 0.08); }
+  .primary:hover { background: var(--button-hover); }
+  .sendBtnOn:hover { background: #6b6b75; }
+  .ghost:hover, .skipChip:hover:not(:disabled) { background: var(--fill-hover); color: #fff; }
+}
+/* The number-key hint means nothing without a keyboard. */
+@media (hover: none) { .keyHint { display: none; } }
+.primary:focus-visible, .ghost:focus-visible, .skipChip:focus-visible, .sendBtn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }

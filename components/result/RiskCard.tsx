@@ -14,8 +14,8 @@ const severityClass: Record<string, string> = {
 }
 
 const severityLabel: Record<'en' | 'id', Record<string, string>> = {
-  en: { HIGH: 'HIGH', MEDIUM: 'MEDIUM', LOW: 'LOW' },
-  id: { HIGH: 'TINGGI', MEDIUM: 'SEDANG', LOW: 'RENDAH' },
+  en: { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' },
+  id: { HIGH: 'Tinggi', MEDIUM: 'Sedang', LOW: 'Rendah' },
 }
 
 export default function RiskCard({ risk, locale = 'en' }: RiskCardProps) {

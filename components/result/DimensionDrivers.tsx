@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import type { DimensionKey, ScoreDrivers } from '@/types/diagnostic'
 import { humanizeDimensionKey } from '@/lib/resultFormatters'
 import { DIM_CONSEQUENCE_CHAINS, formatConsequenceChain } from '@/lib/readinessNarrative'
@@ -30,7 +31,7 @@ export default function DimensionDrivers({ scoreDrivers, locale = 'en' }: Dimens
 
   return (
     <div className={styles.container}>
-      <span className={styles.heading}>{locale === 'id' ? 'Faktor skor — apa yang menggerakkan setiap dimensi' : 'Score drivers — what moved each dimension'}</span>
+      <span className={styles.heading}>{locale === 'id' ? 'Faktor skor: apa yang menggerakkan setiap dimensi' : 'Score drivers: what moved each dimension'}</span>
       <div className={styles.rows}>
         {DIMENSION_ORDER.map((key) => {
           const drivers = scoreDrivers[key]
@@ -47,7 +48,7 @@ export default function DimensionDrivers({ scoreDrivers, locale = 'en' }: Dimens
                 aria-expanded={isOpen}
               >
                 <span className={styles.rowLabel}>{humanizeDimensionKey(key, locale)}</span>
-                <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}>▾</span>
+                <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`} />
               </button>
 
               {isOpen && (

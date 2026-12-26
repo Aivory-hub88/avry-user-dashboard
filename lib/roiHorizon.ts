@@ -51,6 +51,6 @@ export function horizonNote(
         : `${breakEvenYears.toFixed(1)} years`
       : null
   return locale === 'id'
-    ? `Jendela ROI diperpanjang ke ${years} tahun${be ? ` karena titik impas kasus ini ada di ${be}` : ''} — bukan 3 tahun standar, agar jendela penilaian mencakup titik impasnya.`
-    : `The ROI window is extended to ${years} years${be ? ` because this case breaks even at ${be}` : ''} — not the standard 3, so the appraisal window actually contains the break-even point.`
+    ? `Jendela ROI diperpanjang ke ${years} tahun${be ? ` karena titik impas kasus ini ada di ${be}` : ''}, bukan 3 tahun standar, agar jendela penilaian mencakup titik impasnya.`
+    : `The ROI window is extended to ${years} years${be ? ` because this case breaks even at ${be}` : ''}, not the standard 3, so the appraisal window actually contains the break-even point.`
 }

@@ -1,3 +1,5 @@
+import { ROI_DISPLAY_CAP } from '@/lib/roiDisplay'
+
 /**
  * Single source of truth for the Executive Operational Diagnosis narrative
  * shared by the PDF export (lib/pdfExport.ts) and the on-screen final-result
@@ -11,6 +13,9 @@
  * branches (never a translated interpolation into the other language's
  * grammar), per the English-specific-grammar note on buildExecutiveSummary.
  */
+
+/** A title inside a sentence: lower case, but abbreviations such as CS, AI or SDM keep their capitals. */
+const midSentence = (title: string): string => title.replace(/\S+/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()))
 
 export type Locale = 'en' | 'id'
 
@@ -170,16 +175,16 @@ export function maturityLevelLabel(level: string, locale: Locale = 'en'): string
  */
 export const MATURITY_BANDS: Record<Locale, Array<{ level: string; range: string; meaning: string }>> = {
   en: [
-    { level: 'Nascent', range: '0–34', meaning: 'the foundational building blocks — reliable data, documented processes, and clear ownership — are not yet in place, so operational groundwork should come before any automation investment' },
+    { level: 'Nascent', range: '0–34', meaning: 'the foundational building blocks (reliable data, documented processes, and clear ownership) are not yet in place, so operational groundwork should come before any automation investment' },
     { level: 'Initiating', range: '35–49', meaning: 'the organisation can support closely supervised pilots in narrow, low-risk workflows while the underlying data and process foundations are built up' },
-    { level: 'Developing', range: '50–64', meaning: 'the organisation can standardise and instrument its core workflows while piloting automation in narrow, low-risk areas — but is not yet ready for a broad, multi-department rollout' },
+    { level: 'Developing', range: '50–64', meaning: 'the organisation can standardise and instrument its core workflows while piloting automation in narrow, low-risk areas, but is not yet ready for a broad, multi-department rollout' },
     { level: 'Defined', range: '65–79', meaning: 'the organisation is ready for systematic operational transformation across several functions, with governance mature enough to manage risk at scale' },
     { level: 'Optimising', range: '80–100', meaning: 'well-instrumented operational foundations are in place across the organisation, and the focus shifts from standardisation to compounding advantage' },
   ],
   id: [
-    { level: 'Nascent', range: '0–34', meaning: 'landasan fundamental — data yang andal, proses yang terdokumentasi, dan kepemilikan yang jelas — belum tersedia, sehingga fondasi operasional perlu dibangun lebih dulu sebelum investasi otomasi apa pun' },
+    { level: 'Nascent', range: '0–34', meaning: 'landasan fundamental (data yang andal, proses yang terdokumentasi, dan kepemilikan yang jelas) belum tersedia, sehingga fondasi operasional perlu dibangun lebih dulu sebelum investasi otomasi apa pun' },
     { level: 'Initiating', range: '35–49', meaning: 'organisasi dapat mendukung uji coba yang diawasi ketat pada alur kerja yang sempit dan berisiko rendah, sembari fondasi data dan proses yang mendasarinya terus dibangun' },
-    { level: 'Developing', range: '50–64', meaning: 'organisasi dapat menstandardisasi dan menginstrumentasi alur kerja intinya sambil menguji coba otomasi pada area yang sempit dan berisiko rendah — namun belum siap untuk peluncuran luas di banyak departemen' },
+    { level: 'Developing', range: '50–64', meaning: 'organisasi dapat menstandardisasi dan menginstrumentasi alur kerja intinya sambil menguji coba otomasi pada area yang sempit dan berisiko rendah, namun belum siap untuk peluncuran luas di banyak departemen' },
     { level: 'Defined', range: '65–79', meaning: 'organisasi siap untuk transformasi operasional sistematis di beberapa fungsi, dengan tata kelola yang cukup matang untuk mengelola risiko dalam skala besar' },
     { level: 'Optimising', range: '80–100', meaning: 'fondasi operasional yang terinstrumentasi dengan baik sudah tersedia di seluruh organisasi, dan fokus bergeser dari standardisasi menuju keunggulan yang terus berlipat' },
   ],
@@ -268,19 +273,19 @@ export function buildOperationalHealthPlainLanguage(
 export const GLOSSARY_TERMS: Record<Locale, Array<{ term: string; definition: string }>> = {
   en: [
     { term: 'ROI (Return on Investment)', definition: 'The percentage return you get back relative to what you invested.' },
-    { term: 'NPV (Net Present Value)', definition: "Future returns valued in today's money — can be negative even when ROI is positive (see Financial Case)." },
+    { term: 'NPV (Net Present Value)', definition: "Future returns valued in today's money, can be negative even when ROI is positive (see Financial Case)." },
     { term: 'Payback Period', definition: 'How long it takes for the investment to pay for itself.' },
     { term: 'Quick Win', definition: 'A fast, low-effort step with results that show up quickly.' },
-    { term: 'Transformation Blueprint', definition: 'The technical plan for deploying AI in your business — data sources, agent structure, workflow sequencing.' },
+    { term: 'Transformation Blueprint', definition: 'The technical plan for deploying AI in your business: data sources, agent structure, workflow sequencing.' },
     { term: 'Hand-off', definition: 'The point where a task passes from an AI agent to a human, or back.' },
     { term: 'FTE (Full-Time Equivalent)', definition: 'Headcount measured in full-time positions.' },
   ],
   id: [
     { term: 'ROI (Return on Investment)', definition: 'Persentase keuntungan yang kembali dibandingkan biaya yang dikeluarkan.' },
-    { term: 'NPV (Net Present Value)', definition: 'Nilai keuntungan masa depan setelah dihitung ke nilai uang saat ini — bisa negatif meski ROI positif (lihat Analisis Keuangan).' },
+    { term: 'NPV (Net Present Value)', definition: 'Nilai keuntungan masa depan setelah dihitung ke nilai uang saat ini, bisa negatif meski ROI positif (lihat Analisis Keuangan).' },
     { term: 'Payback Period (waktu balik modal)', definition: 'Waktu yang dibutuhkan investasi untuk kembali modal.' },
     { term: 'Quick Win', definition: 'Langkah cepat dengan usaha rendah yang hasilnya cepat terlihat.' },
-    { term: 'Transformation Blueprint', definition: 'Rencana teknis penerapan AI di bisnis Anda — sumber data, struktur agen, urutan alur kerja.' },
+    { term: 'Transformation Blueprint', definition: 'Rencana teknis penerapan AI di bisnis Anda: sumber data, struktur agen, urutan alur kerja.' },
     { term: 'Hand-off', definition: 'Titik di mana suatu pekerjaan dialihkan dari agen AI ke manusia, atau sebaliknya.' },
     { term: 'FTE (Full-Time Equivalent)', definition: 'Jumlah karyawan dihitung setara posisi penuh waktu.' },
   ],
@@ -338,18 +343,18 @@ export function buildFinancialTermsNote(
   if (opts.basis === 'required') {
     const H = horizonYears
     if (locale === 'id') {
-      return `Kotak ROI ${H} Tahun di atas dihitung SEBELUM biaya berjalan (plan Aivory mulai tahun ke-2); Kisaran ROI ${H} Tahun di bawah dihitung SETELAH biaya itu dikurangi — jadi keduanya wajar berbeda.` +
+      return `Kotak ROI ${H} Tahun di atas dihitung SEBELUM biaya berjalan (plan Aivory mulai tahun ke-2); Kisaran ROI ${H} Tahun di bawah dihitung SETELAH biaya itu dikurangi, jadi keduanya wajar berbeda.` +
         (opts.hasCapacityRoi ? ` Blok nilai kapasitas menambahkan biaya rekrutmen yang dihindari di atas nilai Financial Case, dan sengaja ditampilkan terpisah.` : '') +
         ` NPV menghitung nilai waktu uang (diskonto 10%), sehingga angkanya lebih kecil daripada selisih penghematan dan investasi.`
     }
-    return `The ${H}-Year ROI tile above is calculated BEFORE running costs (the Aivory plan from year 2); the ${H}-Year ROI range below is calculated AFTER them — so the two are expected to differ.` +
+    return `The ${H}-Year ROI tile above is calculated BEFORE running costs (the Aivory plan from year 2); the ${H}-Year ROI range below is calculated AFTER them, so the two are expected to differ.` +
       (opts.hasCapacityRoi ? ` The capacity-value block adds the hiring cost avoided on top of the Financial Case value, deliberately shown separately.` : '') +
       ` NPV prices in the time value of money (10% discount), so it is smaller than the plain gap between savings and investment.`
   }
   if (locale === 'id') {
-    return `ROI ${horizonYears} Tahun di atas dihitung SEBELUM biaya operasional berjalan (lisensi, pemeliharaan, dukungan); Kisaran ROI ${horizonYears} Tahun di bawah dihitung SETELAH biaya itu dikurangi — jadi keduanya wajar berbeda. NPV juga bisa tampak negatif meski ROI positif: NPV menghitung nilai waktu uang dan menjumlahkan untung-rugi dari tahun ke tahun, jadi di periode sebelum modal kembali (payback), angkanya normal masih minus.`
+    return `ROI ${horizonYears} Tahun di atas dihitung SEBELUM biaya operasional berjalan (lisensi, pemeliharaan, dukungan); Kisaran ROI ${horizonYears} Tahun di bawah dihitung SETELAH biaya itu dikurangi, jadi keduanya wajar berbeda. NPV juga bisa tampak negatif meski ROI positif: NPV menghitung nilai waktu uang dan menjumlahkan untung-rugi dari tahun ke tahun, jadi di periode sebelum modal kembali (payback), angkanya normal masih minus.`
   }
-  return `The ${horizonYears}-Year ROI above is calculated BEFORE ongoing running costs (licenses, maintenance, support); the ${horizonYears}-Year ROI range below is calculated AFTER those costs are deducted — so the two numbers are expected to differ. NPV can also look negative even when ROI is positive: NPV accounts for the time value of money and nets cumulative gains against the investment, so it is normal for it to still read negative before the payback point is reached.`
+  return `The ${horizonYears}-Year ROI above is calculated BEFORE ongoing running costs (licenses, maintenance, support); the ${horizonYears}-Year ROI range below is calculated AFTER those costs are deducted, so the two numbers are expected to differ. NPV can also look negative even when ROI is positive: NPV accounts for the time value of money and nets cumulative gains against the investment, so it is normal for it to still read negative before the payback point is reached.`
 }
 
 /**
@@ -393,12 +398,12 @@ export function formatConsequenceChain(chain: string[]): string {
  * fragments joined by arrows.
  */
 const DIM_CONSEQUENCE_NARRATIVE_ID: Record<string, string> = {
-  data: 'Karena kematangan data masih rendah, keputusan operasional jadi tidak konsisten. Kalau ini dibiarkan, potensi otomasi ikut terbatas — dan pada akhirnya biaya operasional jadi lebih tinggi dari seharusnya.',
-  process: 'Karena proses inti belum terdokumentasi, operasional jadi rapuh dan bergantung pada orang tertentu. Kalau ini dibiarkan, otomasi akan gagal begitu ada pengecualian — dan penskalaan jadi lebih lambat serta berisiko.',
-  strategy: 'Karena belum ada KPI operasional yang terukur, value dari setiap peningkatan jadi tidak terlihat. Kalau ini dibiarkan, keputusan investasi akan terus tertahan — dan peluang efisiensi yang ada jadi tidak terdanai.',
-  people: 'Karena keterampilan dan kepemilikan tim belum jelas, adopsi perubahan jadi terhambat. Kalau ini dibiarkan, alat yang sudah disiapkan akan tetap tidak terpakai — dan pekerjaan manual terus berlanjut seperti biasa.',
-  governance: 'Karena belum ada struktur pengawasan, kualitas eksekusi jadi tidak konsisten. Kalau ini dibiarkan, risiko operasional akan berlipat ganda — dan setiap upaya penskalaan justru melipatgandakan kesalahan.',
-  security: 'Karena aturan keamanan data belum jelas, ada risiko data sensitif bocor atau disalahgunakan. Kalau ini dibiarkan, masalah compliance biasanya baru ketahuan belakangan — saat itu sudah terlambat dan menghambat proyek transformasi yang sedang berjalan.',
+  data: 'Karena kematangan data masih rendah, keputusan operasional jadi tidak konsisten. Kalau ini dibiarkan, potensi otomasi ikut terbatas, dan pada akhirnya biaya operasional jadi lebih tinggi dari seharusnya.',
+  process: 'Karena proses inti belum terdokumentasi, operasional jadi rapuh dan bergantung pada orang tertentu. Kalau ini dibiarkan, otomasi akan gagal begitu ada pengecualian, dan penskalaan jadi lebih lambat serta berisiko.',
+  strategy: 'Karena belum ada KPI operasional yang terukur, value dari setiap peningkatan jadi tidak terlihat. Kalau ini dibiarkan, keputusan investasi akan terus tertahan, dan peluang efisiensi yang ada jadi tidak terdanai.',
+  people: 'Karena keterampilan dan kepemilikan tim belum jelas, adopsi perubahan jadi terhambat. Kalau ini dibiarkan, alat yang sudah disiapkan akan tetap tidak terpakai, dan pekerjaan manual terus berlanjut seperti biasa.',
+  governance: 'Karena belum ada struktur pengawasan, kualitas eksekusi jadi tidak konsisten. Kalau ini dibiarkan, risiko operasional akan berlipat ganda, dan setiap upaya penskalaan justru melipatgandakan kesalahan.',
+  security: 'Karena aturan keamanan data belum jelas, ada risiko data sensitif bocor atau disalahgunakan. Kalau ini dibiarkan, masalah compliance biasanya baru ketahuan belakangan. Saat itu sudah terlambat dan menghambat proyek transformasi yang sedang berjalan.',
 }
 
 /** Returns the flowing-prose consequence narrative for 'id', or null for 'en' (caller keeps using the chip-chain UI in that case). */
@@ -486,7 +491,7 @@ export function buildFirstMoves(m: FirstMovesInputs, locale: Locale = 'en'): Fir
     if (m.topOpportunity) {
       moves.push({
         title: `Buktikan value dengan cepat: ${m.topOpportunity.title}`,
-        body: `Peluang awal dengan dampak tertinggi — waktu ke value ${m.topOpportunity.timeToValueWeeks} minggu${m.topOpportunity.dataReadiness === 'ready' ? ', data sudah siap hari ini' : ''}.`,
+        body: `Peluang awal dengan dampak tertinggi, waktu ke value ${m.topOpportunity.timeToValueWeeks} minggu${m.topOpportunity.dataReadiness === 'ready' ? ', data sudah siap hari ini' : ''}.`,
       })
     }
     if (!m.hasBudgetInput) {
@@ -509,7 +514,7 @@ export function buildFirstMoves(m: FirstMovesInputs, locale: Locale = 'en'): Fir
   if (m.topOpportunity) {
     moves.push({
       title: `Prove value fast: ${m.topOpportunity.title}`,
-      body: `Highest-impact starting opportunity — ${m.topOpportunity.timeToValueWeeks}-week time to value${m.topOpportunity.dataReadiness === 'ready' ? ', data ready today' : ''}.`,
+      body: `Highest-impact starting opportunity, ${m.topOpportunity.timeToValueWeeks}-week time to value${m.topOpportunity.dataReadiness === 'ready' ? ', data ready today' : ''}.`,
     })
   }
   if (!m.hasBudgetInput) {
@@ -532,14 +537,14 @@ export function buildFirstMoves(m: FirstMovesInputs, locale: Locale = 'en'): Fir
  */
 const MATURITY_BAND_POSTURE: Record<Locale, Record<string, string>> = {
   en: {
-    Nascent: 'the basics — clean data, written-down processes, clear owners — are not yet in place',
+    Nascent: 'the basics (clean data, written-down processes, clear owners) are not yet in place',
     Initiating: 'results still depend more on individual effort than on repeatable systems',
     Developing: 'core workflows exist but are applied unevenly across the business',
     Defined: 'processes are documented and followed consistently enough to scale on',
     Optimising: 'operations are measured and instrumented, and improvement compounds',
   },
   id: {
-    Nascent: 'hal-hal dasar — data yang bersih, proses yang tertulis, kepemilikan yang jelas — belum tersedia',
+    Nascent: 'hal-hal dasar (data yang bersih, proses yang tertulis, kepemilikan yang jelas) belum tersedia',
     Initiating: 'hasil masih lebih bergantung pada usaha individu daripada sistem yang berulang',
     Developing: 'alur kerja inti sudah ada namun diterapkan secara tidak merata di seluruh bisnis',
     Defined: 'proses terdokumentasi dan dijalankan cukup konsisten untuk dapat diskalakan',
@@ -573,35 +578,35 @@ export function buildExecutiveSummary(
   const weakLabel = DIM_LABELS[locale][v.weakestKey] ?? cap(v.weakestKey)
 
   if (locale === 'id') {
-    const opening = `${v.company} memperoleh skor ${Math.round(v.composite)} dari 100 berdasarkan metodologi analisis Kematangan Operasional Aivory — posisi "${levelLabel}", di mana ${posture}.`
+    const opening = `${v.company} memperoleh skor ${Math.round(v.composite)} dari 100 berdasarkan metodologi analisis Kematangan Operasional Aivory, posisi "${levelLabel}", di mana ${posture}.`
 
     let valueSentence = ''
     if (v.businessValueLabel && v.topOpportunityTitle) {
-      valueSentence = ` Menindaklanjuti temuan dalam laporan ini diproyeksikan membuka value bisnis tahunan senilai ${v.businessValueLabel}, dengan ${v.topOpportunityTitle.toLowerCase()} sebagai langkah pertama tercepat.`
+      valueSentence = ` Menindaklanjuti temuan dalam laporan ini diproyeksikan membuka value bisnis tahunan senilai ${v.businessValueLabel}, dengan ${midSentence(v.topOpportunityTitle)} sebagai langkah pertama tercepat.`
     } else if (v.businessValueLabel) {
       valueSentence = ` Menindaklanjuti temuan dalam laporan ini diproyeksikan membuka value bisnis tahunan senilai ${v.businessValueLabel}.`
     } else if (v.topOpportunityTitle) {
-      valueSentence = ` Langkah pertama tercepat adalah ${v.topOpportunityTitle.toLowerCase()}.`
+      valueSentence = ` Langkah pertama tercepat adalah ${midSentence(v.topOpportunityTitle)}.`
     }
 
-    const constraint = ` Satu-satunya kendala yang menghambat adalah ${weakLabel} (${v.weakestScore}) — dibahas lebih lanjut dalam diagnosis berikut.`
+    const constraint = ` Satu-satunya kendala yang menghambat adalah ${weakLabel} (${v.weakestScore}), dibahas lebih lanjut dalam diagnosis berikut.`
 
     return `${opening}${valueSentence}${constraint}`
   }
 
   const article = /^[AEIOU]/i.test(level) ? 'an' : 'a'
-  const opening = `${v.company} scores ${Math.round(v.composite)} out of 100 under Aivory's Operational Maturity Analysis methodology — ${article} "${levelLabel}" posture, where ${posture}.`
+  const opening = `${v.company} scores ${Math.round(v.composite)} out of 100 under Aivory's Operational Maturity Analysis methodology, ${article} "${levelLabel}" posture, where ${posture}.`
 
   let valueSentence = ''
   if (v.businessValueLabel && v.topOpportunityTitle) {
-    valueSentence = ` Acting on the findings in this report is projected to unlock ${v.businessValueLabel} in annual business value, with ${v.topOpportunityTitle.toLowerCase()} the fastest first move.`
+    valueSentence = ` Acting on the findings in this report is projected to unlock ${v.businessValueLabel} in annual business value, with ${midSentence(v.topOpportunityTitle)} the fastest first move.`
   } else if (v.businessValueLabel) {
     valueSentence = ` Acting on the findings in this report is projected to unlock ${v.businessValueLabel} in annual business value.`
   } else if (v.topOpportunityTitle) {
-    valueSentence = ` The fastest first move is ${v.topOpportunityTitle.toLowerCase()}.`
+    valueSentence = ` The fastest first move is ${midSentence(v.topOpportunityTitle)}.`
   }
 
-  const constraint = ` The single constraint standing in the way is ${weakLabel} (${v.weakestScore}) — examined in the diagnosis that follows.`
+  const constraint = ` The single constraint standing in the way is ${weakLabel} (${v.weakestScore}), examined in the diagnosis that follows.`
 
   return `${opening}${valueSentence}${constraint}`
 }
@@ -690,11 +695,11 @@ export function buildExecutiveInsight(
         }
         const ttv = inputs.topOpportunityTimeToValueWeeks
         const readyClause = inputs.topOpportunityDataReadiness === 'ready' ? ', dengan data yang sudah siap hari ini' : ''
-        return `Jalur tercepat untuk membuktikan value adalah ${inputs.topOpportunityTitle.toLowerCase()}${ttv ? `, dapat direalisasikan hanya dalam ${ttv} minggu` : ''}${readyClause}. Memulai eksekusi dari sini membangun momentum dan mengurangi risiko pada sisa peta jalan transformasi.`
+        return `Jalur tercepat untuk membuktikan value adalah ${midSentence(inputs.topOpportunityTitle)}${ttv ? `, dapat direalisasikan hanya dalam ${ttv} minggu` : ''}${readyClause}. Memulai eksekusi dari sini membangun momentum dan mengurangi risiko pada sisa peta jalan transformasi.`
       }
       case 'financial': {
         if (inputs.hasBudgetInput && inputs.paybackMonths != null && inputs.threeYearROIPercent != null) {
-          return `Analisis keuangan ini sudah siap untuk keputusan: payback dalam ${Math.round(inputs.paybackMonths)} bulan dan ROI ${inputs.roiHorizonYears ?? 3} tahun sebesar ${Math.round(inputs.threeYearROIPercent)}%. Menyetujui anggaran sekarang mengubah analisis ini menjadi penghematan yang terus berlipat — setiap kuartal keterlambatan adalah kuartal biaya yang bisa dihindari.`
+          return `Analisis keuangan ini sudah siap untuk keputusan: payback dalam ${Math.round(inputs.paybackMonths)} bulan dan ROI ${inputs.roiHorizonYears ?? 3} tahun ${inputs.threeYearROIPercent >= ROI_DISPLAY_CAP ? 'yang sangat tinggi' : `sebesar ${Math.round(inputs.threeYearROIPercent)}%`}. Menyetujui anggaran sekarang mengubah analisis ini menjadi penghematan yang terus berlipat. Setiap kuartal keterlambatan adalah kuartal biaya yang bisa dihindari.`
         }
         return 'Analisis keuangan ini belum dapat difinalisasi tanpa input anggaran. Memberikan kisaran anggaran minggu ini akan mengubah proyeksi ini menjadi kasus bisnis yang siap dibawa ke dewan, lengkap dengan periode payback dan ROI multi-tahun yang akurat.'
       }
@@ -721,11 +726,11 @@ export function buildExecutiveInsight(
       }
       const ttv = inputs.topOpportunityTimeToValueWeeks
       const readyClause = inputs.topOpportunityDataReadiness === 'ready' ? ', with data ready today' : ''
-      return `The fastest path to proof is ${inputs.topOpportunityTitle.toLowerCase()}${ttv ? `, deliverable in as little as ${ttv} weeks` : ''}${readyClause}. Sequencing execution to start here builds momentum and de-risks the rest of the transformation roadmap.`
+      return `The fastest path to proof is ${midSentence(inputs.topOpportunityTitle)}${ttv ? `, deliverable in as little as ${ttv} weeks` : ''}${readyClause}. Sequencing execution to start here builds momentum and de-risks the rest of the transformation roadmap.`
     }
     case 'financial': {
       if (inputs.hasBudgetInput && inputs.paybackMonths != null && inputs.threeYearROIPercent != null) {
-        return `The financial case is decision-ready: payback in ${Math.round(inputs.paybackMonths)} months and a ${Math.round(inputs.threeYearROIPercent)}% ${inputs.roiHorizonYears ?? 3}-year ROI. Approving budget now converts this analysis into compounding savings — every quarter of delay is a quarter of avoidable cost.`
+        return `The financial case is decision-ready: payback in ${Math.round(inputs.paybackMonths)} months and a ${inputs.threeYearROIPercent >= ROI_DISPLAY_CAP ? 'very high' : `${Math.round(inputs.threeYearROIPercent)}%`} ${inputs.roiHorizonYears ?? 3}-year ROI. Approving budget now converts this analysis into compounding savings. Every quarter of delay is a quarter of avoidable cost.`
       }
       return 'The financial case cannot be finalized without a budget input. Supplying a budget range this week turns these projections into a board-ready business case with an accurate payback period and multi-year ROI.'
     }
@@ -771,14 +776,14 @@ export function buildDimensionSpreadCaption(
   const label = DIM_LABELS[locale][weakestKey] ?? cap(weakestKey)
   if (locale === 'id') {
     if (gap <= 3) {
-      return 'Keenam dimensi Anda cukup seimbang — tidak ada satu area pun yang menahan profil Anda secara signifikan.'
+      return 'Keenam dimensi Anda cukup seimbang, tidak ada satu area pun yang menahan profil Anda secara signifikan.'
     }
-    return `${label} adalah titik terlemah Anda — tertinggal ${gap} poin dari rata-rata lima dimensi lainnya.`
+    return `${label} adalah titik terlemah Anda, tertinggal ${gap} poin dari rata-rata lima dimensi lainnya.`
   }
   if (gap <= 3) {
-    return 'Your six dimensions are evenly matched — no single area is dragging the profile down.'
+    return 'Your six dimensions are evenly matched, no single area is dragging the profile down.'
   }
-  return `${label} is your weakest link — it trails the average of your other five dimensions by ${gap} points.`
+  return `${label} is your weakest link, it trails the average of your other five dimensions by ${gap} points.`
 }
 
 /**
@@ -812,11 +817,11 @@ export function buildDimensionBenchmarkCaption(
   if (locale === 'id') {
     if (below === 0) return 'Anda berada pada atau di atas median industri di semua dimensi yang diukur.'
     const label = DIM_LABELS.id[worstKey] ?? cap(worstKey)
-    return `Di bawah median industri pada ${below} dari 6 dimensi — ${label} tertinggal paling jauh, sebesar ${Math.round(worstGap)} poin.`
+    return `Di bawah median industri pada ${below} dari 6 dimensi, ${label} tertinggal paling jauh, sebesar ${Math.round(worstGap)} poin.`
   }
   if (below === 0) return 'You are at or above the industry median in every dimension measured.'
   const label = DIM_LABELS.en[worstKey] ?? cap(worstKey)
-  return `Below industry median in ${below} of 6 dimensions — ${label} trails furthest, by ${Math.round(worstGap)} points.`
+  return `Below industry median in ${below} of 6 dimensions, ${label} trails furthest, by ${Math.round(worstGap)} points.`
 }
 
 /**
@@ -833,16 +838,16 @@ export function buildOpportunityMatrixCaption(
   const quickWins = opportunities.filter((o) => o.quadrant === 'quick_win').length
   if (locale === 'id') {
     if (quickWins === 0) {
-      return 'Tidak ada quick win dalam kumpulan ini — setiap peluang di sini membutuhkan usaha signifikan sebelum membawa hasil.'
+      return 'Tidak ada quick win dalam kumpulan ini, setiap peluang di sini membutuhkan usaha signifikan sebelum membawa hasil.'
     }
     const pct = Math.round((quickWins / opportunities.length) * 100)
-    return `${quickWins} dari ${opportunities.length} peluang (${pct}%) adalah quick win — dampak tinggi, usaha rendah.`
+    return `${quickWins} dari ${opportunities.length} peluang (${pct}%) adalah quick win, dampak tinggi, usaha rendah.`
   }
   if (quickWins === 0) {
-    return 'No quick wins in this set — every opportunity here requires meaningful effort before payoff.'
+    return 'No quick wins in this set, every opportunity here requires meaningful effort before payoff.'
   }
   const pct = Math.round((quickWins / opportunities.length) * 100)
-  return `${quickWins} of ${opportunities.length} opportunities (${pct}%) are quick wins — high impact, low effort.`
+  return `${quickWins} of ${opportunities.length} opportunities (${pct}%) are quick wins, high impact, low effort.`
 }
 
 /**
@@ -865,7 +870,7 @@ export function buildRoiTilesCaption(
   const laborPct = Math.round((labor / total) * 100)
   if (locale === 'id') {
     if (laborPct >= 55) {
-      return `${laborPct}% dari value ini berasal dari tenaga kerja yang dipulihkan — keuntungan efisiensi proses bersifat sekunder.`
+      return `${laborPct}% dari value ini berasal dari tenaga kerja yang dipulihkan, keuntungan efisiensi proses bersifat sekunder.`
     }
     if (laborPct <= 45) {
       return `${100 - laborPct}% dari value ini berasal dari keuntungan efisiensi proses, bukan hanya tenaga kerja.`
@@ -873,7 +878,7 @@ export function buildRoiTilesCaption(
     return 'Value terbagi rata antara tenaga kerja yang dipulihkan dan keuntungan efisiensi proses.'
   }
   if (laborPct >= 55) {
-    return `${laborPct}% of this value is recovered labor — process-efficiency gains are secondary.`
+    return `${laborPct}% of this value is recovered labor, process-efficiency gains are secondary.`
   }
   if (laborPct <= 45) {
     return `${100 - laborPct}% of this value comes from process-efficiency gains, not labor alone.`
@@ -895,7 +900,7 @@ export function buildRiskRegisterCaption(
   const highRisks = risks.filter((r) => r.severity === 'HIGH')
   if (locale === 'id') {
     if (highRisks.length === 0) {
-      return `Tidak ada risiko tingkat tinggi — ${risks.length} item yang ditandai merupakan item pemantauan dengan urgensi lebih rendah.`
+      return `Tidak ada risiko tingkat tinggi, ${risks.length} item yang ditandai merupakan item pemantauan dengan urgensi lebih rendah.`
     }
     const counts: Record<string, number> = {}
     for (const r of highRisks) counts[r.source] = (counts[r.source] ?? 0) + 1
@@ -906,7 +911,7 @@ export function buildRiskRegisterCaption(
     return `${highRisks.length} risiko tingkat tinggi memerlukan perhatian sebelum menskalakan otomasi.`
   }
   if (highRisks.length === 0) {
-    return `No high-severity risks — the ${risks.length} flagged item${risks.length === 1 ? '' : 's'} are lower-urgency watch items.`
+    return `No high-severity risks, the ${risks.length} flagged item${risks.length === 1 ? '' : 's'} are lower-urgency watch items.`
   }
   const counts: Record<string, number> = {}
   for (const r of highRisks) counts[r.source] = (counts[r.source] ?? 0) + 1
@@ -956,16 +961,16 @@ export function buildAiEnablement(
 ): string {
   if (locale === 'id') {
     const oppClause = inputs.topOpportunityTitle
-      ? `dimulai dengan ${inputs.topOpportunityTitle.toLowerCase()}`
+      ? `dimulai dengan ${midSentence(inputs.topOpportunityTitle)}`
       : 'dimulai dengan peluang berprioritas tertinggi yang teridentifikasi dalam laporan ini'
-    const weakestClause = inputs.weakestLabel ? inputs.weakestLabel.toLowerCase() : 'kendala-kendala yang teridentifikasi di atas'
-    return `AI adalah lapisan eksekusi dari transformasi ini, bukan judul utamanya. Urutan yang menghasilkan hasil adalah Bisnis → Operasional → Proses → Data → Otomasi → AI: perjelas tujuan bisnis, perbaiki model operasi, standardisasi proses, benahi data, otomasikan yang sudah andal, dan baru setelah itu terapkan AI untuk mempercepatnya. Dengan ${weakestClause} sebagai kendala saat ini, menutup fondasi tersebut menjadi langkah pertama — dari sana, ${oppClause} adalah titik di mana eksekusi yang dipercepat AI memberikan pengembalian tercepat dan paling dapat dipertanggungjawabkan. Transformation Blueprint di bawah ini mengubah urutan ini menjadi rencana yang siap diterapkan.`
+    const weakestClause = inputs.weakestLabel ? midSentence(inputs.weakestLabel) : 'kendala-kendala yang teridentifikasi di atas'
+    return `AI adalah lapisan eksekusi dari transformasi ini, bukan judul utamanya. Urutan yang menghasilkan hasil adalah Bisnis → Operasional → Proses → Data → Otomasi → AI: perjelas tujuan bisnis, perbaiki model operasi, standardisasi proses, benahi data, otomasikan yang sudah andal, dan baru setelah itu terapkan AI untuk mempercepatnya. Dengan ${weakestClause} sebagai kendala saat ini, menutup fondasi tersebut menjadi langkah pertama. Dari sana, ${oppClause} adalah titik di mana eksekusi yang dipercepat AI memberikan pengembalian tercepat dan paling dapat dipertanggungjawabkan. Transformation Blueprint di bawah ini mengubah urutan ini menjadi rencana yang siap diterapkan.`
   }
   const oppClause = inputs.topOpportunityTitle
-    ? `starting with ${inputs.topOpportunityTitle.toLowerCase()}`
+    ? `starting with ${midSentence(inputs.topOpportunityTitle)}`
     : 'starting with the highest-priority opportunity identified in this report'
   const weakestClause = inputs.weakestLabel ? inputs.weakestLabel.toLowerCase() : 'the constraints identified above'
-  return `AI is the execution layer of this transformation, not its headline. The sequence that delivers results is Business → Operations → Processes → Data → Automation → AI: clarify the business objective, fix the operating model, standardise the process, get the data right, automate what is now reliable, and only then deploy AI to accelerate it. With ${weakestClause} as the current constraint, closing that foundation comes first — from there, ${oppClause} is where AI-accelerated execution delivers the fastest, most defensible return. The Transformation Blueprint below turns this sequence into a deployment-ready plan.`
+  return `AI is the execution layer of this transformation, not its headline. The sequence that delivers results is Business → Operations → Processes → Data → Automation → AI: clarify the business objective, fix the operating model, standardise the process, get the data right, automate what is now reliable, and only then deploy AI to accelerate it. With ${weakestClause} as the current constraint, closing that foundation comes first. From there, ${oppClause} is where AI-accelerated execution delivers the fastest, most defensible return. The Transformation Blueprint below turns this sequence into a deployment-ready plan.`
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -1072,7 +1077,7 @@ export function buildEvidenceUsed(
     if (quantitative.totalManualHoursWeekly !== null) {
       chips.push(
         locale === 'id'
-          ? `Jam kerja manual ${quantitative.totalManualHoursWeekly}/minggu`
+          ? `Jam kerja manual ${String(quantitative.totalManualHoursWeekly).replace('.', ',')}/minggu`
           : `Manual hours ${quantitative.totalManualHoursWeekly}/week`
       )
     }

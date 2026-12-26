@@ -1,16 +1,15 @@
 .container {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #4a4a46;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
 }
 
 .heading {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
-  color: #a3a39c;
-  text-transform: none;
-  margin-bottom: 14px;
+  color: #f5f5f7;
+  margin-bottom: 4px;
 }
 
 .rows {
@@ -21,22 +20,23 @@
 
 .row {
   display: grid;
-  grid-template-columns: 90px 1fr 130px;
+  grid-template-columns: 90px minmax(0, 1fr) 142px;
   align-items: center;
   gap: 12px;
 }
 
 @media (max-width: 560px) {
   .row {
-    grid-template-columns: 72px 1fr 110px;
-    gap: 8px;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
   }
+  .track { grid-row: 2; grid-column: 1 / -1; }
 }
 
 .rowLabel {
   font-size: 12px;
   font-weight: 500;
-  color: #e5e5e3;
+  color: #f5f5f7;
 }
 
 .track {
@@ -49,7 +49,7 @@
 .fill {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, #5f8f52, var(--color-accent-report));
+  background: var(--color-accent-report);
 }
 
 /* C3 — median marker is a DIAMOND, not a thin coloured line. Your-score
@@ -72,17 +72,16 @@
 }
 
 .rowValue {
-  font-size: 11.5px;
-  color: #a3a39c;
+  font-size: 12px;
+  color: #a1a1aa;
   text-align: right;
   white-space: nowrap;
 }
 
 .disclaimer {
   margin: 12px 0 0;
-  font-size: 10.5px;
-  font-style: italic;
-  color: #7a7a72;
+  font-size: 12px;
+  color: #94949c;
   line-height: 1.5;
 }
 
@@ -90,8 +89,8 @@
    disclaimer below it (that one explains what the numbers ARE; this one
    states what they MEAN). */
 .caption {
-  margin: 12px 0 0;
+  margin: 0 0 16px;
   font-size: 12px;
-  color: #c9c9c1;
+  color: #c7c7cc;
   line-height: 1.4;
 }

@@ -127,7 +127,7 @@ export default function OpportunityCard({
           the same figure as stored text, so older reports would show it twice
           (and in the old number format). */}
       {!savingsLine && opportunity.projectedROINote && !(hideSavings && /savings|penghematan/i.test(opportunity.projectedROINote)) && (
-        <p className={styles.roiSubNote}>{opportunity.projectedROINote}</p>
+        <p className={styles.roiSubNote}>{opportunity.projectedROINote.replace(/ — /g, ', ')}</p>
       )}
 
       <div className={styles.badges}>
@@ -170,29 +170,6 @@ export default function OpportunityCard({
           <span className={styles.whyLabel}>{locale === 'id' ? 'Mengapa ini: ' : 'Why this: '}</span>
           {whyReasons.join(' · ')}
         </p>
-      )}
-
-      {opportunity.trainingTracks && opportunity.trainingTracks.length > 0 && (
-        <div className={styles.trainingBlock}>
-          {opportunity.trainingTracks.map((track) => (
-            <div key={track.audience} className={styles.trainingTrack}>
-              {/* Topic leads, audience second — "{headline} for {audience}"
-                  reads as "here's what this covers", not "here's who attends". */}
-              <span className={styles.trainingAudience}>
-                {locale === 'id' ? `${track.headline} untuk ${track.audience}` : `${track.headline} for ${track.audience}`}
-              </span>
-              {track.topics.length > 0 && (
-                <span className={styles.trainingDetail}>{track.topics.join(', ')}</span>
-              )}
-              {track.tools.length > 0 && (
-                <span className={styles.trainingDetail}>
-                  {locale === 'id' ? 'Tool: ' : 'Tools: '}
-                  {track.tools.join(', ')}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
       )}
     </div>
   )

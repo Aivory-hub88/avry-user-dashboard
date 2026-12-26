@@ -114,25 +114,16 @@
 .detailBody { margin: 0; font-size: 0.85rem; line-height: 1.55; color: rgb(245 245 247 / 0.78); }
 
 .actions { position: relative; isolation: isolate; display: grid; gap: 6px; }
-/* Something soft behind the button for the glass to pick up. */
-.actions::before {
-  content: '';
-  position: absolute; z-index: -1;
-  inset: -34px -14px -6px;
-  background: radial-gradient(48% 62% at 50% 38%, rgb(150 178 255 / 0.34), rgb(255 190 150 / 0.12) 55%, transparent 75%);
-  filter: blur(14px);
-  pointer-events: none;
-}
 
 /* Flat monotone primary capsule. */
 .primary {
   position: relative;
   width: 100%;
   padding: 13px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 0;
   border-radius: 999px;
   color: #f4f4f5;
-  background: #27272a;
+  background: #48484f;
   backdrop-filter: none;
   box-shadow: none;
   font: inherit; font-size: 0.94rem; font-weight: 600; letter-spacing: -0.01em;
@@ -141,12 +132,11 @@
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 .primary:hover:not(:disabled) {
-  background: #323238;
-  border-color: rgba(255, 255, 255, 0.32);
+  background: #55555d;
   color: #fff;
 }
 .primary:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .primary:focus-visible { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 3px; }
 .primary:disabled { opacity: 0.5; cursor: default; }
@@ -161,7 +151,7 @@
   transition: color 150ms ease, background 150ms ease, transform 120ms ease-out;
 }
 .secondary:hover { color: #fff; background: rgb(255 255 255 / 0.07); }
-.secondary:active { transform: scale(0.98); }
+.secondary:active { transform: scale(0.97); }
 .secondary:focus-visible { outline: 2px solid rgb(255 255 255 / 0.7); outline-offset: 2px; }
 .legal { margin: 14px 4px 0; text-align: center; font-size: 0.74rem; line-height: 1.5; color: rgb(245 245 247 / 0.42); }
 .error { margin: 0 0 12px; text-align: center; color: #ff8a80; font-size: 0.86rem; }
@@ -191,6 +181,6 @@
 }
 @media (prefers-contrast: more) {
   .sheet { background: #1c1c1f; border-color: rgb(255 255 255 / 0.5); }
-  .primary { background: #4a4a50; border-color: #fff; }
+  .primary { background: #63636b; }
   .pointBody, .lead, .legal { color: rgb(245 245 247 / 0.85); }
 }

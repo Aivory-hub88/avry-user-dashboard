@@ -2,7 +2,7 @@
 .page {
   min-height: 100vh;
   background: var(--bg-main);
-  color: #e5e5e3;
+  color: #f5f5f7;
   font-family: var(--font-manrope), sans-serif;
 }
 
@@ -39,14 +39,10 @@
 }
 
 .languageSwitcher {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-  color: #e5e5e3;
-  font-size: 0.8125rem;
-  font-family: var(--font-manrope), sans-serif;
-  padding: 6px 10px;
-  cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  padding: 7px 32px 7px 14px; border: 0; border-radius: 999px;
+  background: rgb(255 255 255 / 0.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a1a1aa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; color: #f5f5f7; color-scheme: dark;
+  font: inherit; font-size: 0.85rem; cursor: pointer;
 }
 
 .languageSwitcher:focus-visible {
@@ -75,12 +71,12 @@
      1. Eyebrow   — 11px / 700 / UPPERCASE +0.08em / muted   (.summaryLabel,
                     .executiveInsightLabel, .*FieldLabel, .baLabel …)
      2. Hero #    — ScoreRing 36px / ROI hero clamp(34-44px) / 700 (see C2)
-     3. Headline  — 22px / 700 / #f4f4f2                      (.sectionLabel)
+     3. Headline  — 22px / 700 / #f5f5f7                      (.sectionLabel)
      4. Subhead   — 16px / 600                                (.summaryValue,
                     .contextLabel, .improvementTitle, .verdictMoveTitle)
      5. Body      — 14–15px / 400 / ~1.6–1.7 line-height      (.*Value, .*Text,
                     .*Narrative, .improvementField …)
-     6. Caption   — 12px / 400 / muted (often italic)         (.vizCaption,
+     6. Caption   — 12px / 400 / muted         (.vizCaption,
                     .compositeBenchmarkCaption, .*Disclaimer)
    ────────────────────────────────────────────────────────────────────────── */
   .sectionLabel {
@@ -88,10 +84,10 @@
     font-size: 22px;
     font-weight: 700 !important;
     letter-spacing: -0.01em;
-    color: #f4f4f2;
+    color: #f5f5f7;
     margin: 0 0 20px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #4a4a46;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
   }
 
 /* ─── Operational Health ─────────────────────────────────────────────────── */
@@ -99,7 +95,7 @@
 /* Top row: ScoreRing | RadarChart */
 .scorecardTopRow {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   gap: 32px;
   align-items: center;
   margin-bottom: 28px;
@@ -107,7 +103,7 @@
 
 @media (max-width: 767px) {
   .scorecardTopRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -123,15 +119,14 @@
 .compositeBenchmarkCaption {
   margin: 0;
   text-align: center;
-  font-size: 11.5px;
-  color: #a3a39c;
+  font-size: 12px;
+  color: #a1a1aa;
   line-height: 1.4;
 }
 
 .compositeBenchmarkDisclaimer {
-  font-size: 9.5px;
-  font-style: italic;
-  color: #7a7a72;
+  font-size: 12px;
+  color: #94949c;
 }
 
 /* Phase E2.6 — one-line "so what" caption under a chart/table, distinct
@@ -141,11 +136,19 @@
 .vizCaption {
   margin: 8px 0 0;
   font-size: 12px;
-  color: #a3a39c;
+  color: #a1a1aa;
   line-height: 1.4;
 }
 
+.vizLead {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgb(245 245 247 / 0.66);
+}
+
 .scorecardChartCol {
+  min-width: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -158,7 +161,7 @@
   gap: 40px;
   align-items: start;
   padding-top: 24px;
-  border-top: 1px solid #4a4a46;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
 }
 
 @media (max-width: 767px) {
@@ -191,7 +194,7 @@
 .summaryValue {
   font-size: 16px;
   font-weight: 600;
-  color: #e5e5e3;
+  color: #f5f5f7;
   line-height: 1.2;
 }
 
@@ -221,16 +224,16 @@
 }
 
 .assessmentIcon {
-  font-size: 11px;
-  line-height: 1.6;
   flex-shrink: 0;
-  width: 14px;
-  text-align: center;
+  width: 7px;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 50%;
 }
 
 .assessmentText {
   font-size: 14px;
-  color: #c8c8c4;
+  color: #c7c7cc;
   line-height: 1.6;
   margin: 0;
 }
@@ -241,7 +244,7 @@
 .plainLanguageLead {
   font-size: 14px;
   line-height: 1.6;
-  color: #c8c8c4;
+  color: #c7c7cc;
   margin: 0 0 18px;
 }
 
@@ -269,7 +272,7 @@
 
 .missingInputs {
   font-size: 12px;
-  color: #a3a39c;
+  color: #a1a1aa;
   margin: 0;
 }
 
@@ -279,7 +282,7 @@
 .financialTermsNote {
   font-size: 13px;
   line-height: 1.6;
-  color: #c8c8c4;
+  color: #c7c7cc;
   margin: 14px 0 0;
   padding: 12px 16px;
   background: rgb(255 255 255 / 0.05);
@@ -352,52 +355,25 @@
 }
 
 /* ─── Transformation Opportunities ───────────────────────────────────────── */
+/* The map first at full width with its legend beside it, then the cards two across. Beside the map there was only
+   room for one narrow column of cards, which left most of the section empty. */
 .matrixLayout {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-  align-items: start;
 }
 
-@media (max-width: 767px) {
-  .matrixLayout {
-    grid-template-columns: 1fr;
-  }
-}
+.matrixCol { min-width: 0; }
 
-/* Matrix column stays in view while the cards scroll beside it — the scatter
-   IS the map of the cards, so losing it on scroll breaks the pairing. */
-.matrixCol {
-  position: sticky;
-  top: 24px;
-}
-
-@media (max-width: 767px) {
-  .matrixCol {
-    position: static;
-  }
-}
-
-/* Cards flow side by side (2-up beside the matrix on desktop, collapsing to
-   one column on narrow viewports) instead of one long stack — the section
-   height drops from N stacked cards to ⌈N/2⌉ rows. */
 .opportunityList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 14px;
-  align-items: start;
-}
-
-@media (max-width: 767px) {
-  .opportunityList {
-    grid-template-columns: 1fr;
-  }
 }
 
 .emptyMessage {
   font-size: 14px;
-  color: #a3a39c;
-  font-style: italic;
+  color: #a1a1aa;
   padding: 20px 0;
 }
 
@@ -431,7 +407,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px 0;
-  border-bottom: 1px solid #4a4a46;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
 }
 
 .contextItem:last-child {
@@ -442,21 +418,20 @@
 .contextLabel {
   font-size: 16px;
   font-weight: 600;
-  color: #e5e5e3;
+  color: #f5f5f7;
   line-height: 1.3;
 }
 
 /* Regular weight value, slightly muted */
 .contextValue {
   font-size: 15px;
-  color: #b8b8b4;
+  color: #c7c7cc;
   line-height: 1.6;
 }
 
-/* "Not provided" — italic and dimmed */
+/* "Not provided" (dimmed) */
 .notProvided {
-  color: #a3a39c;
-  font-style: italic;
+  color: #a1a1aa;
 }
 
 /* Bullet row for compliance / pain points */
@@ -482,17 +457,18 @@
 }
 
 .contextBulletIcon {
-  color: #fbbf24;
-  font-size: 10px;
-  line-height: 1.8;
   flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: rgb(245 245 247 / 0.5);
 }
 
 /* Hours/cost figure appended to a pain-point bullet (E1.5 bottleneck quantification) */
 .contextBulletFigure {
-  color: #fbbf24;
+  color: #f5f5f7;
   font-weight: 600;
-  font-size: 13px;
 }
 
 /* ─── Generate Blueprint CTA ───────────────────────────────────────────────────
@@ -534,7 +510,7 @@
 }
 
 .blueprintCtaEyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: none;
   color: var(--color-accent-report);
@@ -544,13 +520,13 @@
   font-size: 1.3125rem;
   font-weight: 600;
   letter-spacing: -0.015em;
-  color: #f4f4f2;
+  color: #f5f5f7;
   margin: 0;
 }
 
 .blueprintCtaText {
   font-size: 0.9rem;
-  color: #a3a39c;
+  color: #a1a1aa;
   line-height: 1.65;
   margin: 0;
   max-width: 580px;
@@ -614,13 +590,13 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 0.75rem;
-  color: #a3a39c;
+  color: #a1a1aa;
   font-variant-numeric: tabular-nums;
 }
 
 .blueprintPrice {
   font-size: 0.8125rem;
-  color: #a3a39c;
+  color: #a1a1aa;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -632,7 +608,7 @@
   font-family: inherit;
   cursor: pointer;
   font-size: 0.8125rem;
-  color: #a3a39c;
+  color: #a1a1aa;
   text-decoration: none;
   text-align: right;
   white-space: nowrap;
@@ -656,11 +632,12 @@
 .assumptionsNote {
   margin-top: 20px;
   padding: 16px 18px;
-  background: rgb(255 255 255 / 0.05);
-  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  border-radius: 20px;
 }
-.assumptionsTitle { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #e8e8e6; }
-.assumptionsIntro { margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; color: #a3a39c; font-style: italic; }
+.assumptionsTitle { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #f5f5f7; }
+.assumptionsIntro { margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; color: #a1a1aa; }
 .assumptionsList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .stepRow {
   display: grid;
@@ -681,24 +658,24 @@
   border-radius: 50%;
   background: var(--color-accent-report);
 }
-.stepLabel { font-size: 14px; font-weight: 600; color: #e8e8e6; }
-.stepValue { font-size: 14px; line-height: 1.6; color: #c8c8c4; }
-.stepValue strong { color: #e8e8e6; font-weight: 600; }
-.assumptionsList li { font-size: 14px; line-height: 1.6; color: #c8c8c4; }
-.assumptionsList li strong { color: #e8e8e6; font-weight: 600; }
+.stepLabel { font-size: 14px; font-weight: 600; color: #f5f5f7; }
+.stepValue { font-size: 14px; line-height: 1.6; color: #c7c7cc; }
+.stepValue strong { color: #f5f5f7; font-weight: 600; }
+.assumptionsList li { font-size: 14px; line-height: 1.6; color: #c7c7cc; }
+.assumptionsList li strong { color: #f5f5f7; font-weight: 600; }
 
 /* ─── Operational Improvement Priorities ─────────────────────────────────── */
-.improvementIntro { font-size: 15px; color: #a3a39c; margin: 0 0 20px; line-height: 1.6; }
+.improvementIntro { font-size: 15px; color: #a1a1aa; margin: 0 0 20px; line-height: 1.6; }
 .improvementList { display: flex; flex-direction: column; gap: 16px; }
-.improvementItem { background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0) 60%), #323230; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 18px 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.22); }
+.improvementItem { background: rgb(255 255 255 / 0.04); border-radius: 20px; padding: 22px 24px; box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06); }
 .improvementHeader { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.improvementTitle { font-size: 16px; font-weight: 600; color: #e5e5e3; }
+.improvementTitle { font-size: 16px; font-weight: 600; color: #f5f5f7; }
 .improvementBadge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .improvementBadge {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 0; border: 0; border-radius: 0; background: none;
   font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
-  color: #a3a39c;
+  color: #a1a1aa;
 }
 .priority_high {
   color: #ff9f93;
@@ -709,10 +686,10 @@
 .priority_low {
   color: rgb(245 245 247 / 0.7);
 }
-.improvementArea { margin-left: auto; font-size: 11px; font-weight: 600; color: #a3a39c; text-transform: none; }
+.improvementArea { margin-left: auto; font-size: 12px; font-weight: 600; color: #a1a1aa; text-transform: none; }
 .improvementBody { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-.improvementField { font-size: 15px; color: #b8b8b4; line-height: 1.6; margin: 0; }
-.improvementFieldLabel { display: block; font-size: 11px; font-weight: 700; color: #d4d6d2; text-transform: none; margin-bottom: 2px; }
+.improvementField { font-size: 15px; color: #c7c7cc; line-height: 1.6; margin: 0; }
+.improvementFieldLabel { display: block; font-size: 13px; font-weight: 500; color: rgb(245 245 247 / 0.55); text-transform: none; margin-bottom: 2px; }
 .beforeAfter {
   position: relative;
   display: grid;
@@ -738,7 +715,7 @@
   letter-spacing: 0;
 }
 .baLabel::before { content: ''; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
-.baText { font-size: 14px; color: #c8c8c4; line-height: 1.55; }
+.baText { font-size: 14px; color: #c7c7cc; line-height: 1.55; }
 /* Before is the past: quieter, hollow marker, and a dimmer warm light from the same arrow. */
 .baBefore { isolation: isolate; }
 .baBefore::before {
@@ -804,7 +781,7 @@
   border-radius: 14px;
 }
 .roiNegativeList { list-style: none; grid-column: 1 / -1; margin-top: 4px; }
-.roiNegativeList > li { font-size: 13px; color: #c8c8c4; line-height: 1.6; margin: 0; padding: 0; }
+.roiNegativeList > li { font-size: 13px; color: #c7c7cc; line-height: 1.6; margin: 0; padding: 0; }
 .roiNegativeReason {
   background: none;
   padding: 0;
@@ -830,7 +807,7 @@
 .consequenceNarrative {
   font-size: 0.9rem;
   line-height: 1.7;
-  color: #a3a39c;
+  color: #a1a1aa;
   margin: 0 0 1.25rem;
 }
 .verdictMoves {
@@ -855,15 +832,15 @@
   flex-shrink: 0;
 }
 .verdictMoveBody { display: flex; flex-direction: column; gap: 4px; }
-.verdictMoveTitle { font-size: 16px; font-weight: 600; color: #e5e5e3; }
-.verdictMoveText { font-size: 14px; line-height: 1.6; color: #c8c8c4; margin: 0; }
+.verdictMoveTitle { font-size: 16px; font-weight: 600; color: #f5f5f7; }
+.verdictMoveText { font-size: 14px; line-height: 1.6; color: #c7c7cc; margin: 0; }
 
 /* C5 — single folded operational constraint, shown inline in the diagnosis
    when there are too few risks (1) to warrant a standalone section. */
 .foldedConstraint {
   font-size: 14px;
   line-height: 1.6;
-  color: #d4d6d2;
+  color: #d4d4d8;
   margin: 1rem 0 0;
   padding-left: 12px;
   background: rgb(255 255 255 / 0.05);
@@ -936,7 +913,7 @@
   padding: 10px 12px;
   border-radius: 8px;
 }
-.scenarioCellLabel { font-size: 10.5px; font-weight: 600; text-transform: none; }
+.scenarioCellLabel { font-size: 12px; font-weight: 600; text-transform: none; }
 .scenarioCellValue { font-size: 1.2rem; font-weight: 700; }
 .scenarioCellLow  { background: rgba(251, 191, 36, 0.08);  border: 1px solid rgba(251, 191, 36, 0.22); }
 .scenarioCellLow  .scenarioCellLabel, .scenarioCellLow  .scenarioCellValue { color: #fbbf24; }
@@ -965,10 +942,11 @@
 .glossaryBox {
   margin-top: 18px;
   padding: 14px 18px;
-  background: rgb(255 255 255 / 0.05);
-  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  border-radius: 20px;
 }
-.glossaryTitle { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #e8e8e6; }
+.glossaryTitle { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #f5f5f7; }
 .glossaryList {
   margin: 0;
   display: grid;
@@ -977,7 +955,7 @@
 }
 .glossaryItem { margin: 0; }
 .glossaryTerm { font-size: 12.5px; font-weight: 600; color: #c8e0bb; }
-.glossaryDefinition { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: #a3a39c; }
+.glossaryDefinition { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: #a1a1aa; }
 .executiveInsight {
   font-size: 0.92rem;
   line-height: 1.6;
@@ -1018,7 +996,6 @@
 .aiLanguageNote {
   color: #9ca3af;
   font-size: 0.78rem;
-  font-style: italic;
   margin: -0.5rem 0 1rem;
 }
 
@@ -1056,11 +1033,11 @@
   margin: 8px 0 12px;
   font-size: 0.88rem;
   line-height: 1.6;
-  color: #c8c8c4;
+  color: #c7c7cc;
 }
 .thresholdTable { display: grid; grid-template-columns: 1.5fr 1fr 1fr; }
 .thresholdHead {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: none;
   color: var(--dd-muted, #9ca3af);
@@ -1236,8 +1213,7 @@
 .verdictMoveNum {
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   font-size: 0.95rem; font-weight: 650; color: #f5f5f7; line-height: 1;
-  background: linear-gradient(180deg, rgb(from var(--color-accent-report) r g b / 0.55), rgb(from var(--color-accent-report) r g b / 0.2));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+  background: rgb(255 255 255 / 0.1);
 }
 
 .planGrid { gap: 12px; }
@@ -1283,3 +1259,38 @@
 }
 .blueprintCtaRight { width: auto; }
 @media (min-width: 769px) { .blueprintCtaActions > button { align-self: center; } }
+
+/* Label and value tables: both columns may wrap, neither can squeeze the other to a sliver. */
+.thresholdPairs { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.thresholdCellNum { overflow-wrap: anywhere; }
+
+/* Never leave one figure alone on the last row. */
+.roiGrid > *:last-child:nth-child(3n + 2) { grid-column: 1 / -1; }
+@media (max-width: 1023px) {
+  .roiGrid > *:last-child:nth-child(3n + 2) { grid-column: auto; }
+  .roiGrid > *:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+/* Recommended training */
+.trainingIntro { margin: 0; font-size: 0.92rem; line-height: 1.55; color: rgb(245 245 247 / 0.68); }
+.trainingTrack { padding: 16px 0; border-top: 0.5px solid rgb(255 255 255 / 0.12); }
+.trainingTrack:first-child { border-top: 0; }
+.trainingTrack:last-child { padding-bottom: 0; }
+.trainingName { font-size: 0.95rem; font-weight: 600; color: #f5f5f7; }
+.trainingTopics { list-style: disc; margin: 6px 0 0; padding-left: 18px; font-size: 0.9rem; line-height: 1.55; }
+.trainingTopics li::marker { color: rgb(245 245 247 / 0.4); }
+.trainingTools { margin-top: 6px; font-size: 0.85rem; color: rgb(245 245 247 / 0.55); }
+.executiveInsight + section, .executiveInsight + div { margin-top: 1rem; }
+
+@media (max-width: 640px) {
+  .content { padding: 16px 12px 88px; gap: 16px; }
+  .card { padding: 24px 18px; border-radius: 22px; }
+  .sectionLabel { font-size: 22px; }
+  .glossaryBox, .executiveInsight, .thresholdBlock, .improvementItem, .assumptionsNote { padding: 18px 16px; }
+  .baCell { padding: 18px 18px 20px; }
+  .stepRow { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .scenarioGrid { grid-template-columns: minmax(0, 1fr); }
+  .verdictMoveRow { align-items: flex-start; gap: 14px; padding: 16px; }
+  .verdictMoveNum { width: 28px; height: 28px; font-size: 0.85rem; }
+  .thresholdCell { font-size: 0.85rem; }
+}
