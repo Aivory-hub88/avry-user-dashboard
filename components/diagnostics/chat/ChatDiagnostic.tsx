@@ -24,6 +24,9 @@ import { DOCUMENT_ACCEPT, documentErrorMessage, precheckDocument, type DocumentE
 import { dropMismatchedBandAnswers, getBudgetBands, getRevenueBands } from '@/lib/currencyBands'
 import { parseCurrencyCode } from '@/lib/resultFormatters'
 import { useLocaleContext } from '@/hooks/useLocale'
+import { splitPainPoints } from '@/lib/bottleneckQuantification'
+import { hoursFieldValues, isHoursPerProblem, writeHoursPerProblem } from '@/lib/hoursPerProblem'
+import HoursPerProblem from './HoursPerProblem'
 import styles from './ChatDiagnostic.module.css'
 
 const PHASE_ORDER: PhaseId[] = [
@@ -519,6 +522,7 @@ export default function ChatDiagnostic() {
     setError('')
 
     let nextPhases = phases
+    let reopen: string | null = null
     if (s.kind === 'company') setCompanyName(String(value).trim())
     else if (s.kind === 'website') setWebsiteUrl(String(value).trim())
     else if (s.kind === 'document') {
@@ -538,6 +542,15 @@ export default function ChatDiagnostic() {
         [s.phase]: { ...phases[s.phase], responses: { ...phases[s.phase].responses, [qid]: value } },
       }
       if (isEmpty(value)) delete nextPhases[s.phase].responses[qid]
+      // The hours are tied to the wording of each problem: keep those that still apply and show the fields again.
+      const hours = nextPhases[s.phase].responses.pain_point_hours
+      if (qid === 'pain_points' && isHoursPerProblem(hours)) {
+        const problems = splitPainPoints(String(value))
+        const kept = writeHoursPerProblem(problems, hoursFieldValues(problems, hours, L), L)
+        if (kept.split('\n').filter(Boolean).length !== problems.length) reopen = 'pain_point_hours'
+        if (kept) nextPhases[s.phase].responses.pain_point_hours = kept
+        else delete nextPhases[s.phase].responses.pain_point_hours
+      }
       if (qid === 'currency') {
         nextPhases = dropMismatchedBandAnswers(nextPhases, parseCurrencyCode(value)) as PhaseMap
       }
@@ -548,7 +561,7 @@ export default function ChatDiagnostic() {
     if (editKey) {
       // Edit mode: stay where we are, unless the change invalidated an earlier required answer.
       setPhases(nextPhases)
-      setEditKey(null)
+      setEditKey(reopen)
       const missing = STEPS.findIndex((st, i) =>
         i < cursor && !isSkipped(st, nextPhases) && st.kind === 'question' && st.q!.required &&
         isEmpty(getValueFrom(st, nextPhases, s, value))
@@ -998,6 +1011,25 @@ export default function ChatDiagnostic() {
             </div>
           ) : footer}
         </div>
+      )
+    }
+
+    // One number per problem. Without problems to list, the question falls back to the text box below.
+    const problems = s.key === 'pain_point_hours' ? splitPainPoints(phases[s.phase].responses.pain_points) : []
+    if (problems.length > 0) {
+      const before = phases[s.phase].responses.pain_point_hours
+      return (
+        <HoursPerProblem
+          key={`${problems.join('\n')}-${isEdit}`}
+          problems={problems}
+          initial={hoursFieldValues(problems, before, L)}
+          earlierText={before && !isHoursPerProblem(before) ? String(before) : undefined}
+          locale={L}
+          isEdit={isEdit}
+          firstInputRef={el => { inputRef.current = el }}
+          onSubmit={answer => commit(s, answer)}
+          onCancel={() => setEditKey(null)}
+        />
       )
     }
 

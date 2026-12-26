@@ -23,7 +23,7 @@
  */
 
 import { matchProcessesLocally } from '@/lib/processMatching'
-import { hoursLabel, readWeeklyHours, splitHourEntries } from '@/lib/weeklyHours'
+import { hoursLabel, parseHoursLine, readWeeklyHours, splitHourEntries } from '@/lib/weeklyHours'
 
 export interface QuantifiedPainPoint {
   /** The pain-point text as typed (or split out of a numbered/comma list). */
@@ -59,13 +59,15 @@ export function splitPainPoints(text: string | string[] | null | undefined): str
 interface ParsedHoursEntry {
   label: string
   hoursPerWeek: number
+  /** Written by the number fields, so the label is the problem itself. */
+  exact: boolean
 }
 
 /** Best-effort extraction of {label, hoursPerWeek} pairs from `painPointHours` free text. */
 function parsePainPointHoursText(text: string | null | undefined): ParsedHoursEntry[] {
   return splitHourEntries(normalizeText(text)).flatMap((entry) => {
     const hoursPerWeek = readWeeklyHours(entry)
-    return hoursPerWeek === null ? [] : [{ label: hoursLabel(entry), hoursPerWeek }]
+    return hoursPerWeek === null ? [] : [{ label: hoursLabel(entry), hoursPerWeek, exact: parseHoursLine(entry) !== null }]
   })
 }
 
@@ -107,6 +109,7 @@ function overlapScore(a: string, b: string): number {
   return hits
 }
 
+const squash = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase()
 const processesIn = (s: string): Set<string> => new Set(matchProcessesLocally({ pain_points: [s] }).map((m) => m.processId))
 
 /**
@@ -115,6 +118,9 @@ const processesIn = (s: string): Set<string> => new Set(matchProcessesLocally({ 
  * a cost next to the wrong problem is worse than none.
  */
 function matchHoursToPainPoints(painPoints: string[], parsed: ParsedHoursEntry[]): (number | null)[] {
+  // From the number fields: each line repeats its problem word for word.
+  if (parsed.every((h) => h.exact)) return painPoints.map((pp) => parsed.find((h) => squash(h.label) === squash(pp))?.hoursPerWeek ?? null)
+
   // One answer to one problem, or bare numbers in the order of the problems: nothing to guess.
   const bare = parsed.every((h) => !/[a-z]{3}/i.test(h.label))
   if (painPoints.length === parsed.length && (painPoints.length === 1 || bare)) return parsed.map((h) => h.hoursPerWeek)

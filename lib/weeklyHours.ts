@@ -30,6 +30,8 @@ const perWeek = (unit: string): number => (/hari|day|daily/i.test(unit) ? 5 : /b
  * the whole team. A range counts as its middle, like the other bands in the report. Null when no amount can be read.
  */
 export function readWeeklyHours(s: string): number | null {
+  const line = parseHoursLine(s)
+  if (line) return line.hours
   const t = s.toLowerCase().replace(AND_A_HALF, (_, n: string) => `${toNumber(n) + 0.5} `)
   const m = t.match(AMOUNT)
   if (!m || m.index == null) return null
@@ -54,13 +56,24 @@ export function readWeeklyHours(s: string): number | null {
 
 /** What the hours are for: the entry without its amounts. */
 export function hoursLabel(entry: string): string {
+  const line = parseHoursLine(entry)
+  if (line) return line.label
   return [AND_A_HALF, TIMES, AMOUNT, PERIOD, PEOPLE, /masing-masing/i].reduce((l, re) => l.replace(re, ' '), entry).replace(/\s+/g, ' ').trim()
 }
 
 /** One string per entry, separated by semicolons, line breaks, list numbers or commas. */
 export function splitHourEntries(answer: string): string[] {
+  const whole = answer.split('\n').map((s) => s.trim()).filter(Boolean)
+  if (whole.length > 0 && whole.every((s) => parseHoursLine(s))) return whole
   const lines = answer.split(/[;\n]+|(?:^|\s)\d{1,2}[.)]\s+/).map((s) => s.trim()).filter(Boolean)
   return lines.flatMap(splitCommas).flatMap(splitAnd)
+}
+
+/** The number fields write "<problem>: 5 jam/minggu". Whatever the problem text says, the hours are the last number. */
+export function parseHoursLine(s: string): { label: string; hours: number } | null {
+  const m = s.trim().match(/^(\S.*): (\d+(?:[.,]\d+)?) (?:jam\/minggu|hours\/week)$/)
+  const hours = m ? Number(m[2].replace(',', '.')) : 0
+  return m && hours > 0 ? { label: m[1], hours } : null
 }
 
 // "order 2 jam dan resi 1 jam" is two entries, "1 jam dan 30 menit" is one: every part needs its own label and amount.
