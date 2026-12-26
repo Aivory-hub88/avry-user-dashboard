@@ -368,6 +368,20 @@ function MultiSelect({
   );
 }
 
+/** Heading of a channel's connect screen; a small tick is all the "connected" state needs. */
+function DeployHeading({ connected, children }: { connected: boolean; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 text-white text-[15px] mb-1.5">
+      {connected && (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.25} stroke="currentColor" aria-hidden className="w-4 h-4 text-accent">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+      )}
+      {children}
+    </div>
+  );
+}
+
 export default function CustomizeAgentModal({
   isOpen, onClose, agentName, agentType,
 }: {
@@ -2050,9 +2064,9 @@ export default function CustomizeAgentModal({
                   {t('back')}
                 </button>
 
-                <h4 className="text-white text-[15px] font-normal mb-1.5">
+                <DeployHeading connected={linkStatus === 'connected'}>
                   {linkStatus === 'connected' ? t('agentConnected') : t('deployToSlack')}
-                </h4>
+                </DeployHeading>
                 <p className="text-white/60 text-[13px] leading-relaxed mb-5">
                   {linkStatus === 'connected'
                     ? <>{t('slackConnectedPre')}<strong className="text-white font-medium">{slackLink.agent_name}</strong>{t('slackConnectedPost')}</>
@@ -2062,42 +2076,22 @@ export default function CustomizeAgentModal({
                 </p>
 
                 <div className="flex flex-col items-center">
-                  <div className={`w-[216px] h-[216px] rounded-2xl flex flex-col items-center justify-center gap-3 bg-white/[0.05]`}>
-                    {linkStatus === 'connected' ? (
-                      <>
-                        <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                          </svg>
-                        </div>
-                        <span className="text-accent text-[13px] font-medium">{t('connectedBadge')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center">
-                          <Image src={asset('/integrations/icons/slack.svg')} alt="Slack" width={28} height={28} />
-                        </div>
-                        {linkStatus === 'expired' ? (
-                          <button
-                            onClick={startSlackDeploy}
-                            disabled={deployLoading}
-                            className="px-4 py-2 rounded-lg text-[12px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
-                          >
-                            {deployLoading ? t('generating') : t('generateNewLink')}
-                          </button>
-                        ) : (
-                          <span className="text-white/50 text-[12px] px-6 text-center">{t('waitingSlackAuth')}</span>
-                        )}
-                      </>
-                    )}
-                  </div>
+                  {linkStatus === 'expired' && (
+                    <button
+                      onClick={startSlackDeploy}
+                      disabled={deployLoading}
+                      className="w-full py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                    >
+                      {deployLoading ? t('generating') : t('generateNewLink')}
+                    </button>
+                  )}
 
                   {linkStatus === 'connected' && slackTeamId && (
                     <a
                       href={buildSlackOpenUrl(slackTeamId)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 w-full py-2.5 rounded-lg text-[13px] font-medium text-center bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                      className="w-full py-2.5 rounded-lg text-[13px] font-medium text-center bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                     >
                       {t('openChatInSlack')}
                     </a>
@@ -2105,7 +2099,7 @@ export default function CustomizeAgentModal({
 
                   {linkStatus === 'pending' && (
                     <>
-                      <div className="flex items-center gap-2 mt-5 text-white/50 text-[12px]">
+                      <div className="flex items-center gap-2 mt-1 text-white/50 text-[12px]">
                         <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                         {t('waitingApproval')}
                       </div>
@@ -2130,9 +2124,9 @@ export default function CustomizeAgentModal({
                   {t('back')}
                 </button>
 
-                <h4 className="text-white text-[15px] font-normal mb-1.5">
+                <DeployHeading connected={linkStatus === 'connected'}>
                   {linkStatus === 'connected' ? t('agentConnected') : t('deployToTelegram')}
-                </h4>
+                </DeployHeading>
                 <p className="text-white/60 text-[13px] leading-relaxed mb-5">
                   {linkStatus === 'connected'
                     ? <>{t('telegramConnectedPre')}<strong className="text-white font-medium">{deployLink.agent_name}</strong>{t('telegramConnectedPost')}</>
@@ -2163,18 +2157,11 @@ export default function CustomizeAgentModal({
                 )}
 
                 <div className="flex flex-col items-center">
-                  {linkStatus === 'connected' ? (
-                    <div className="w-[216px] h-[216px] rounded-2xl bg-white/[0.05] flex flex-col items-center justify-center gap-3">
-                      <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                        </svg>
+                  {linkStatus !== 'connected' && (
+                    <div className="relative">
+                      <div className={`p-4 bg-white rounded-2xl ${linkStatus === 'expired' ? 'opacity-15' : ''}`}>
+                        <QRCode value={deployLink.deep_link} size={184} level="M" />
                       </div>
-                      <span className="text-accent text-[13px] font-medium">{t('connectedBadge')}</span>
-                    </div>
-                  ) : (
-                    <div className={`relative p-4 bg-white rounded-2xl ${linkStatus === 'expired' ? 'opacity-30' : ''}`}>
-                      <QRCode value={deployLink.deep_link} size={184} level="M" />
                       {linkStatus === 'expired' && (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <button
@@ -2219,9 +2206,9 @@ export default function CustomizeAgentModal({
                   {t('back')}
                 </button>
 
-                <h4 className="text-white text-[15px] font-normal mb-1.5">
+                <DeployHeading connected={whatsappStatus === 'connected'}>
                   {whatsappStatus === 'connected' ? t('agentConnected') : t('deployToWhatsapp')}
-                </h4>
+                </DeployHeading>
                 <p className="text-white/60 text-[13px] leading-relaxed mb-5">
                   {whatsappStatus === 'connected'
                     ? <>{t('whatsappConnectedPre')}<strong className="text-white font-medium">{whatsappLink.agent_name}</strong>{t('whatsappConnectedPost')}</>
@@ -2231,18 +2218,11 @@ export default function CustomizeAgentModal({
                 </p>
 
                 <div className="flex flex-col items-center">
-                  {whatsappStatus === 'connected' ? (
-                    <div className="w-[216px] h-[216px] rounded-2xl bg-white/[0.05] flex flex-col items-center justify-center gap-3">
-                      <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                        </svg>
+                  {whatsappStatus !== 'connected' && (
+                    <div className="relative">
+                      <div className={`p-4 bg-white rounded-2xl ${whatsappStatus === 'expired' ? 'opacity-15' : ''}`}>
+                        <QRCode value={whatsappLink.deep_link} size={184} level="M" />
                       </div>
-                      <span className="text-accent text-[13px] font-medium">{t('connectedBadge')}</span>
-                    </div>
-                  ) : (
-                    <div className={`relative p-4 bg-white rounded-2xl ${whatsappStatus === 'expired' ? 'opacity-30' : ''}`}>
-                      <QRCode value={whatsappLink.deep_link} size={184} level="M" />
                       {whatsappStatus === 'expired' && (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <button
@@ -2288,9 +2268,9 @@ export default function CustomizeAgentModal({
                   {t('back')}
                 </button>
 
-                <h4 className="text-white text-[15px] font-normal mb-1.5">
+                <DeployHeading connected={discordLinkStatus === 'connected'}>
                   {discordLinkStatus === 'connected' ? t('agentConnected') : t('deployToDiscord')}
-                </h4>
+                </DeployHeading>
                 <p className="text-white/60 text-[13px] leading-relaxed mb-5">
                   {discordLinkStatus === 'connected'
                     ? <>{t('discordConnectedPre')}<strong className="text-white font-medium">{discordLink.agent_name}</strong>{t('discordConnectedPost')}</>
@@ -2300,36 +2280,31 @@ export default function CustomizeAgentModal({
                 </p>
 
                 <div className="flex flex-col items-center">
-                  {discordLinkStatus === 'connected' ? (
-                    <div className="w-[216px] h-[216px] rounded-2xl bg-white/[0.05] flex flex-col items-center justify-center gap-3">
-                      <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                        </svg>
-                      </div>
-                      <span className="text-accent text-[13px] font-medium">{t('connectedBadge')}</span>
-                    </div>
-                  ) : (
+                  {discordLinkStatus !== 'connected' && (
                     <>
-                      <a
-                        href={discordLink.invite_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[13px] font-medium mb-4 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
-                      >
-                        <Image src={asset('/integrations/icons/discord.svg')} alt="Discord" width={18} height={18} />
-                        {t('inviteBotStep')}
-                      </a>
+                      {discordLinkStatus !== 'expired' && (
+                        <>
+                          <a
+                            href={discordLink.invite_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[13px] font-medium mb-4 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                          >
+                            <Image src={asset('/integrations/icons/discord.svg')} alt="Discord" width={18} height={18} />
+                            {t('inviteBotStep')}
+                          </a>
 
-                      <div className={`w-full rounded-2xl bg-white/[0.05] p-5 text-center ${discordLinkStatus === 'expired' ? 'opacity-30' : ''}`}>
-                        <div className="text-white/55 text-[12px] mb-2">{t('typeConnectStep')}</div>
-                        <div className="text-white text-[22px] font-mono tracking-[0.15em]">{discordLink.code}</div>
-                      </div>
+                          <div className="w-full rounded-2xl bg-white/[0.05] p-5 text-center">
+                            <div className="text-white/55 text-[12px] mb-2">{t('typeConnectStep')}</div>
+                            <div className="text-white text-[22px] font-mono tracking-[0.15em]">{discordLink.code}</div>
+                          </div>
+                        </>
+                      )}
                       {discordLinkStatus === 'expired' && (
                         <button
                           onClick={startDiscordDeploy}
                           disabled={deployLoading}
-                          className="mt-3 px-4 py-2 rounded-lg text-[12px] font-medium bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                          className="w-full py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                         >
                           {deployLoading ? t('generating') : t('generateNewCode')}
                         </button>
@@ -2395,13 +2370,14 @@ export default function CustomizeAgentModal({
                       copiedLabel={t('copied')}
                       failedLabel={t('copyFailed')}
                     />
-                    <p className="text-white/35 text-[11px] mb-4">
+                    <div className="mt-2 text-white/50 text-[12px] mb-5">
                       {t('storeKeySafely')}
-                    </p>
+                    </div>
 
                     <label className="block text-white/70 text-[12px] font-medium mb-1.5">{t('exampleRequest')}</label>
                     <pre className="w-full px-3.5 py-3 rounded-lg bg-black/30 text-white/65 text-[10.5px] overflow-x-auto whitespace-pre-wrap break-all">
-{`curl -X POST ${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend.aivory.id'}/api/v1/agent-api/message \\
+{`curl -X POST \\
+  ${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend.aivory.id'}/api/v1/agent-api/message \\
   -H "X-Aivory-Api-Key: ${createdKey.key}" \\
   -H "Content-Type: application/json" \\
   -d '{"text": "Hello!", "session_id": "your-own-thread-id"}'`}

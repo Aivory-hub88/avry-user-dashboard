@@ -43,12 +43,12 @@ export default function CopySecretRow({
 
   return (
     <div className="mb-2">
-      <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-white/[0.04] border border-white/10">
-        <code ref={codeRef} className="flex-1 text-[12px] text-[var(--color-accent-text)] break-all select-all">{value}</code>
+      <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-white/[0.06]">
+        <code ref={codeRef} className="flex-1 text-[12px] text-white/90 break-all select-all">{value}</code>
         <button
           type="button"
           onClick={handleCopy}
-          className="shrink-0 px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/10 text-white/70 text-[11px] transition-colors"
+          className="shrink-0 px-3 py-1.5 rounded-md bg-[#48484f] hover:bg-[#55555d] text-zinc-100 text-[12px] transition-[background-color,transform] duration-150 active:scale-[0.98]"
         >
           {status === 'copied' ? copiedLabel : copyLabel}
         </button>
