@@ -182,9 +182,9 @@ const MINT_THEME = {
 } as React.CSSProperties;
 
 const CONNECTION_STATUS_STYLES: Record<ConnectedApp['status'], { label: string; className: string }> = {
-  connected: { label: 'Connected', className: 'bg-accent/15 border-accent/25 text-[var(--color-accent-text)]' },
-  needs_reauth: { label: 'Needs reconnect', className: 'bg-amber-warn/15 border-amber-warn/25 text-amber-warn' },
-  revoked: { label: 'Revoked', className: 'bg-white/[0.06] border-white/10 text-white/40' },
+  connected: { label: 'Connected', className: 'bg-accent/15 text-[var(--color-accent-text)]' },
+  needs_reauth: { label: 'Needs reconnect', className: 'bg-amber-warn/15 text-amber-warn' },
+  revoked: { label: 'Revoked', className: 'bg-white/[0.07] text-white/50' },
 };
 
 function parseSelection(saved: string, options: Option[]): string[] {
@@ -319,7 +319,7 @@ function MultiSelect({
                 key={v}
                 className="inline-flex items-center gap-1 px-2 py-[2px] rounded-full bg-white/[0.12] text-white/90 text-[11px]"
               >
-                {v}
+                {options.find((o) => o.value === v)?.label ?? v}
                 <span
                   role="button"
                   tabIndex={0}
@@ -351,7 +351,7 @@ function MultiSelect({
                 disabled={disabled}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-[13px] transition-colors ${disabled ? 'text-white/25 cursor-not-allowed' : 'text-white/80 hover:bg-white/[0.06]'}`}
               >
-                <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${checked ? 'bg-accent/80 border-accent' : disabled ? 'border-white/10' : 'border-white/25'}`}>
+                <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${checked ? 'bg-white/85 border-transparent' : disabled ? 'border-white/10' : 'border-white/25'}`}>
                   {checked && (
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="#242424" className="w-3 h-3">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -526,6 +526,8 @@ export default function CustomizeAgentModal({
   const [discordLinkStatus, setDiscordLinkStatus] = useState<DiscordLinkStatus>('pending');
   const [linkStatus, setLinkStatus] = useState<LinkStatus>('pending');
   const [deployLoading, setDeployLoading] = useState(false);
+  /** The channel row that was clicked: only that one shows its progress. */
+  const [deployStarting, setDeployStarting] = useState<string | null>(null);
   const [deployError, setDeployError] = useState<string | null>(null);
   const deployPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [apiKeyLabel, setApiKeyLabel] = useState('');
@@ -1178,11 +1180,11 @@ export default function CustomizeAgentModal({
                 onClick={(e) => { setTab(tabKey); if (ios) e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}
                 className={ios
                   ? `min-h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] ${tabKey === 'mcp' ? '' : 'capitalize'} ${tab === tabKey ? 'bg-[rgb(214_234_240/0.08)] font-medium text-[#f3f5f5]' : 'text-[#9aabb1]'}`
-                  : `px-3.5 py-2.5 text-[12.5px] font-medium transition-colors border-b-2 -mb-px ${
+                  : `px-3 py-2.5 text-[12.5px] font-medium transition-colors border-b-2 -mb-px ${
                   tabKey === 'mcp' ? '' : 'capitalize'
                 } ${
                   tab === tabKey
-                    ? 'text-[var(--color-accent-text)] border-accent'
+                    ? 'text-white border-white/80'
                     : 'text-white/40 hover:text-white/65 border-transparent'
                 }`}
               >
@@ -1209,13 +1211,13 @@ export default function CustomizeAgentModal({
                   </div>
                   <Field label={t('businessNameLabel')} value={fields.business_name} limit={FIELD_LIMITS.business_name} onChange={set('business_name')} placeholder={t('businessNamePlaceholder')} />
                 </div>
-                <p className="text-white/60 text-[12px] leading-relaxed -mt-2">
-                  <strong className="text-white/90 font-semibold">{t('fixedIdentityNote', { name: agentName || 'Aivory' })}</strong>
-                </p>
+                <div className="text-white/50 text-[12px] leading-relaxed -mt-2">
+                  {t('fixedIdentityNote', { name: agentName || 'Aivory' })}
+                </div>
                 <MultiSelect
                   label={t('toneLabel')}
                   placeholder={t('tonePlaceholder')}
-                  options={TONES}
+                  options={TONES.map((o, i) => ({ ...o, label: t(`tones.${i}`) }))}
                   max={3}
                   selected={parseSelection(fields.tone, TONES)}
                   onChange={(tones) => set('tone')(tones.join(', '))}
@@ -1223,7 +1225,7 @@ export default function CustomizeAgentModal({
                 <MultiSelect
                   label={t('languagesLabel')}
                   placeholder={t('languagesPlaceholder')}
-                  options={LANGUAGES}
+                  options={LANGUAGES.map((o, i) => ({ ...o, label: t(`languages.${i}`) }))}
                   selected={parseSelection(fields.language_pref, LANGUAGES)}
                   onChange={(langs) => set('language_pref')(langs.join(', '))}
                 />
@@ -1244,7 +1246,7 @@ export default function CustomizeAgentModal({
                     onChange={set('knowledge')}
                     textarea
                     rows={6}
-                    placeholder={'Q: What are your opening hours?\nA: 09.00–21.00 WIB, every day.'}
+                    placeholder={t('knowledgePlaceholder')}
                   />
                   <input
                     ref={knowledgeFileInputRef}
@@ -1297,10 +1299,10 @@ export default function CustomizeAgentModal({
                 {connectFeedback && (
                   <p
                     role="status"
-                    className={`px-3 py-2 rounded-lg border text-[12px] ${
+                    className={`px-3 py-2 rounded-lg text-[12px] ${
                       connectFeedback.type === 'error'
-                        ? 'border-red-500/25 bg-red-500/10 text-red-300'
-                        : 'border-accent/25 bg-accent/10 text-[var(--color-accent-text)]'
+                        ? 'bg-red-500/10 text-red-300'
+                        : 'bg-white/[0.07] text-white/80'
                     }`}
                   >
                     {connectFeedback.message}
@@ -1324,10 +1326,10 @@ export default function CustomizeAgentModal({
                   const iconPath = app?.iconPath || TOOLKIT_ICONS[slug];
                   const label = TOOLKIT_LABELS[slug] || slug;
                   return (
-                    <div key={slug} className="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                    <div key={slug} className="px-4 py-3 rounded-xl bg-white/[0.05]">
                       <div className="flex items-center justify-between gap-3">
                         <span className="flex items-center gap-2.5 text-white/80 text-[13px]">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06]">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.08]">
                             {iconPath ? (
                               <Image src={asset(iconPath)} alt="" width={18} height={18} className="object-contain" />
                             ) : (
@@ -1335,12 +1337,12 @@ export default function CustomizeAgentModal({
                             )}
                           </span>
                           <span>{label}</span>
-                          <span className={`px-2 py-[2px] rounded-full border text-[10.5px] font-medium ${style.className}`}>
-                            {connected ? t('connected') : t('notConnected')}
+                          <span className={`px-2 py-[2px] rounded-full text-[10.5px] font-medium ${style.className}`}>
+                            {connected ? t('connected') : conn?.status === 'needs_reauth' ? t('needsReconnect') : t('notConnected')}
                           </span>
                         </span>
                         <span className="flex items-center gap-2 shrink-0">
-                          {!isApiKey && (
+                          {!isApiKey && !connected && (
                             <button
                               type="button"
                               disabled={busy}
@@ -1463,12 +1465,12 @@ export default function CustomizeAgentModal({
               <div className="py-10 text-center text-white/40 text-[13px]">{t('loadingMcp')}</div>
             ) : (
               <div className="space-y-4">
-                <div className="px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-white/45 text-[11.5px] leading-relaxed">
+                <div className="px-0.5 text-white/50 text-[12px] leading-relaxed">
                   {t('mcpApprovalNote')}
                 </div>
 
                 {mcpListError && (
-                  <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+                  <div className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
                     {mcpListError}
                   </div>
                 )}
@@ -1478,17 +1480,17 @@ export default function CustomizeAgentModal({
                     {mcpServers.map((s) => {
                       const style =
                         s.status === 'verified'
-                          ? { label: s.tool_count != null ? t('mcpVerifiedTools', { count: s.tool_count }) : t('mcpVerified'), className: 'bg-accent/15 border-accent/25 text-[var(--color-accent-text)]' }
+                          ? { label: s.tool_count != null ? t('mcpVerifiedTools', { count: s.tool_count }) : t('mcpVerified'), className: 'bg-accent/15 text-[var(--color-accent-text)]' }
                           : s.status === 'verification_failed'
-                            ? { label: t('mcpVerificationFailed'), className: 'bg-red-500/10 border-red-500/20 text-red-300/90' }
-                            : { label: t('mcpVerifying'), className: 'bg-amber-warn/15 border-amber-warn/25 text-amber-warn' };
+                            ? { label: t('mcpVerificationFailed'), className: 'bg-red-500/10 text-red-300/90' }
+                            : { label: t('mcpVerifying'), className: 'bg-amber-warn/15 text-amber-warn' };
                       // Collapsed by default -- a card only opens into its tool
                       // list/toggles/actions when the user clicks it, so N
                       // connected servers reads as N short rows, not N walls
                       // of switches (matches Claude's own Connectors list).
                       const expanded = mcpExpandedId === s.id;
                       return (
-                        <div key={s.id} className="rounded-xl bg-white/[0.03] border border-white/[0.06] overflow-hidden">
+                        <div key={s.id} className="rounded-xl bg-white/[0.05] overflow-hidden">
                           <button
                             type="button"
                             onClick={() => setMcpExpandedId(expanded ? null : s.id)}
@@ -1515,7 +1517,7 @@ export default function CustomizeAgentModal({
                                 {!expanded && <div className="text-white/35 text-[11px] truncate">{s.url}</div>}
                               </div>
                             </div>
-                            <span className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-medium ${style.className}`}>
+                            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium ${style.className}`}>
                               {style.label}
                             </span>
                           </button>
@@ -1560,7 +1562,7 @@ export default function CustomizeAgentModal({
                                   type="button"
                                   disabled={mcpBusyId === s.id}
                                   onClick={() => handleReverifyMcpServer(s.id)}
-                                  className="text-[var(--color-accent-text)]/70 hover:text-[var(--color-accent-text)] text-[11.5px] disabled:opacity-40"
+                                  className="text-white/70 hover:text-white text-[11.5px] disabled:opacity-40"
                                 >
                                   {mcpBusyId === s.id ? t('mcpReverifyWorking') : t('mcpReverify')}
                                 </button>
@@ -1574,7 +1576,7 @@ export default function CustomizeAgentModal({
                                       setMcpTokenDraft('');
                                       setMcpTokenEditId(mcpTokenEditId === s.id ? null : s.id);
                                     }}
-                                    className="text-[var(--color-accent-text)]/70 hover:text-[var(--color-accent-text)] text-[11.5px] disabled:opacity-40"
+                                    className="text-white/70 hover:text-white text-[11.5px] disabled:opacity-40"
                                   >
                                     {t('mcpUpdateToken')}
                                   </button>
@@ -1714,14 +1716,14 @@ export default function CustomizeAgentModal({
                     </button>
 
                     {mcpFormError && (
-                      <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+                      <div className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
                         {mcpFormError}
                       </div>
                     )}
 
                     {mcpTemplate === 'odoo' && (
                       <>
-                        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05]">
                           <Image src={asset('/integrations/odoo.svg')} alt="" width={28} height={28} className="shrink-0 rounded-md" />
                           <div className="min-w-0">
                             <div className="text-white/85 text-[13px] font-medium">{t('mcpTemplateOdooName')}</div>
@@ -1773,7 +1775,7 @@ export default function CustomizeAgentModal({
                     {mcpTemplate !== 'odoo' && (
                       <>
                         {mcpTemplate === 'aivory-mail' && (
-                          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05]">
                             <Image src={asset('/integrations/icons/aivory-mail.svg')} alt="" width={28} height={28} className="shrink-0 rounded-md" />
                             <div className="min-w-0">
                               <div className="text-white/85 text-[13px] font-medium">{t('mcpTemplateMailName')}</div>
@@ -1783,7 +1785,7 @@ export default function CustomizeAgentModal({
                         )}
 
                         {mcpTemplate === 'aivory-crm' && (
-                          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.05]">
                             <Image src={asset('/integrations/icons/aivory-crm.svg?v=20260929b')} alt="" width={28} height={28} className="shrink-0 rounded-md" />
                             <div className="min-w-0">
                               <div className="text-white/85 text-[13px] font-medium">{t('mcpTemplateCrmName')}</div>
@@ -1902,13 +1904,13 @@ export default function CustomizeAgentModal({
             deployView === 'channels' ? (
               <>
                 {deployError && (
-                  <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px] mb-1">
+                  <div className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px] mb-1">
                     {deployError}
                   </div>
                 )}
                 <div className="space-y-2">
                   {/* Built in for every agent (see withConsoleDeployments): nothing to connect, so a status row, not a button. */}
-                  <div className={`w-full flex items-center gap-4 p-4 rounded-xl text-left ${ios ? 'bg-[rgb(214_234_240/0.05)] border border-[rgb(214_234_240/0.09)]' : 'bg-accent/[0.06] border border-accent/[0.15]'}`}>
+                  <div className={`w-full flex items-center gap-4 p-4 rounded-xl text-left ${ios ? 'bg-[rgb(214_234_240/0.05)] border border-[rgb(214_234_240/0.09)]' : 'bg-white/[0.05]'}`}>
                     <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5 text-white/80" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3M5.25 20.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
@@ -1918,14 +1920,14 @@ export default function CustomizeAgentModal({
                       <div className="text-white/90 font-medium text-[14px]">{t('consoleDeployTitle')}</div>
                       <div className="text-white/40 text-[12px] mt-0.5">{t('consoleDeployDesc')}</div>
                     </div>
-                    <div className={ios ? 'ml-auto shrink-0 text-xs text-[#9aabb1]' : 'ml-auto flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-accent shrink-0'}>
+                    <div className={ios ? 'ml-auto shrink-0 text-xs text-[#9aabb1]' : 'ml-auto flex items-center gap-1.5 text-[12px] text-white/60 shrink-0'}>
                       {!ios && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
                       {t('consoleDeployActive')}
                     </div>
                   </div>
 
                   <button
-                    onClick={startSlackDeploy}
+                    onClick={() => { setDeployStarting('slack'); startSlackDeploy(); }}
                     disabled={!agentType || deployLoading}
                     className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -1934,13 +1936,13 @@ export default function CustomizeAgentModal({
                     </div>
                     <div>
                       <div className="text-white/90 font-medium text-[14px]">{t('slack')}</div>
-                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading ? t('slackPreparing') : t('slackConnectDesc')}</div>
+                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'slack' ? t('slackPreparing') : t('slackConnectDesc')}</div>
                     </div>
-                    <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                      {deployLoading ? (
-                        <div className="w-5 h-5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+                    <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
+                      {deployLoading && deployStarting === 'slack' ? (
+                        <div className="w-5 h-5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                       ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
                       )}
@@ -1948,7 +1950,7 @@ export default function CustomizeAgentModal({
                   </button>
 
                   <button
-                    onClick={() => startTelegramDeploy()}
+                    onClick={() => { setDeployStarting('telegram'); startTelegramDeploy(); }}
                     disabled={!agentType || deployLoading}
                     className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -1957,13 +1959,13 @@ export default function CustomizeAgentModal({
                     </div>
                     <div>
                       <div className="text-white/90 font-medium text-[14px]">{t('telegram')}</div>
-                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading ? t('telegramGeneratingQr') : t('telegramConnectDesc')}</div>
+                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'telegram' ? t('telegramGeneratingQr') : t('telegramConnectDesc')}</div>
                     </div>
-                    <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                      {deployLoading ? (
-                        <div className="w-5 h-5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+                    <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
+                      {deployLoading && deployStarting === 'telegram' ? (
+                        <div className="w-5 h-5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                       ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
                       )}
@@ -1971,7 +1973,7 @@ export default function CustomizeAgentModal({
                   </button>
 
                   <button
-                    onClick={startDiscordDeploy}
+                    onClick={() => { setDeployStarting('discord'); startDiscordDeploy(); }}
                     disabled={!agentType || deployLoading}
                     className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -1980,13 +1982,13 @@ export default function CustomizeAgentModal({
                     </div>
                     <div>
                       <div className="text-white/90 font-medium text-[14px]">{t('discord')}</div>
-                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading ? t('discordGeneratingCode') : t('discordConnectDesc')}</div>
+                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'discord' ? t('discordGeneratingCode') : t('discordConnectDesc')}</div>
                     </div>
-                    <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                      {deployLoading ? (
-                        <div className="w-5 h-5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+                    <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
+                      {deployLoading && deployStarting === 'discord' ? (
+                        <div className="w-5 h-5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                       ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
                       )}
@@ -2005,15 +2007,15 @@ export default function CustomizeAgentModal({
                       <div className="text-white/90 font-medium text-[14px]">{t('api')}</div>
                       <div className="text-white/40 text-[12px] mt-0.5">{t('apiConnectDesc')}</div>
                     </div>
-                    <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent">
+                    <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                       </svg>
                     </div>
                   </button>
 
                   <button
-                    onClick={startWhatsappDeploy}
+                    onClick={() => { setDeployStarting('whatsapp'); startWhatsappDeploy(); }}
                     disabled={!agentType || deployLoading}
                     className="w-full flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -2023,15 +2025,15 @@ export default function CustomizeAgentModal({
                     <div>
                       <div className="text-white/90 font-medium text-[14px]">
                         {t('whatsapp')}
-                        <span className={ios ? 'ml-2 align-middle text-xs text-[#9aabb1]' : 'ml-2 align-middle text-[9px] uppercase tracking-wider font-medium text-amber-warn/90 border border-amber-warn/30 rounded px-1.5 py-0.5'}>{t('whatsappAddonBadge')}</span>
+                        <span className={ios ? 'ml-2 align-middle text-xs text-[#9aabb1]' : 'ml-2 align-middle text-[11px] font-normal text-amber-warn/90'}>{t('whatsappAddonBadge')}</span>
                       </div>
-                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading ? t('whatsappGeneratingQr') : t('whatsappConnectDesc')}</div>
+                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'whatsapp' ? t('whatsappGeneratingQr') : t('whatsappConnectDesc')}</div>
                     </div>
-                    <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                      {deployLoading ? (
-                        <div className="w-5 h-5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+                    <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
+                      {deployLoading && deployStarting === 'whatsapp' ? (
+                        <div className="w-5 h-5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                       ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
                       )}
@@ -2060,7 +2062,7 @@ export default function CustomizeAgentModal({
                 </p>
 
                 <div className="flex flex-col items-center">
-                  <div className={`w-[216px] h-[216px] rounded-2xl border flex flex-col items-center justify-center gap-3 ${linkStatus === 'connected' ? 'bg-accent/10 border-accent/30' : 'bg-white/[0.03] border-white/10'}`}>
+                  <div className={`w-[216px] h-[216px] rounded-2xl flex flex-col items-center justify-center gap-3 bg-white/[0.05]`}>
                     {linkStatus === 'connected' ? (
                       <>
                         <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
@@ -2104,14 +2106,14 @@ export default function CustomizeAgentModal({
                   {linkStatus === 'pending' && (
                     <>
                       <div className="flex items-center gap-2 mt-5 text-white/50 text-[12px]">
-                        <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-accent rounded-full animate-spin" />
+                        <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                         {t('waitingApproval')}
                       </div>
                       <a
                         href={slackLink.install_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 text-accent/80 hover:text-accent text-[12px] underline underline-offset-2 transition-colors"
+                        className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
                       >
                         {t('reopenSlackAuth')}
                       </a>
@@ -2140,7 +2142,7 @@ export default function CustomizeAgentModal({
                 </p>
 
                 {linkStatus !== 'connected' && (
-                  <div className="flex p-0.5 mb-4 rounded-lg bg-white/5 border border-white/5 w-full" role="tablist" aria-label={t('telegramTargetLabel')}>
+                  <div className="flex p-0.5 mb-4 rounded-lg bg-white/5 w-full" role="tablist" aria-label={t('telegramTargetLabel')}>
                     {(['private', 'group'] as const).map((target) => (
                       <button
                         key={target}
@@ -2162,7 +2164,7 @@ export default function CustomizeAgentModal({
 
                 <div className="flex flex-col items-center">
                   {linkStatus === 'connected' ? (
-                    <div className="w-[216px] h-[216px] rounded-2xl bg-accent/10 border border-accent/30 flex flex-col items-center justify-center gap-3">
+                    <div className="w-[216px] h-[216px] rounded-2xl bg-white/[0.05] flex flex-col items-center justify-center gap-3">
                       <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -2190,14 +2192,14 @@ export default function CustomizeAgentModal({
                   {linkStatus === 'pending' && (
                     <>
                       <div className="flex items-center gap-2 mt-5 text-white/50 text-[12px]">
-                        <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-accent rounded-full animate-spin" />
+                        <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                         {t('waitingScan')}
                       </div>
                       <a
                         href={deployLink.deep_link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 text-accent/80 hover:text-accent text-[12px] underline underline-offset-2 transition-colors"
+                        className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
                       >
                         {t('openInTelegramDevice')}
                       </a>
@@ -2230,7 +2232,7 @@ export default function CustomizeAgentModal({
 
                 <div className="flex flex-col items-center">
                   {whatsappStatus === 'connected' ? (
-                    <div className="w-[216px] h-[216px] rounded-2xl bg-accent/10 border border-accent/30 flex flex-col items-center justify-center gap-3">
+                    <div className="w-[216px] h-[216px] rounded-2xl bg-white/[0.05] flex flex-col items-center justify-center gap-3">
                       <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -2257,19 +2259,19 @@ export default function CustomizeAgentModal({
 
                   {whatsappStatus === 'pending' && (
                     <>
-                      <div className="mt-4 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 text-[13px] font-mono tracking-wider">
+                      <div className="mt-4 px-3 py-1.5 rounded-lg bg-white/[0.07] text-white/85 text-[13px] font-mono tracking-wider">
                         LINK-{whatsappLink.token}
                       </div>
                       <p className="mt-2 text-white/40 text-[12px] leading-relaxed text-center">{t('whatsappCodeHint', { phone: `+${whatsappLink.display_phone}` })}</p>
                       <div className="flex items-center gap-2 mt-4 text-white/50 text-[12px]">
-                        <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-accent rounded-full animate-spin" />
+                        <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                         {t('waitingScan')}
                       </div>
                       <a
                         href={whatsappLink.deep_link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 text-accent/80 hover:text-accent text-[12px] underline underline-offset-2 transition-colors"
+                        className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
                       >
                         {t('openInWhatsappDevice')}
                       </a>
@@ -2299,7 +2301,7 @@ export default function CustomizeAgentModal({
 
                 <div className="flex flex-col items-center">
                   {discordLinkStatus === 'connected' ? (
-                    <div className="w-[216px] h-[216px] rounded-2xl bg-accent/10 border border-accent/30 flex flex-col items-center justify-center gap-3">
+                    <div className="w-[216px] h-[216px] rounded-2xl bg-white/[0.05] flex flex-col items-center justify-center gap-3">
                       <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-7 h-7 text-accent">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -2319,8 +2321,8 @@ export default function CustomizeAgentModal({
                         {t('inviteBotStep')}
                       </a>
 
-                      <div className={`w-full rounded-2xl border p-5 text-center ${discordLinkStatus === 'expired' ? 'opacity-30 bg-white/[0.03] border-white/10' : 'bg-white/[0.03] border-white/10'}`}>
-                        <div className="text-white/40 text-[11px] uppercase tracking-wide mb-2">{t('typeConnectStep')}</div>
+                      <div className={`w-full rounded-2xl bg-white/[0.05] p-5 text-center ${discordLinkStatus === 'expired' ? 'opacity-30' : ''}`}>
+                        <div className="text-white/55 text-[12px] mb-2">{t('typeConnectStep')}</div>
                         <div className="text-white text-[22px] font-mono tracking-[0.15em]">{discordLink.code}</div>
                       </div>
                       {discordLinkStatus === 'expired' && (
@@ -2337,7 +2339,7 @@ export default function CustomizeAgentModal({
 
                   {discordLinkStatus === 'pending' && (
                     <div className="flex items-center gap-2 mt-5 text-white/50 text-[12px]">
-                      <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-accent rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
                       {t('waitingConnectCommand')}
                     </div>
                   )}
@@ -2362,7 +2364,7 @@ export default function CustomizeAgentModal({
                 </p>
 
                 {deployError && (
-                  <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+                  <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
                     {deployError}
                   </div>
                 )}
@@ -2398,7 +2400,7 @@ export default function CustomizeAgentModal({
                     </p>
 
                     <label className="block text-white/70 text-[12px] font-medium mb-1.5">{t('exampleRequest')}</label>
-                    <pre className="w-full px-3.5 py-3 rounded-lg bg-black/30 border border-white/10 text-white/60 text-[10.5px] overflow-x-auto whitespace-pre-wrap break-all">
+                    <pre className="w-full px-3.5 py-3 rounded-lg bg-black/30 text-white/65 text-[10.5px] overflow-x-auto whitespace-pre-wrap break-all">
 {`curl -X POST ${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend.aivory.id'}/api/v1/agent-api/message \\
   -H "X-Aivory-Api-Key: ${createdKey.key}" \\
   -H "Content-Type: application/json" \\
@@ -2417,7 +2419,7 @@ export default function CustomizeAgentModal({
           style={ios ? { paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' } : undefined}
         >
           {error && (
-            <div className="mb-3 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+            <div className="mb-3 px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
               {error}
             </div>
           )}
