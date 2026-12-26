@@ -642,13 +642,12 @@ function BtnGhost({ onClick, disabled, title, children }: {
       style={{
         height: 36, fontSize: 13, fontWeight: 600, padding: '0 16px', borderRadius: 999,
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-        border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
-        background: h && !disabled ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)',
-        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+        border: 0,
+        background: h && !disabled ? '#55555d' : '#48484f',
         boxShadow: 'none',
         color: h && !disabled ? '#fff' : '#f4f4f5',
         cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
-        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+        transition: 'background-color 150ms ease',
         opacity: disabled ? 0.4 : 1, whiteSpace: 'nowrap',
       }}>{children}</button>
   );
@@ -693,15 +692,14 @@ function BtnPrimary({ onClick, disabled, loading, children }: {
     <button onClick={onClick} disabled={disabled}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
-        height: 36, background: h && !disabled ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)',
-        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+        height: 36, background: h && !disabled ? '#55555d' : '#48484f',
         color: h && !disabled ? '#fff' : '#f4f4f5',
-        border: `1px solid ${h && !disabled ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}`,
+        border: 0,
         borderRadius: 999,
         padding: '0 16px', fontSize: 13, fontWeight: 600,
         fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer',
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+        transition: 'background-color 150ms ease',
         opacity: disabled ? 0.55 : 1, whiteSpace: 'nowrap',
         boxShadow: 'none',
       }}>
@@ -1059,7 +1057,7 @@ export default function RoadmapPage() {
         </div>
 
         {/* header */}
-        <GrainHeader world="sunset" className="rounded-2xl p-8 md:p-10">
+        <GrainHeader world="sunset" quiet className="rounded-2xl p-8 md:p-10">
         <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <h1 style={{ fontSize: '1.625rem', fontWeight: 300, color: '#fff', margin: '0 0 5px', letterSpacing: '-0.3px', lineHeight: 1.3 }}>
@@ -1072,22 +1070,14 @@ export default function RoadmapPage() {
           </div>
           {roadmap && (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, flexShrink: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{
-                  fontSize: 10.5, fontWeight: 500,
-                  color: 'rgba(255,255,255,0.55)',
-                  letterSpacing: '0.14em', textTransform: 'uppercase',
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                }}>{t("oneTimeService")}</span>
-                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>
-                  {t("updated", { date: new Date(roadmap.createdAt).toLocaleDateString() })}
-                </span>
-              </div>
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>
+                {t("updated", { date: new Date(roadmap.createdAt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}
+              </span>
               <BtnGhost onClick={handleGenerate} disabled={generating} onGrain>
                 {generating ? t("regenerating") : t("regenerateRoadmap")}
               </BtnGhost>
               <BtnPrimary onClick={handleMakeProject} disabled={importing} loading={importing} onGrain>
-                {importing ? "Opening request…" : "Request as a project →"}
+                {importing ? t("openingRequest") : t("requestAsProject")}
               </BtnPrimary>
             </div>
           )}

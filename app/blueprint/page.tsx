@@ -1280,11 +1280,11 @@ export default function BlueprintPage() {
 
         {/* ── Header ─────────────────────────────────────────── */}
         <BlueprintHeader
-          blueprintId={blueprint.blueprint_id || 'BP-001'}
+          blueprintId={blueprint.blueprint_id}
           companyName={organization?.name || t("companyFallback")}
           version={currentVersionLabel || blueprint.version || '1'}
           status={blueprint.status || 'draft'}
-          maturityLevel={diagnostic_summary?.maturity_level || 'Emerging'}
+          maturityLevel={diagnostic_summary?.maturity_level}
           estimatedROI={blueprint.deployment_plan?.estimated_roi_months ?? null}
           showSampleBanner={false}
           versions={versions.map(v => ({
