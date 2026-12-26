@@ -24,6 +24,9 @@ it.each(['', 'setiap jam 5 sore', 'lama banget', 'jamu 5 botol', '0 jam', 'jadwa
 it('keeps one entry together', () => {
   expect(splitHourEntries('timesheets: 3 people, 4 hours each, quotes 5 hours')).toEqual(['timesheets: 3 people, 4 hours each', 'quotes 5 hours'])
   expect(splitHourEntries('calls 2 hours, 3 times a week; invoices 7,5 hrs')).toEqual(['calls 2 hours, 3 times a week', 'invoices 7,5 hrs'])
+  expect(splitHourEntries('order 2-3 jam per hari dan resi 1 jam per hari')).toEqual(['order 2-3 jam per hari', 'resi 1 jam per hari'])
+  expect(splitHourEntries('rekap 1 jam dan 30 menit')).toEqual(['rekap 1 jam dan 30 menit'])
+  expect(splitHourEntries('two and a half hours on stock and invoices')).toEqual(['two and a half hours on stock and invoices'])
   expect(splitHourEntries('1. stok 3 jam 2. laporan 4 jam')).toEqual(['stok 3 jam', 'laporan 4 jam'])
 })
 
@@ -33,4 +36,17 @@ it('the report shows weekly hours and cost from the same reader', () => {
   expect(q('Rekap stok\nPenagihan telat', 'rekap 2 jam per hari; penagihan 7,5 jam')).toEqual([[10, 52000], [7.5, 39000]])
   expect(q('Stock counts\nLate invoices', '3 hours for invoices, 26 hours a month on stock')).toEqual([[6, 31200], [3, 15600]])
   expect(q('Rekap stok\nPenagihan telat', '10 jam rekap, 5 jam penagihan')).toEqual([[10, 52000], [5, 26000]])
+})
+
+it('hours go to the problem they are about, never to the next one in line', () => {
+  const h = (topPainPoints: string, painPointHours: string) =>
+    quantifyPainPoints({ topPainPoints, painPointHours, hoursReclaimedPerYear: 520, assumedHourlyRateLocal: 100 }).map((p) => p.hoursPerWeek)
+  expect(h('Machines sit idle because jobs are not lined up\nThe price of wood keeps rising', 'planning jobs 6 hours; phone calls 4 hours')).toEqual([6, null])
+  // other words, same kind of work
+  expect(h('Tidak tahu fitur mana yang diminta\nRatusan CV masuk tiap buka lowongan', 'pelamar 10 jam')).toEqual([null, 10])
+  // bare numbers follow the order of the problems; without equal counts there is no telling
+  expect(h('Rekap stok\nPenagihan telat', '10 jam, 5 jam')).toEqual([10, 5])
+  expect(h('Rekap stok\nPenagihan telat', '1. 10 jam per minggu 2. 5 jam per minggu')).toEqual([10, 5])
+  expect(h('Rekap stok\nPenagihan telat', '10 jam')).toEqual([null, null])
+  expect(h('Rekap stok', 'kira-kira 10 jam')).toEqual([10])
 })
