@@ -49,7 +49,7 @@ export function WorkspaceWelcome({
               <button
                 type="button"
                 onClick={onContinue}
-                className="min-h-[38px] rounded-full bg-white px-5 text-[13px] font-medium text-black transition-transform duration-150 hover:bg-white/90 active:scale-[0.97]"
+                className="min-h-[38px] rounded-full bg-[#48484f] px-5 text-[13px] font-medium text-white transition-transform duration-150 hover:bg-[#55555d] active:scale-[0.97]"
               >
                 Go to your rooms
               </button>
@@ -59,7 +59,7 @@ export function WorkspaceWelcome({
                 type="button"
                 onClick={onNewRoom}
                 className={`min-h-[38px] rounded-full px-5 text-[13px] font-medium transition-transform duration-150 active:scale-[0.97] ${
-                  onContinue ? "border border-line text-white/80 hover:bg-white/[0.05]" : "bg-white text-black hover:bg-white/90"
+                  onContinue ? "border border-line text-white/80 hover:bg-white/[0.05]" : "bg-[#48484f] text-white hover:bg-[#55555d]"
                 }`}
               >
                 Open a room now
@@ -104,7 +104,7 @@ export function WorkspaceStepper({ steps, onAction, plain }: { steps: Onboarding
             ) : (
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] tabular-nums ${
-                  s.state === "current" ? "bg-white text-black" : "border border-white/20 text-white/45"
+                  s.state === "current" ? "bg-[#48484f] text-white" : "border border-white/20 text-white/45"
                 }`}
               >
                 {i + 1}
@@ -118,7 +118,7 @@ export function WorkspaceStepper({ steps, onAction, plain }: { steps: Onboarding
             <button
               type="button"
               onClick={() => onAction(s.action!.to)}
-              className="mt-0.5 min-h-[36px] self-start rounded-full bg-white px-4 text-[12px] font-medium text-black transition-transform duration-150 hover:bg-white/90 active:scale-[0.97]"
+              className="mt-0.5 min-h-[36px] self-start rounded-full bg-[#48484f] px-4 text-[12px] font-medium text-white transition-transform duration-150 hover:bg-[#55555d] active:scale-[0.97]"
             >
               {s.action.label}
             </button>
@@ -158,7 +158,7 @@ export function RoomPreview() {
           <Msg agent="data_analyst" who="Data Analyst" body="On it. I found 4 regions and 1,284 orders. Draft chart is in Notes." />
           <div className="ml-9 flex items-center justify-between gap-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2.5">
             <span className="text-[12px] text-amber-100/90">Office Assistant wants to email the report to 3 people</span>
-            <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-black">Approve</span>
+            <span className="shrink-0 rounded-full bg-[#48484f] px-2.5 py-1 text-[11px] font-medium text-white">Approve</span>
           </div>
         </div>
       </div>
@@ -219,7 +219,7 @@ export function WorkspaceGuide({ steps, onClose, onTour }: { steps: OnboardingSt
           <button type="button" onClick={onTour} className="rounded-full px-4 py-2 text-[12px] text-white/60 hover:bg-white/[0.06] hover:text-white/85">
             Show me around this page
           </button>
-          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black hover:bg-white/90">
+          <button type="button" onClick={onClose} className="rounded-full bg-[#48484f] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#55555d]">
             Got it
           </button>
         </div>

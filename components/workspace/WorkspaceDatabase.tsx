@@ -2307,7 +2307,7 @@ export default function WorkspaceDatabase({
           {!readOnly && (
             <button
               onClick={addRow}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-[12.5px] font-medium text-black hover:bg-white/90"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#48484f] px-5 py-2 text-[12.5px] font-medium text-white hover:bg-[#55555d]"
             >
               <Plus className="h-3.5 w-3.5" />
               Add row
@@ -2552,7 +2552,7 @@ export default function WorkspaceDatabase({
             <button
               onClick={() => setHideEmpty((v) => !v)}
               title="Hide empty columns (slim drop zones remain)"
-              className={`rounded-full border px-3 py-1 text-[12px] transition ${hideEmpty ? "border-white bg-white font-medium text-black" : "border-line bg-white/[0.04] text-white/40 hover:text-white/70"}`}
+              className={`rounded-full border px-3 py-1 text-[12px] transition ${hideEmpty ? "border-transparent bg-[#48484f] font-medium text-white" : "border-line bg-white/[0.04] text-white/40 hover:text-white/70"}`}
             >
               Hide empty
             </button>
@@ -2599,7 +2599,7 @@ export default function WorkspaceDatabase({
                           placeholder={`New…`}
                           className="w-full bg-transparent px-1 py-1 text-[12px] text-white/80 placeholder:text-white/25 outline-none"
                         />
-                        <button onClick={quickAddRow} disabled={!quickTitle.trim()} className="rounded-full bg-white px-2 py-1 text-[11px] font-medium text-black hover:bg-white/90 disabled:opacity-40">
+                        <button onClick={quickAddRow} disabled={!quickTitle.trim()} className="rounded-full bg-[#48484f] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#55555d] disabled:opacity-40">
                           Add
                         </button>
                       </div>
@@ -2763,7 +2763,7 @@ export default function WorkspaceDatabase({
                         placeholder={`New in ${s || "Unassigned"}…`}
                         className="min-w-0 flex-1 bg-transparent px-1.5 py-1 text-[12px] text-white/80 placeholder:text-white/25 outline-none"
                       />
-                      <button onClick={quickAddRow} disabled={!quickTitle.trim()} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-black hover:bg-white/90 disabled:opacity-40">
+                      <button onClick={quickAddRow} disabled={!quickTitle.trim()} className="rounded-full bg-[#48484f] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#55555d] disabled:opacity-40">
                         Add
                       </button>
                     </div>
@@ -2825,7 +2825,7 @@ export default function WorkspaceDatabase({
                           onDragStart={(e) => e.dataTransfer.setData("text/plain", r.id)}
                           onClick={() => setSelectedId(r.id)}
                           title={span.length > 1 ? `Open row detail · ${span.length}-day span` : "Open row detail"}
-                          className="truncate rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-black hover:bg-white/85"
+                          className="truncate rounded-full bg-[#48484f] px-2 py-0.5 text-[11px] font-medium text-white hover:bg-[#55555d]"
                         >
                           {r.title || "Untitled"}{span.length > 1 ? ` · ${span.length}d` : ""}
                         </div>
@@ -3160,7 +3160,7 @@ export default function WorkspaceDatabase({
                           className="min-w-0 flex-1 bg-transparent text-[12.5px] text-white/80 placeholder:text-white/25 outline-none"
                         />
                         {subDraftText.trim() && (
-                          <button type="button" onClick={() => addSubtask(selectedRow)} className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-black hover:bg-white/90">
+                          <button type="button" onClick={() => addSubtask(selectedRow)} className="rounded-full bg-[#48484f] px-2.5 py-0.5 text-[11px] font-medium text-white hover:bg-[#55555d]">
                             Add
                           </button>
                         )}
@@ -3248,7 +3248,7 @@ export default function WorkspaceDatabase({
                         <div key={t.id} className="flex items-center justify-between rounded-xl border border-line bg-white/[0.03] px-3 py-2">
                           <span className="truncate text-[12px] text-white/70">{t.name}</span>
                           <span className="flex items-center gap-1">
-                            <button onClick={() => applyTemplate(t)} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-black hover:bg-white/90">Use</button>
+                            <button onClick={() => applyTemplate(t)} className="rounded-full bg-[#48484f] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#55555d]">Use</button>
                             <button
                               onClick={async () => {
                                 const next = templates.filter((x) => x.id !== t.id)
@@ -3318,7 +3318,7 @@ export default function WorkspaceDatabase({
                   <div className="mt-0.5 text-[11px] text-white/30">{t.priority} priority · {t.status}</div>
                   <button
                     onClick={() => { applyTemplate(t); setShowGallery(false) }}
-                    className="mt-2.5 w-full rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-black hover:bg-white/90"
+                    className="mt-2.5 w-full rounded-full bg-[#48484f] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#55555d]"
                   >
                     Use template
                   </button>
@@ -3338,7 +3338,7 @@ export default function WorkspaceDatabase({
                     <span className="flex shrink-0 items-center gap-1">
                       <button
                         onClick={() => { applyTemplate(t); setShowGallery(false) }}
-                        className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-black hover:bg-white/90"
+                        className="rounded-full bg-[#48484f] px-3 py-1 text-[11px] font-medium text-white hover:bg-[#55555d]"
                       >
                         Use
                       </button>

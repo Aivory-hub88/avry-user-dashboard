@@ -113,7 +113,7 @@ export default function WorkspaceRoomPage() {
       <Frame>
         <div className="text-[15px] font-medium text-white/80">Sign in required</div>
         <div className="mt-2 text-[13px] text-white/40">Sign in to open this room.</div>
-        <a href={`${getMarketingUrl()}/login`} className="mt-6 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-medium text-black">
+        <a href={`${getMarketingUrl()}/login`} className="mt-6 inline-block rounded-full bg-[#48484f] px-5 py-2 text-[13px] font-medium text-white">
           Go to sign in
         </a>
       </Frame>
@@ -134,7 +134,7 @@ export default function WorkspaceRoomPage() {
             <option value="editor">Can edit</option>
             <option value="viewer">Can view</option>
           </select>
-          <button type="button" onClick={requestAccess} className="rounded-full bg-white px-5 py-2 text-[13px] font-medium text-black transition-transform duration-150 ease-out active:scale-[0.97]">
+          <button type="button" onClick={requestAccess} className="rounded-full bg-[#48484f] px-5 py-2 text-[13px] font-medium text-white transition-transform duration-150 ease-out active:scale-[0.97]">
             Request access
           </button>
         </div>
@@ -149,7 +149,7 @@ export default function WorkspaceRoomPage() {
         <div className="mt-2 text-[13px] leading-relaxed text-white/40">
           Workspace is now made of rooms. Projects start as a request; once approved, the team and its agents work together in the room.
         </div>
-        <Link href="/workspace" className="mt-6 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-medium text-black">
+        <Link href="/workspace" className="mt-6 inline-block rounded-full bg-[#48484f] px-5 py-2 text-[13px] font-medium text-white">
           Go to Workspace
         </Link>
       </Frame>
