@@ -22,12 +22,15 @@ import {
   type TestResult,
 } from '@/lib/workflows/copilotClient'
 import { typewriterStream } from '@/lib/streaming'
+import { mergeAttachments, type CopilotAttachment } from '@/lib/workflows/copilotAttachments'
 import type { StreamChunk } from '@/types/console'
 
 export interface CopilotMessage {
   role: 'user' | 'assistant'
   content: string
   isStreaming?: boolean
+  /** Names of the files sent with this message. */
+  files?: string[]
 }
 
 export interface UseWorkflowCopilotReturn {
@@ -42,7 +45,7 @@ export interface UseWorkflowCopilotReturn {
   canApply: boolean
   isCompleted: boolean
   isTesting: boolean
-  sendMessage: (text: string) => Promise<void>
+  sendMessage: (text: string, files?: CopilotAttachment[]) => Promise<void>
   /** Replace a user message and regenerate the conversation from that point. */
   editMessage: (index: number, newText: string) => Promise<void>
   /** Remove a single message from the thread. */
@@ -191,13 +194,17 @@ export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): Use
     })
   }, [messages, sessionId, serverState, isStreamingReply])
 
-  const sendMessage = useCallback(async (text: string) => {
+  // Files whose message failed: they go along with the next one instead of being lost.
+  const unsentFiles = useRef<CopilotAttachment[]>([])
+
+  const sendMessage = useCallback(async (text: string, files: CopilotAttachment[] = []) => {
     const trimmed = text.trim()
     if (!trimmed || loading || isStreamingReply) return
 
     setError(null)
     setLoadingHint(null)
-    setMessages(prev => [...prev, { role: 'user', content: trimmed }])
+    setMessages(prev => [...prev, { role: 'user', content: trimmed, ...(files.length ? { files: files.map(f => f.name) } : {}) }])
+    unsentFiles.current = mergeAttachments(unsentFiles.current, files)
     setLoading(true)
 
     // Progressive loading hints — shown after 5s and 30s so the user knows
@@ -211,12 +218,14 @@ export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): Use
         locale,
         sessionId,
         currentState: serverState,
+        attachments: unsentFiles.current,
         canvas: (() => {
           try { return getCanvasRef.current?.() ?? null } catch { return null }
         })(),
       })
 
       // Persist state for next round
+      unsentFiles.current = []
       setSessionId(response.sessionId)
       setServerState(response.currentState)
 
@@ -253,6 +262,7 @@ export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): Use
     if (!trimmed || loading || isStreamingReply) return
     // Drop the edited message and everything after it, then resend — the
     // conversation regenerates from that point (sendMessage re-appends the user turn).
+    // Its files are already part of the conversation (or still waiting in unsentFiles).
     setMessages(prev => prev.slice(0, index))
     await sendMessage(trimmed)
   }, [loading, isStreamingReply, sendMessage])
@@ -271,6 +281,7 @@ export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): Use
   }, [])
 
   const reset = useCallback(() => {
+    unsentFiles.current = []
     setMessages([])
     setLoading(false)
     setLoadingHint(null)

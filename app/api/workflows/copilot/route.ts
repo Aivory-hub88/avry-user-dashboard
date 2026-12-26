@@ -13,6 +13,7 @@ import {
 import { requirePaidPlan } from '@/lib/planGate'
 import { bridgeCallerHeadersFor } from '@/lib/bridgeCaller'
 import type { CanvasEditContext } from '@/lib/workflows/canvasCopilot'
+import { cleanAttachments } from '@/lib/workflows/copilotAttachments'
 
 /** Accept the open canvas only in the expected shape and within a sane size. */
 function parseCanvas(raw: unknown): CanvasEditContext | null {
@@ -106,7 +107,11 @@ export async function POST(request: NextRequest) {
     // edit it in place instead of only generating new workflows.
     const canvas = parseCanvas((body as Record<string, unknown>).canvas)
 
-    let updatedState = await stateMachine.processMessage(userInput, canvas)
+    let updatedState = await stateMachine.processMessage(
+      userInput,
+      canvas,
+      cleanAttachments((body as Record<string, unknown>).attachments),
+    )
 
     // ------------------------------------------------------------------
     // ENTERPRISE FIX: the old runTests() recursed repair->test up to 3x

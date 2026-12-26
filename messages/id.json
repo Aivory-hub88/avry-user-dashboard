@@ -1071,6 +1071,17 @@
     "clear": "Hapus percakapan",
     "attach": "Lampirkan file",
     "removeAttachment": "Hapus lampiran",
+    "fileOnly": "Gunakan file ini.",
+    "fileReading": "Membaca...",
+    "filePartial": "Bagian awal saja",
+    "fileTooMany": "Maksimal {max} file sekaligus.",
+    "fileError": {
+      "TOO_LARGE": "File terlalu besar. Maksimal 5 MB.",
+      "UNSUPPORTED": "Format ini belum bisa dibaca. Gunakan PDF, Word (.docx), Excel (.xlsx), CSV, atau file teks.",
+      "NO_TEXT": "Tidak ada teks yang bisa dibaca di file ini. Mungkin hasil scan.",
+      "UNREADABLE": "File tidak bisa dibuka. Mungkin rusak atau terkunci.",
+      "FAILED": "File gagal diunggah. Silakan coba lagi."
+    },
     "changesReady": "Perubahan untuk “{name}” siap",
     "workflowReady": "Alur kerja siap, {count} langkah",
     "validated": "Sudah divalidasi. Yang perlu diatur: {count}",
