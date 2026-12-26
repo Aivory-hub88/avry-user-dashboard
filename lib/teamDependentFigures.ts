@@ -30,9 +30,12 @@ export function withoutTeamDependentFigures<T>(context: T): T {
         if (!o || typeof o !== 'object') return o
         const copy: Record<string, unknown> = { ...(o as Record<string, unknown>) }
         for (const f of OPPORTUNITY_FIELDS) delete copy[f]
+        // An hours figure the client gave stays; one divided out of the one-person total does not.
+        if (copy.hoursBasis && copy.hoursBasis !== 'stated') delete copy.hoursPerWeek
         return copy
       })
     : list
 
-  return { ...c, calculations, opportunities: strip(c.opportunities), opportunitiesId: strip(c.opportunitiesId) }
+  const { hoursCoverage: _onePersonCoverage, ...rest } = c
+  return { ...rest, calculations, opportunities: strip(c.opportunities), opportunitiesId: strip(c.opportunitiesId) }
 }

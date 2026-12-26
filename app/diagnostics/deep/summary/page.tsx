@@ -6,6 +6,8 @@ import { PhaseId, PhaseData, DeepDiagnosticQuestion } from '@/types/deepDiagnost
 import { DEEP_DIAGNOSTIC_PHASES } from '@/constants/deepDiagnosticQuestions'
 import { ID_PHASE_COPY, ID_QUESTION_COPY } from '@/constants/deepDiagnosticQuestionsId'
 import { DeepDiagnosticService, buildDiagnosticContext, ensureLiveRates } from '@/services/deepDiagnostic'
+import { processEngineMode } from '@/lib/processEngineMode'
+import { fetchProcessMatches } from '@/lib/processExtraction'
 import { normalizeWebsiteInput } from '@/lib/websiteUrl'
 import { useLocaleContext } from '@/hooks/useLocale'
 import type { DiagnosticAnswers } from '@/types/diagnostic'
@@ -106,7 +108,12 @@ export default function SummaryPage() {
         Object.assign(flattenedAnswers, phaseData[phaseId]?.responses ?? {})
       }
       flattenedAnswers['companyName'] = companyName
+      // v1 waits for the matcher, because the report is built and saved once. Shadow only triggers the call: the
+      // bridge logs ids and timing, and the report never sees the answer.
+      const engine = processEngineMode()
+      const matching = engine === 'off' ? null : fetchProcessMatches(flattenedAnswers)
       const { scores } = buildDiagnosticContext(flattenedAnswers, {
+        processMatches: engine === 'v1' ? await matching : null,
         spreadsheetQuality,
         sopProfiles,
         hasWebsite: !!normalizeWebsiteInput(websiteUrl),

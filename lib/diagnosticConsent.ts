@@ -1,3 +1,5 @@
+import { processEngineMode } from '@/lib/processEngineMode'
+
 /**
  * What the Deep Diagnostic tells the user before it reads anything, and the
  * version of that wording. Bump CONSENT_VERSION whenever the facts below
@@ -10,7 +12,13 @@
  * itself is not kept; the queued job result is removed after an hour
  * (removeOnComplete age 3600); the saved result lives in dashboard.* per user.
  */
-export const CONSENT_VERSION = '2026-12-06.4'
+const PROCESS_MATCHING = processEngineMode() !== 'off'
+
+/**
+ * Two wordings, because the AI provider gets a second job only when the process engine runs (ADR-027). While it is
+ * off nobody is asked again; turning it on in any mode brings the new wording and version with it.
+ */
+export const CONSENT_VERSION = PROCESS_MATCHING ? '2026-12-26.5' : '2026-12-06.4'
 
 export type ConsentScopes = { website: boolean; document: boolean }
 
@@ -41,7 +49,13 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
     lead: 'The Deep Diagnostic reads only what you give it. It does not connect to your email, chats, accounts or files.',
     highlights: [
       { icon: 'read', heading: 'Only what you share', body: 'Your answers, plus a website or a document if you add them. Both are optional.' },
-      { icon: 'send', heading: 'Written up by an AI provider', body: 'Sent to OpenRouter to write the narrative, possibly outside Indonesia. Your score comes from fixed rules, not the AI.' },
+      {
+        icon: 'send',
+        heading: PROCESS_MATCHING ? 'Read by an AI provider' : 'Written up by an AI provider',
+        body: PROCESS_MATCHING
+          ? 'Sent to OpenRouter to recognise which processes you describe and to write the narrative, possibly outside Indonesia. Your score and figures come from fixed rules, not the AI.'
+          : 'Sent to OpenRouter to write the narrative, possibly outside Indonesia. Your score comes from fixed rules, not the AI.',
+      },
       { icon: 'keep', heading: 'Yours to delete', body: 'Saved to your account until you delete it yourself in Settings, under Account. You can also write to hello@aivory.uk.' },
     ],
     detailsLabel: 'Full details',
@@ -52,7 +66,9 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       },
       {
         heading: 'Who processes it',
-        body: 'Aivory runs the analysis and sends your answers, a short profile of your website and an excerpt of your document to an AI model provider (OpenRouter) to write the narrative. That provider may process data outside Indonesia. Your score is calculated by fixed rules in Aivory, not by the AI.',
+        body: PROCESS_MATCHING
+          ? 'Aivory runs the analysis and sends your answers, a short profile of your website and an excerpt of your document to an AI model provider (OpenRouter). The AI has two tasks: recognising which business processes you describe, and writing the narrative. That provider may process data outside Indonesia. Your score, hours and savings are calculated by fixed rules in Aivory, not by the AI.'
+          : 'Aivory runs the analysis and sends your answers, a short profile of your website and an excerpt of your document to an AI model provider (OpenRouter) to write the narrative. That provider may process data outside Indonesia. Your score is calculated by fixed rules in Aivory, not by the AI.',
       },
       {
         heading: 'How long it stays',
@@ -81,7 +97,13 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
     lead: 'Deep Diagnostic hanya membaca apa yang Anda berikan. Ia tidak terhubung ke email, chat, akun, atau file Anda.',
     highlights: [
       { icon: 'read', heading: 'Hanya yang Anda bagikan', body: 'Jawaban Anda, ditambah website atau dokumen bila Anda menambahkannya. Keduanya opsional.' },
-      { icon: 'send', heading: 'Narasi ditulis penyedia AI', body: 'Dikirim ke OpenRouter untuk menulis narasi, mungkin di luar Indonesia. Skor Anda berasal dari aturan tetap, bukan AI.' },
+      {
+        icon: 'send',
+        heading: PROCESS_MATCHING ? 'Dibaca penyedia AI' : 'Narasi ditulis penyedia AI',
+        body: PROCESS_MATCHING
+          ? 'Dikirim ke OpenRouter untuk mengenali proses yang Anda ceritakan dan menulis narasi, mungkin di luar Indonesia. Skor dan angka Anda berasal dari aturan tetap, bukan AI.'
+          : 'Dikirim ke OpenRouter untuk menulis narasi, mungkin di luar Indonesia. Skor Anda berasal dari aturan tetap, bukan AI.',
+      },
       { icon: 'keep', heading: 'Anda yang menentukan', body: 'Disimpan di akun Anda sampai Anda hapus sendiri di Settings, tab Account. Anda juga bisa menulis ke hello@aivory.uk.' },
     ],
     detailsLabel: 'Rincian lengkap',
@@ -92,7 +114,9 @@ export const CONSENT_COPY: Record<ConsentLocale, ConsentCopy> = {
       },
       {
         heading: 'Siapa yang memprosesnya',
-        body: 'Aivory menjalankan analisis dan mengirim jawaban Anda, profil singkat website, serta kutipan dokumen ke penyedia model AI (OpenRouter) untuk menulis narasinya. Penyedia itu dapat memproses data di luar Indonesia. Skor Anda dihitung dengan aturan tetap di Aivory, bukan oleh AI.',
+        body: PROCESS_MATCHING
+          ? 'Aivory menjalankan analisis dan mengirim jawaban Anda, profil singkat website, serta kutipan dokumen ke penyedia model AI (OpenRouter). Tugas AI ada dua: mengenali proses bisnis yang Anda ceritakan, dan menulis narasinya. Penyedia itu dapat memproses data di luar Indonesia. Skor, jam, dan penghematan Anda dihitung dengan aturan tetap di Aivory, bukan oleh AI.'
+          : 'Aivory menjalankan analisis dan mengirim jawaban Anda, profil singkat website, serta kutipan dokumen ke penyedia model AI (OpenRouter) untuk menulis narasinya. Penyedia itu dapat memproses data di luar Indonesia. Skor Anda dihitung dengan aturan tetap di Aivory, bukan oleh AI.',
       },
       {
         heading: 'Berapa lama disimpan',
