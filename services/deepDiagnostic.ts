@@ -1953,7 +1953,7 @@ function buildTrainingTracks(
       audience: 'Staff Operasional',
       topics: [
         'Disiplin pencatatan data digital di titik kerja',
-        "Pengenalan Agentic AI untuk manajemen data/ERP — bagaimana Generalist Agent Aivory menjaga data tetap rapi & tersinkron otomatis",
+        "Pengenalan Agentic AI untuk manajemen data/ERP, bagaimana Generalist Agent Aivory menjaga data tetap rapi & tersinkron otomatis",
       ],
       tools: ['Google Forms / Sheets', 'Generalist Agent Aivory'],
     } : {
@@ -1961,7 +1961,7 @@ function buildTrainingTracks(
       audience: 'Operations Staff',
       topics: [
         'Digital data-capture discipline at the point of work',
-        "Introduction to Agentic AI for data/ERP management — how Aivory's Generalist Agent keeps records clean and synced automatically",
+        "Introduction to Agentic AI for data/ERP management, how Aivory's Generalist Agent keeps records clean and synced automatically",
       ],
       tools: ['Google Forms / Sheets', "Aivory's Generalist Agent"],
     })
@@ -2117,8 +2117,8 @@ function rankOpportunities(
       estimatedSavingsLocal: null,
       estimatedSavingsIDR: null,
       projectedROINote: locale === 'id'
-        ? 'Investasi kapabilitas — bukan penghematan langsung, tapi prasyarat agar opportunity otomasi lain di atas benar-benar berhasil'
-        : 'Capability investment — not a direct cost saving, but a prerequisite for the automation opportunities above to actually land',
+        ? 'Investasi kapabilitas, bukan penghematan langsung, tapi prasyarat agar opportunity otomasi lain di atas benar-benar berhasil'
+        : 'Capability investment, not a direct cost saving, but a prerequisite for the automation opportunities above to actually land',
       trainingTracks: buildTrainingTracks(a, automationOpps[0] ?? null, locale),
     })
   }
@@ -2262,8 +2262,8 @@ function classifyRisks(a: DiagnosticAnswers, scores: DimensionScores, locale: Lo
     risks.push({
       id: 'risk-automation-gap',
       risk: id
-        ? `Cakupan otomasi saat ini (~${Math.round(currentAuto)}%) dibandingkan dengan target (${Math.round(targetAuto)}%) menunjukkan kesenjangan ${Math.round(targetAuto - currentAuto)}% — ambisius untuk jangka waktu 12 bulan dan mungkin memerlukan implementasi bertahap.`
-        : `Current automation coverage (~${Math.round(currentAuto)}%) vs target (${Math.round(targetAuto)}%) represents a ${Math.round(targetAuto - currentAuto)}% gap — ambitious for a 12-month timeline and may require phased implementation.`,
+        ? `Cakupan otomasi saat ini (~${Math.round(currentAuto)}%) dibandingkan dengan target (${Math.round(targetAuto)}%) menunjukkan kesenjangan ${Math.round(targetAuto - currentAuto)}%, ambisius untuk jangka waktu 12 bulan dan mungkin memerlukan implementasi bertahap.`
+        : `Current automation coverage (~${Math.round(currentAuto)}%) vs target (${Math.round(targetAuto)}%) represents a ${Math.round(targetAuto - currentAuto)}% gap, ambitious for a 12-month timeline and may require phased implementation.`,
       severity: 'LOW',
       source: 'automation_current',
       detected: true,
@@ -2334,8 +2334,8 @@ function buildRoomForImprovement(
         ? 'Setiap anggota tim menjalankan proses dengan cara yang sedikit berbeda; pengetahuan penting hanya ada di kepala masing-masing orang.'
         : 'Each team member runs the process slightly differently; tribal knowledge lives in people’s heads.',
       after: id
-        ? 'Satu alur yang terdokumentasi dan terstandardisasi per proses — siap diserahkan ke agen AI atau karyawan baru tanpa perlu pelatihan ulang.'
-        : 'One documented, standardised flow per process — ready to hand to an AI agent or new hire without retraining.',
+        ? 'Satu alur yang terdokumentasi dan terstandardisasi per proses, siap diserahkan ke agen AI atau karyawan baru tanpa perlu pelatihan ulang.'
+        : 'One documented, standardised flow per process, ready to hand to an AI agent or new hire without retraining.',
     })
   }
 
@@ -2357,14 +2357,14 @@ function buildRoomForImprovement(
         ? 'Satukan sumber data yang memasok alur kerja prioritas ke dalam satu sumber kebenaran (atau hubungkan melalui API), lalu tambahkan validasi dasar untuk memperbaiki masalah kualitas sejak data dimasukkan.'
         : 'Consolidate the data sources that feed the priority workflows into a single source of truth (or connect them via APIs), then add basic validation to fix quality issues at entry.',
       operationalImpact: id
-        ? 'Data yang bersih dan terpusat adalah faktor pendorong terbesar untuk kualitas output AI — ini memangkas rekonsiliasi manual dan mengurangi penanganan kesalahan di tahap selanjutnya.'
-        : 'Clean, centralised data is the single biggest driver of AI output quality — it cuts manual reconciliation and reduces error-handling downstream.',
+        ? 'Data yang bersih dan terpusat adalah faktor pendorong terbesar untuk kualitas output AI. Ini memangkas rekonsiliasi manual dan mengurangi penanganan kesalahan di tahap selanjutnya.'
+        : 'Clean, centralised data is the single biggest driver of AI output quality. It cuts manual reconciliation and reduces error-handling downstream.',
       before: id
         ? 'Staf menarik dan merekonsiliasi data secara manual dari berbagai alat sebelum membuat keputusan atau laporan apa pun.'
         : 'Staff manually pull and reconcile data from multiple tools before any decision or report.',
       after: id
-        ? 'Satu lapisan data yang terhubung memasok alur kerja secara otomatis — tanpa langkah rekonsiliasi manual.'
-        : 'A single connected data layer feeds workflows automatically — no manual reconciliation step.',
+        ? 'Satu lapisan data yang terhubung memasok alur kerja secara otomatis, tanpa langkah rekonsiliasi manual.'
+        : 'A single connected data layer feeds workflows automatically, no manual reconciliation step.',
     })
   }
 
@@ -2385,14 +2385,14 @@ function buildRoomForImprovement(
       title: id ? `Tutup Kesenjangan Otomasi (${gapStr})` : `Close the Automation Gap (${gapStr})`,
       priority: gap >= 40 ? 'high' : 'medium',
       currentState: id
-        ? `Tim Anda saat ini mengotomasi ${formatGapPct(currentAuto, locale)} dari pekerjaan yang menjadi ruang lingkup, sementara target yang ditetapkan adalah ${formatGapPct(targetAuto, locale)}. Selisih ${gapStr} di antaranya adalah pekerjaan berulang yang masih dikerjakan secara manual — peluang paling langsung untuk efisiensi yang belum tergarap.`
-        : `Your team currently automates ${formatGapPct(currentAuto, locale)} of in-scope work against a stated target of ${formatGapPct(targetAuto, locale)}. The ${gapStr} between them is repetitive work still handled manually — your most immediate opportunity for untapped efficiency.`,
+        ? `Tim Anda saat ini mengotomasi ${formatGapPct(currentAuto, locale)} dari pekerjaan yang menjadi ruang lingkup, sementara target yang ditetapkan adalah ${formatGapPct(targetAuto, locale)}. Selisih ${gapStr} di antaranya adalah pekerjaan berulang yang masih dikerjakan secara manual. Peluang paling langsung untuk efisiensi yang belum tergarap.`
+        : `Your team currently automates ${formatGapPct(currentAuto, locale)} of in-scope work against a stated target of ${formatGapPct(targetAuto, locale)}. The ${gapStr} between them is repetitive work still handled manually, your most immediate opportunity for untapped efficiency.`,
       recommendedAction: id
-        ? 'Urutkan otomasi secara bertahap — mulai dari tugas dengan volume tertinggi dan kompleksitas terendah (quick win) untuk membangun momentum, lalu perluas ke alur kerja multi-langkah.'
-        : 'Sequence automation in phases — start with the highest-volume, lowest-complexity tasks (quick wins) to build momentum, then expand to multi-step workflows.',
+        ? 'Urutkan otomasi secara bertahap: mulai dari tugas dengan volume tertinggi dan kompleksitas terendah (quick win) untuk membangun momentum, lalu perluas ke alur kerja multi-langkah.'
+        : 'Sequence automation in phases: start with the highest-volume, lowest-complexity tasks (quick wins) to build momentum, then expand to multi-step workflows.',
       operationalImpact: id
         ? (weeklyReclaimable != null
-          ? `Menutup kesenjangan ini akan mengubah sekitar ${weeklyReclaimable} dari ~${manualHrs} jam kerja manual/minggu menjadi kapasitas terotomasi (setelah faktor efisiensi 75%), sehingga membebaskan tim untuk tugas yang lebih bernilai.`
+          ? `Menutup kesenjangan ini akan mengubah sekitar ${weeklyReclaimable} dari sekitar ${String(manualHrs).replace('.', ',')} jam kerja manual/minggu menjadi kapasitas terotomasi (setelah faktor efisiensi 75%), sehingga membebaskan tim untuk tugas yang lebih bernilai.`
           : 'Menutup kesenjangan ini mengalihkan usaha manual yang berulang ke pekerjaan yang lebih bernilai.')
         : (weeklyReclaimable != null
           ? `Closing this gap converts roughly ${weeklyReclaimable} of the ~${manualHrs} manual hours/week into automated capacity (after a 75% efficiency factor), freeing the team for higher-value tasks.`
@@ -2446,7 +2446,7 @@ function buildRoomForImprovement(
           ? `Internal capability: ${String(a.internal_capability).toLowerCase()}.`
           : 'Limited internal capability to own and extend automations.'),
       recommendedAction: id
-        ? 'Tunjuk satu "automation champion" internal — penanggung jawab otomasi di dalam tim — libatkan dia sejak implementasi, dan dokumentasikan runbook agar tim bisa memelihara alur kerja tanpa bantuan eksternal.'
+        ? 'Tunjuk satu "automation champion" internal (penanggung jawab otomasi di dalam tim), libatkan dia sejak implementasi, dan dokumentasikan runbook agar tim bisa memelihara alur kerja tanpa bantuan eksternal.'
         : 'Designate an internal "automation champion", pair them with the implementation, and document runbooks so the team can maintain workflows without external help.',
       operationalImpact: id
         ? 'Kepemilikan internal mencegah otomasi menjadi usang dan mengurangi ketergantungan pada vendor eksternal untuk setiap perubahan.'

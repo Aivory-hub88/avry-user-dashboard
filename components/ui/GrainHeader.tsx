@@ -46,11 +46,14 @@ export default function GrainHeader({
   world = 'teal',
   className = '',
   style,
+  quiet = false,
   children,
 }: {
   world?: GrainWorld
   className?: string
   style?: CSSProperties
+  /** Artwork only, without the decorative status labels: for a client's own report, where they read as real claims. */
+  quiet?: boolean
   children: ReactNode
 }) {
   const artPath = OBSIDIAN_ART_BY_WORLD[world] ?? '/images/obsidian-ribbons.jpg'
@@ -75,6 +78,7 @@ export default function GrainHeader({
         className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#121316] via-[#121316]/82 to-transparent"
       />
 
+      {!quiet && (<>
       {/* Compartment hairlines (crisp 1px CSS lines, never stretch) */}
       <div
         aria-hidden="true"
@@ -130,10 +134,12 @@ export default function GrainHeader({
           </span>
         </div>
       </div>
+      </>)}
 
       {/* Main header content */}
       <div className="relative z-10 pt-3 pb-3">{children}</div>
 
+      {!quiet && (<>
       {/* Bottom calibration & barcode/DataMatrix rail */}
       <div
         aria-hidden="true"
@@ -171,6 +177,7 @@ export default function GrainHeader({
           <span>SEC.VERIFIED</span>
         </div>
       </div>
+      </>)}
     </div>
   )
 }

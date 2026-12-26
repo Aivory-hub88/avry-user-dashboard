@@ -45,7 +45,7 @@ export default function PaidRouteLock({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => requestUpgrade({ feature: name })}
-            className="mt-5 w-full rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-white"
+            className="mt-5 w-full rounded-lg bg-[#48484f] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:bg-[#55555d]"
           >
             See what&apos;s included
           </button>

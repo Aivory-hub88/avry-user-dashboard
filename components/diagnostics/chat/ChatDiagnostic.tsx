@@ -95,9 +95,11 @@ const COPY = {
     selectedCount: (n: number) => `${n} selected`,
     pickDropdown: 'Choose from the list',
     selectPh: 'Select an option…',
-    pickOne: 'Pick one · press 1–9',
-    pickMany: 'Pick all that apply · press 1–9',
+    pickOne: 'Pick one',
+    pickMany: 'Pick all that apply',
+    keyHint: ' · press 1 to 9',
     editing: 'Editing this answer',
+    stepNames: { company: 'Company name', website: 'Website', document: 'Company profile', spreadsheet: 'Spreadsheet', sops: 'Written procedures (SOP)', question: '' },
     cancel: 'Cancel',
     saveEdit: 'Save change',
     required: 'This one is required.',
@@ -165,9 +167,11 @@ const COPY = {
     selectedCount: (n: number) => `${n} dipilih`,
     pickDropdown: 'Pilih dari daftar',
     selectPh: 'Pilih salah satu…',
-    pickOne: 'Pilih satu · tekan 1–9',
-    pickMany: 'Pilih semua yang sesuai · tekan 1–9',
+    pickOne: 'Pilih satu',
+    pickMany: 'Pilih semua yang sesuai',
+    keyHint: ' · tekan 1 sampai 9',
     editing: 'Mengubah jawaban ini',
+    stepNames: { company: 'Nama perusahaan', website: 'Website', document: 'Profil perusahaan', spreadsheet: 'Spreadsheet', sops: 'Prosedur tertulis (SOP)', question: '' },
     cancel: 'Batal',
     saveEdit: 'Simpan perubahan',
     required: 'Pertanyaan ini wajib diisi.',
@@ -432,6 +436,13 @@ export default function ChatDiagnostic() {
 
   // ── keep the latest message in view ──
   useEffect(() => {
+    // Editing an earlier answer: bring that answer into view, not the end of the chat.
+    if (editKey) {
+      const show = () => document.querySelector(`[data-answer="${editKey}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      show()
+      const t = setTimeout(show, 120)
+      return () => clearTimeout(t)
+    }
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
     // the composer mounts a beat later and shrinks the scroll area: settle again
     const t = setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 120)
@@ -473,7 +484,7 @@ export default function ChatDiagnostic() {
     if (Array.isArray(v)) return noEm(v.map(x => opts.find(o => o.value === x)?.label ?? x).join(', '))
     const hit = opts.find(o => o.value === v)
     if (hit) return noEm(hit.label)
-    if (s.q!.id === 'hourly_cost') return `${v}`
+    if (s.q!.type === 'number' && Number.isFinite(Number(v))) return Number(v).toLocaleString(L === 'id' ? 'id-ID' : 'en-GB')
     return String(v)
   }
 
@@ -664,6 +675,13 @@ export default function ChatDiagnostic() {
     if (!activeStep) return null
     const s = activeStep
     const isEdit = !!editKey
+    // The question itself, not only "editing": the chat above may be showing a different part of the conversation.
+    const editingHead = isEdit ? (
+      <div className={styles.editing}>
+        <span className={styles.editingTag}>{c.editing}</span>
+        <span className={styles.editingQuestion}>{s.kind === 'question' ? questionText(s.q!, L) : c.stepNames[s.kind]}</span>
+      </div>
+    ) : null
     const type = s.kind === 'question' ? s.q!.type : 'text'
 
     const footer = (
@@ -704,7 +722,7 @@ export default function ChatDiagnostic() {
       }
       return (
         <div className={styles.composer}>
-          {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+          {editingHead}
           <div className={styles.consoleRow}>
             <div className={styles.consoleLeft}>
               <label className={styles.ghost} style={{ cursor: docBusy ? 'default' : 'pointer' }}>
@@ -767,7 +785,7 @@ export default function ChatDiagnostic() {
       }
       return (
         <div className={styles.composer}>
-          {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+          {editingHead}
           <div className={styles.consoleRow}>
             <div className={styles.consoleLeft}>
               {sopProfiles.map(p => (
@@ -838,7 +856,7 @@ export default function ChatDiagnostic() {
       }
       return (
         <div className={styles.composer}>
-          {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+          {editingHead}
           <div className={styles.consoleRow}>
             <div className={styles.consoleLeft}>
               <label className={styles.ghost} style={{ cursor: docBusy ? 'default' : 'pointer' }}>
@@ -868,12 +886,12 @@ export default function ChatDiagnostic() {
       const qTotal = STEPS.filter(x => x.phase === s.phase && !isSkipped(x, phases)).length
       return (
         <div className={styles.composer}>
+          {editingHead}
           <div className={styles.cardHead}>
             <span className={styles.chip}>
               {c.phase} {PHASE_ORDER.indexOf(s.phase) + 1} · {qNum}/{qTotal}
             </span>
             <span className={styles.hint}>{c.pickDropdown}</span>
-            {isEdit && <span className={styles.editTag}>{c.editing}</span>}
           </div>
           {/* Custom dropdown that always opens UPWARD: the composer sits at the
               bottom of the viewport, where a native <select> popup gets clipped. */}
@@ -944,12 +962,12 @@ export default function ChatDiagnostic() {
       const qTotal = STEPS.filter(x => x.phase === s.phase && !isSkipped(x, phases)).length
       return (
         <div className={styles.composer}>
+          {editingHead}
           <div className={styles.cardHead}>
             <span className={styles.chip}>
               {c.phase} {PHASE_ORDER.indexOf(s.phase) + 1} · {qNum}/{qTotal}
             </span>
-            <span className={styles.hint}>{multi ? c.pickMany : c.pickOne}</span>
-            {isEdit && <span className={styles.editTag}>{c.editing}</span>}
+            <span className={styles.hint}>{multi ? c.pickMany : c.pickOne}<span className={styles.keyHint}>{c.keyHint}</span></span>
           </div>
           {searchable && (
             <input
@@ -1026,6 +1044,7 @@ export default function ChatDiagnostic() {
           earlierText={before && !isHoursPerProblem(before) ? String(before) : undefined}
           locale={L}
           isEdit={isEdit}
+          editingHead={editingHead}
           firstInputRef={el => { inputRef.current = el }}
           onSubmit={answer => commit(s, answer)}
           onCancel={() => setEditKey(null)}
@@ -1045,7 +1064,7 @@ export default function ChatDiagnostic() {
     // (secondary actions left, round arrow send button right).
     return (
       <div className={`${styles.composer} ${multiline ? '' : styles.composerInline}`}>
-        {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+        {editingHead}
         {multiline ? (
           <textarea
             ref={el => { inputRef.current = el }}
@@ -1151,7 +1170,7 @@ export default function ChatDiagnostic() {
                 <span>{i + 1}. {title}</span>
                 <span className={styles.muted}>{p.answered}/{p.total}</span>
               </div>
-              <div className={styles.bar}><div className={styles.barFill} style={{ width: `${w}%` }} /></div>
+              <div className={styles.bar}><div className={styles.barFill} style={{ transform: `scaleX(${w / 100})` }} /></div>
             </div>
           )
         })}
@@ -1164,6 +1183,8 @@ export default function ChatDiagnostic() {
   // ── transcript ──
   const history = STEPS.map((s, i) => ({ s, i })).filter(({ s, i }) => i < cursor && !isSkipped(s, phases))
   const showCurrent = !!current && !editKey
+  // One decision at a time: the first question waits until the client has chosen to resume or start fresh.
+  const resumeOffered = !!saved && cursor === 0
 
   // Echo a few captured answers back, e.g. "Country: Indonesia · Industry: Retail."
   const highlights = (only?: PhaseId): string => {
@@ -1240,7 +1261,7 @@ export default function ChatDiagnostic() {
       </div>
     )
     rows.push(
-      <div key={`a-${s.key}`} className={styles.userRow}>
+      <div key={`a-${s.key}`} className={styles.userRow} data-answer={s.key}>
         <button
           type="button"
           className={`${styles.user} ${editKey === s.key ? styles.userEditing : ''}`}
@@ -1257,7 +1278,7 @@ export default function ChatDiagnostic() {
 
   if (showCurrent && current) {
     pushPhaseIfNew(current.phase)
-    if (saved && cursor === 0) {
+    if (resumeOffered) {
       rows.push(
         <div key="resume" className={styles.botRow}>
           <div className={styles.bot}>
@@ -1270,7 +1291,9 @@ export default function ChatDiagnostic() {
         </div>
       )
     }
-    if (typing) {
+    if (resumeOffered) {
+      // nothing more until they choose
+    } else if (typing) {
       rows.push(
         <div key="typing" className={styles.botRow}>
           <div className={`${styles.bot} ${styles.typing}`} aria-label="…"><i /><i /><i /></div>
@@ -1318,7 +1341,7 @@ export default function ChatDiagnostic() {
     )
   }
 
-  const composerVisible = !helloStreaming && !!activeStep && (editKey || (showCurrent && !typing))
+  const composerVisible = !helloStreaming && !!activeStep && (editKey || (showCurrent && !typing && !resumeOffered))
 
   return (
     <div className={`${styles.page} font-manrope`}>
@@ -1369,6 +1392,13 @@ export default function ChatDiagnostic() {
           )}
         </section>
 
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className={`${styles.scrim} ${sheetOpen ? styles.scrimOpen : ''}`}
+          onClick={() => setSheetOpen(false)}
+        />
         <aside className={`${styles.panel} ${sheetOpen ? styles.panelOpen : ''}`}>{panel}</aside>
       </div>
     </div>

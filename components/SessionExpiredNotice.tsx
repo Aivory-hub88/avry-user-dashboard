@@ -133,7 +133,7 @@ export default function SessionExpiredNotice({ autoNavigate = false }: { autoNav
         <button
           type="button"
           onClick={goLogin}
-          className="mt-6 w-full rounded-full bg-white py-2.5 text-[14px] font-semibold text-black transition-[background-color,transform] duration-150 hover:bg-white/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#151517]"
+          className="mt-6 w-full rounded-full bg-[#48484f] py-2.5 text-[14px] font-semibold text-zinc-100 transition-[background-color,transform] duration-150 hover:bg-[#55555d] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#151517]"
         >
           {expired ? t.expiredCta : t.signInCta}
         </button>

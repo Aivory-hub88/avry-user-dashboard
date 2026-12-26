@@ -19,7 +19,7 @@
 
 .label {
   font-size: 0.75rem;
-  color: #a3a39c;
+  color: #a1a1aa;
   text-transform: none;
 }
 
@@ -43,13 +43,9 @@
   opacity: 0.45;
 }
 
-.btnFilled:hover:not(:disabled) {
-  filter: brightness(0.95);
-}
-
 .btnOutlined {
-  height: 36px;
-  padding: 0 16px;
+  height: 40px;
+  padding: 0 18px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
@@ -66,23 +62,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 16px;
+  height: 40px;
+  padding: 0 18px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: #f4f4f5;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 0;
+  background: #48484f;
   text-shadow: none;
   box-shadow: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
-.btnFilled:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
-.btnFilled:active:not(:disabled) { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .btnFilled:hover:not(:disabled) { background: #55555d; } }
+.btnFilled:active:not(:disabled) { transform: scale(0.97); }
 
 
 @media (max-width: 640px) {

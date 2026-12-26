@@ -60,10 +60,10 @@ export function buildCapacityValueView(
   }
 
   return {
-    title: id ? 'Nilai kapasitas — biaya rekrutmen yang dihindari (bergantung pada pertumbuhan)' : 'Capacity value — hiring cost avoided (depends on growth)',
+    title: id ? 'Nilai kapasitas: biaya rekrutmen yang dihindari (bergantung pada pertumbuhan)' : 'Capacity value: hiring cost avoided (depends on growth)',
     explanation: id
-      ? `Kalau volume tumbuh sesuai perkiraan Anda, pekerjaan manual ikut bertambah. Otomasi yang sama menyerap sebagian jam tambahan itu, sehingga Anda tidak perlu merekrut untuk menanganinya. Nilai ini dicatat terpisah sebagai biaya yang dihindari — bukan penghematan dari pengeluaran saat ini — dan tidak dimasukkan ke angka-angka di atas.`
-      : `If volume grows as you expect, manual work grows with it. The same automation absorbs part of those extra hours, so you don't have to hire to handle them. This is reported separately as cost avoided — not a saving on today's spend — and is not included in the figures above.`,
+      ? `Kalau volume tumbuh sesuai perkiraan Anda, pekerjaan manual ikut bertambah. Otomasi yang sama menyerap sebagian jam tambahan itu, sehingga Anda tidak perlu merekrut untuk menanganinya. Nilai ini dicatat terpisah sebagai biaya yang dihindari, bukan penghematan dari pengeluaran saat ini, dan tidak dimasukkan ke angka-angka di atas.`
+      : `If volume grows as you expect, manual work grows with it. The same automation absorbs part of those extra hours, so you don't have to hire to handle them. This is reported separately as cost avoided, not a saving on today's spend, and is not included in the figures above.`,
     rows,
     footnote: id
       ? `Asumsi: hanya jam tambahan akibat pertumbuhan yang dihitung (jam saat ini sudah ada di penghematan, jadi tidak dihitung dua kali); bagian yang diserap otomasi = celah otomasi × efisiensi ${eff}%; potongan realisasi ${realization}% karena nilai ini hanya terwujud bila pertumbuhannya benar-benar terjadi. 1 FTE = 2.080 jam/tahun.`

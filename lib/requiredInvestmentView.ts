@@ -57,8 +57,8 @@ const BASIS_REASON: Record<string, { en: string; id: string }> = {
   quote: { en: 'priced on quote', id: 'harga lewat kuotasi' },
 }
 
-function unpricedNoteFor(r: RequiredInvestment, id: boolean): string | undefined {
-  const items = r.unpriced ?? []
+function unpricedNoteFor(r: RequiredInvestment, id: boolean, titles: Record<string, string>): string | undefined {
+  const items = (r.unpriced ?? []).map((i) => ({ ...i, title: titles[i.title] ?? i.title }))
   if (items.length === 0) return undefined
   const sw = items.filter((i) => i.kind === 'software')
   const tr = items.filter((i) => i.kind === 'training')
@@ -79,6 +79,8 @@ export function buildRequiredInvestmentView(
   calc: Calc | null | undefined,
   fmt: (v: number) => string,
   locale: Locale = 'en',
+  /** Stored opportunity title to the title shown in this language. */
+  titles: Record<string, string> = {},
 ): RequiredInvestmentView | null {
   if (!calc || !isRequiredBasis(calc)) return null
   const r = calc.requiredInvestment as RequiredInvestment
@@ -90,7 +92,7 @@ export function buildRequiredInvestmentView(
   // Older stored reports: the plan inside the figures (plan months in year 1, a recurring cost from year 2)
   const planInFigures = !transformation && r.annualRecurringUSD > 0
   const assumed = r.planAssumed === true
-  const assumedTag = assumed ? (id ? ' — diasumsikan, ukuran tim tidak diisi' : ' — assumed, team size not given') : ''
+  const assumedTag = assumed ? (id ? ', diasumsikan, ukuran tim tidak diisi' : ', assumed, team size not given') : ''
   const initial = L(r.initialUSD)
   const stated = calc.statedBudgetLocal ?? null
   const remaining = stated !== null ? stated - initial : null
@@ -103,7 +105,7 @@ export function buildRequiredInvestmentView(
     value: fmt(L(r.setupUSD)),
   }
   const totalRow = {
-    label: id ? 'Investasi yang dibutuhkan — tahun pertama' : 'Investment required — year 1',
+    label: id ? 'Investasi yang dibutuhkan: tahun pertama' : 'Investment required: year 1',
     value: fmt(initial),
     emphasis: true,
   }
@@ -114,7 +116,7 @@ export function buildRequiredInvestmentView(
     rows.push(setupRow)
     for (const l of pricedSoftware) {
       rows.push({
-        label: id ? `${l.name} (${l.category.id}) — paket tim, 12 bulan` : `${l.name} (${l.category.en}) — team plan, 12 months`,
+        label: id ? `${l.name} (${l.category.id}), paket tim, 12 bulan` : `${l.name} (${l.category.en}), team plan, 12 months`,
         value: fmt(L(l.annualUSD as number)),
       })
     }
@@ -133,8 +135,8 @@ export function buildRequiredInvestmentView(
     if (planInFigures) {
       rows.push({
         label: id
-          ? `Plan ${planName} × ${r.planMonthsYear1} bulan (bulan pertama termasuk paket)${r.planPriceIsFloor ? ' — harga minimum' : ''}${assumedTag}`
-          : `${planName} plan × ${r.planMonthsYear1} months (first month included in the package)${r.planPriceIsFloor ? ' — minimum price' : ''}${assumedTag}`,
+          ? `Plan ${planName} × ${r.planMonthsYear1} bulan (bulan pertama termasuk paket)${r.planPriceIsFloor ? ', harga minimum' : ''}${assumedTag}`
+          : `${planName} plan × ${r.planMonthsYear1} months (first month included in the package)${r.planPriceIsFloor ? ', minimum price' : ''}${assumedTag}`,
         value: fmt(L(r.planMonthlyUSD * r.planMonthsYear1)),
       })
     }
@@ -171,8 +173,8 @@ export function buildRequiredInvestmentView(
       : `You set aside ${fmt(stated)}. The recommended automation scope needs an estimated ${fmt(initial)} in year 1${basisNote}, which fits within it. Your budget is a ceiling, not the cost of the project: every financial figure below is calculated on the required investment. Fitting the budget does not mean the scope pays back; the savings and payback figures below show that.`
   } else {
     explanation = id
-      ? `Anda menyiapkan anggaran ${fmt(stated)}, sedangkan investasi yang dibutuhkan untuk cakupan otomasi yang direkomendasikan diperkirakan ${fmt(initial)} di tahun pertama${basisNote} — kurang ${fmt(-remaining!)}. Pertimbangkan menjalankan otomasi berdampak tertinggi lebih dulu. Semua angka keuangan di bawah dihitung dari investasi yang dibutuhkan.`
-      : `You set aside ${fmt(stated)}, while the recommended automation scope needs an estimated ${fmt(initial)} in year 1${basisNote} — ${fmt(-remaining!)} short. Consider starting with the highest-impact automation first. Every financial figure below is calculated on the required investment.`
+      ? `Anda menyiapkan anggaran ${fmt(stated)}, sedangkan investasi yang dibutuhkan untuk cakupan otomasi yang direkomendasikan diperkirakan ${fmt(initial)} di tahun pertama${basisNote}, kurang ${fmt(-remaining!)}. Pertimbangkan menjalankan otomasi berdampak tertinggi lebih dulu. Semua angka keuangan di bawah dihitung dari investasi yang dibutuhkan.`
+      : `You set aside ${fmt(stated)}, while the recommended automation scope needs an estimated ${fmt(initial)} in year 1${basisNote}, ${fmt(-remaining!)} short. Consider starting with the highest-impact automation first. Every financial figure below is calculated on the required investment.`
   }
 
   // For the PDF: the Aivory delivery option as one short paragraph (the page renders the full card).
@@ -186,13 +188,13 @@ export function buildRequiredInvestmentView(
       : "Assumptions: setup hours per automation by complexity (low 20, medium 60, high 160), priced at the same hourly cost used for the savings. Software is counted at entry public list prices, and only products priced for a whole team are counted. The Aivory package and plan are not part of these figures: Aivory is shown as one way to deliver the automation. Software you already have does not need to be bought again."
   } else if (planInFigures) {
     footnote = id
-      ? `Asumsi: harga paket dan plan sesuai harga publik Aivory; jam setup per otomasi menurut kerumitan (rendah 20, sedang 60, tinggi 160 jam), dihargai dengan biaya per jam yang sama dengan perhitungan penghematan.${r.planPriceIsFloor ? ' Plan Enterprise dihargai lewat tim sales — harga Business dipakai sebagai batas bawah.' : ''} Software pendukung di bagian rekomendasi software bersifat opsional (jika belum dimiliki) dan tidak termasuk.`
-      : `Assumptions: package and plan at Aivory's published prices; setup hours per automation by complexity (low 20, medium 60, high 160), priced at the same hourly cost used for the savings.${r.planPriceIsFloor ? ' The Enterprise plan is sales-priced — the Business price is used as a floor.' : ''} Supporting software in the software recommendations is optional (if you don't already have it) and not included.`
+      ? `Asumsi: harga paket dan plan sesuai harga publik Aivory; jam setup per otomasi menurut kerumitan (rendah 20, sedang 60, tinggi 160 jam), dihargai dengan biaya per jam yang sama dengan perhitungan penghematan.${r.planPriceIsFloor ? ' Plan Enterprise dihargai lewat tim sales, harga Business dipakai sebagai batas bawah.' : ''} Software pendukung di bagian rekomendasi software bersifat opsional (jika belum dimiliki) dan tidak termasuk.`
+      : `Assumptions: package and plan at Aivory's published prices; setup hours per automation by complexity (low 20, medium 60, high 160), priced at the same hourly cost used for the savings.${r.planPriceIsFloor ? ' The Enterprise plan is sales-priced, the Business price is used as a floor.' : ''} Supporting software in the software recommendations is optional (if you don't already have it) and not included.`
   } else {
     footnote = id
       ? 'Asumsi: harga paket sesuai harga publik Aivory; jam setup per otomasi menurut kerumitan (rendah 20, sedang 60, tinggi 160 jam), dihargai dengan biaya per jam yang sama dengan perhitungan penghematan. Langganan plan Aivory tidak termasuk dalam angka ini: lihat rekomendasi plan Aivory. Software pendukung di bagian rekomendasi software bersifat opsional (jika belum dimiliki) dan tidak termasuk.'
       : "Assumptions: the package at Aivory's published price; setup hours per automation by complexity (low 20, medium 60, high 160), priced at the same hourly cost used for the savings. The Aivory plan subscription is not part of these figures: see the Aivory plan recommendation. Supporting software in the software recommendations is optional (if you don't already have it) and not included."
   }
 
-  return { explanation, rows, unpricedNote: transformation ? unpricedNoteFor(r, id) : undefined, planNote, footnote }
+  return { explanation, rows, unpricedNote: transformation ? unpricedNoteFor(r, id, titles) : undefined, planNote, footnote }
 }

@@ -77,7 +77,7 @@ describe('describeTeamHours', () => {
   it('shows N people x hours = total, en and id', () => {
     const q = { totalManualHoursWeekly: 35, manualHoursPerPersonWeekly: 3.5, teamSizeCounted: 10, teamSizeSource: 'fte' as const }
     expect(describeTeamHours(q, 'en')).toBe('10 people × 3.5 h/person/week = 35 h/week of manual work')
-    expect(describeTeamHours(q, 'id')).toBe('10 orang × 3.5 jam/orang/minggu = 35 jam/minggu kerja manual')
+    expect(describeTeamHours(q, 'id')).toBe('10 orang × 3,5 jam/orang/minggu = 35 jam/minggu kerja manual')
   })
   it('solo, and the honest note when the team size was not given', () => {
     expect(describeTeamHours({ manualHoursPerPersonWeekly: 7.5, teamSizeCounted: 1, teamSizeSource: 'solo' }, 'en')).toBe('1 person × 7.5 h/week')

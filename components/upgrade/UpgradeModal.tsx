@@ -81,7 +81,7 @@ export default function UpgradeModal() {
             ref={cta}
             href={UPGRADE_PATH}
             onClick={() => setRequest(null)}
-            className="flex-1 rounded-lg bg-zinc-100 px-4 py-2.5 text-center text-sm font-semibold text-zinc-900 transition-colors hover:bg-white"
+            className="flex-1 rounded-lg bg-[#48484f] px-4 py-2.5 text-center text-sm font-semibold text-zinc-100 transition-colors hover:bg-[#55555d]"
           >
             Upgrade to Operational · ${TIER_MONTHLY_PRICE_USD.operational}/mo
           </Link>

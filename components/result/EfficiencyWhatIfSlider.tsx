@@ -85,11 +85,11 @@ export default function EfficiencyWhatIfSlider({
       <p className={styles.caption}>
         {locale === 'id'
           ? (isSimulating
-            ? `Simulasi — laporan Anda mengasumsikan efisiensi ${defaultPct}%. Sesuaikan untuk menjajaki skenario; ini tidak mengubah laporan tersimpan Anda.`
-            : `Laporan Anda mengasumsikan efisiensi otomasi ${defaultPct}%. Geser slider untuk melihat bagaimana angka di bawah akan berubah — tidak ada yang disimpan di sini.`)
+            ? `Simulasi: laporan Anda mengasumsikan efisiensi ${defaultPct}%. Sesuaikan untuk menjajaki skenario; ini tidak mengubah laporan tersimpan Anda.`
+            : `Laporan Anda mengasumsikan efisiensi otomasi ${defaultPct}%. Geser slider untuk melihat bagaimana angka di bawah akan berubah, tidak ada yang disimpan di sini.`)
           : (isSimulating
-            ? `Simulation — your report assumes ${defaultPct}% efficiency. Adjust to explore scenarios; this does not change your saved report.`
-            : `Your report assumes ${defaultPct}% automation efficiency. Drag the slider to see how the figures below would change — nothing here is saved.`)}
+            ? `Simulation: your report assumes ${defaultPct}% efficiency. Adjust to explore scenarios; this does not change your saved report.`
+            : `Your report assumes ${defaultPct}% automation efficiency. Drag the slider to see how the figures below would change, nothing here is saved.`)}
       </p>
 
       <input
@@ -105,7 +105,11 @@ export default function EfficiencyWhatIfSlider({
       />
       <div className={styles.sliderScale}>
         <span>{lowPct}%</span>
-        <span className={styles.sliderScaleValue}>{sliderPct}%</span>
+        {/* Follows the thumb, and stops short of both ends so it never covers the end labels. */}
+        <span
+          className={styles.sliderScaleValue}
+          style={{ left: `clamp(56px, calc(11px + (100% - 22px) * ${(sliderPct - lowPct) / Math.max(1, highPct - lowPct)}), calc(100% - 56px))` }}
+        >{sliderPct}%</span>
         <span>{highPct}%</span>
       </div>
 

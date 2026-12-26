@@ -69,8 +69,8 @@ export default function RadarChart({ scores, isPrintMode, benchmark, locale = 'e
   return (
     <div className={styles.container}>
       <svg
-        viewBox="0 0 300 300"
-        width="260"
+        viewBox="-55 0 410 300"
+        width="355"
         height="260"
         className={styles.svg}
         aria-label={locale === 'id' ? 'Diagram radar yang menunjukkan skor per dimensi' : 'Radar chart showing dimension scores'}
@@ -79,8 +79,8 @@ export default function RadarChart({ scores, isPrintMode, benchmark, locale = 'e
         {!isPrintMode && (
           <defs>
             <radialGradient id="radarFillGradient" cx="50%" cy="50%" r="65%">
-              <stop offset="0%" stopColor="#d9ecc9" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#7fae6f" stopOpacity="0.10" />
+              <stop offset="0%" stopColor="#8fc0d1" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#8fc0d1" stopOpacity="0.08" />
             </radialGradient>
             <filter id="radarGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3" result="blur" />

@@ -35,8 +35,8 @@ export type IndustryBenchmark = Record<BenchmarkDimensionKey, BenchmarkPoint>
 
 /** Short, must-render disclaimer — pair with every benchmark number/overlay. */
 export const BENCHMARK_DISCLAIMER = {
-  en: 'Directional benchmark — a modeled estimate from published operations-maturity research, not a measured industry statistic.',
-  id: 'Benchmark yang bersifat arah — estimasi model dari riset kematangan operasional yang telah dipublikasikan, bukan statistik industri yang terukur.',
+  en: 'Directional benchmark: a modeled estimate from published operations-maturity research, not a measured industry statistic.',
+  id: 'Benchmark yang bersifat arah: estimasi model dari riset kematangan operasional yang telah dipublikasikan, bukan statistik industri yang terukur.',
 }
 
 /** Attribution line for a slightly longer caption spot (e.g. PDF footnote). */

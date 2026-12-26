@@ -207,7 +207,7 @@ export default function ProductTour({ tour, onClose }: { tour: Tour; onClose: ()
               type="button"
               autoFocus
               onClick={() => (i === STEPS.length - 1 ? finish() : setI(i + 1))}
-              className="rounded-full bg-white px-3.5 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 hover:bg-white/90 active:scale-[0.97]"
+              className="rounded-full bg-[#48484f] px-3.5 py-1.5 text-[12px] font-medium text-zinc-100 transition-transform duration-150 hover:bg-[#55555d] active:scale-[0.97]"
             >
               {i === STEPS.length - 1 ? "Done" : "Next"}
             </button>

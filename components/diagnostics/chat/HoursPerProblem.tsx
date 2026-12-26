@@ -2,18 +2,18 @@
 
 /** The hours question of the Deep Diagnostic: one number field next to each problem the client listed. */
 
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { readHoursField, writeHoursPerProblem } from '@/lib/hoursPerProblem'
 import styles from './ChatDiagnostic.module.css'
 
 const COPY = {
   en: {
     unit: 'hours', per: '/week', hint: 'Leave a field empty if you are not sure.', total: (n: string) => `Total ${n} hours/week`,
-    bad: 'Use a number only, for example 10 or 7.5.', earlier: 'Your earlier answer', next: 'Continue', save: 'Save change', cancel: 'Cancel', editing: 'Editing this answer',
+    bad: 'Use a number only, for example 10 or 7.5.', earlier: 'Your earlier answer', next: 'Continue', save: 'Save change', cancel: 'Cancel',
   },
   id: {
     unit: 'jam', per: '/minggu', hint: 'Kosongkan jika tidak yakin.', total: (n: string) => `Total ${n} jam/minggu`,
-    bad: 'Isi dengan angka saja, misalnya 10 atau 7,5.', earlier: 'Jawaban Anda sebelumnya', next: 'Lanjut', save: 'Simpan perubahan', cancel: 'Batal', editing: 'Mengubah jawaban ini',
+    bad: 'Isi dengan angka saja, misalnya 10 atau 7,5.', earlier: 'Jawaban Anda sebelumnya', next: 'Lanjut', save: 'Simpan perubahan', cancel: 'Batal',
   },
 }
 
@@ -24,12 +24,14 @@ interface Props {
   earlierText?: string
   locale: 'en' | 'id'
   isEdit: boolean
+  /** Names the question while an earlier answer is being changed. */
+  editingHead?: ReactNode
   firstInputRef?: (el: HTMLInputElement | null) => void
   onSubmit: (answer: string) => void
   onCancel: () => void
 }
 
-export default function HoursPerProblem({ problems, initial, earlierText, locale, isEdit, firstInputRef, onSubmit, onCancel }: Props) {
+export default function HoursPerProblem({ problems, initial, earlierText, locale, isEdit, editingHead, firstInputRef, onSubmit, onCancel }: Props) {
   const c = COPY[locale]
   const id = useId()
   const [values, setValues] = useState(initial)
@@ -53,7 +55,7 @@ export default function HoursPerProblem({ problems, initial, earlierText, locale
         onSubmit(writeHoursPerProblem(problems, values, locale))
       }}
     >
-      {isEdit && <div className={styles.editTag}>{c.editing}</div>}
+      {editingHead}
       {earlierText && <p className={styles.hoursEarlier}>{c.earlier}: {earlierText}</p>}
       <div className={styles.hoursList}>
         {problems.map((p, i) => (

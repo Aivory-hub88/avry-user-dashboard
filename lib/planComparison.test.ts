@@ -220,11 +220,11 @@ describe('the investment section', () => {
     const v = buildRequiredInvestmentView(calcOf(SOFT), fmt, 'en')!
     const labels = v.rows.map((r) => r.label)
     expect(labels[0]).toMatch(/^Setup & integration by your team/)
-    expect(labels.some((l) => /^Mekari Jurnal .* — team plan, 12 months$/.test(l))).toBe(true)
+    expect(labels.some((l) => /^Mekari Jurnal .*, team plan, 12 months$/.test(l))).toBe(true)
     expect(labels.some((l) => /Looker Studio/.test(l))).toBe(true) // free: priced at 0
     expect(labels.some((l) => /Mekari Qontak|Zoho Desk|Midtrans/.test(l))).toBe(false) // not priced: not a row
     expect(labels.some((l) => /Aivory|Complete Transformation Package|Business plan|Operational plan|Enterprise plan/.test(l))).toBe(false)
-    expect(labels).toContain('Investment required — year 1')
+    expect(labels).toContain('Investment required: year 1')
     expect(labels).toContain('Recurring from year 2 (recommended software)')
     expect(v.explanation).toMatch(/your team's setup effort plus the recommended software priced as team plans/)
     expect(v.footnote).toMatch(/Aivory package and plan are not part of these figures/)

@@ -116,15 +116,15 @@ export function investmentComparisonExplanation(
   const ratioStr = locale === 'id' ? ratio.toFixed(1).replace('.', ',') : ratio.toFixed(1)
   const runCostExceeds = c.stated.annualOngoingCostLocal >= c.annualSavingsLocal
   if (locale === 'id') {
-    return `Penghematan yang diproyeksikan ${fmt(c.annualSavingsLocal)}/tahun, sedangkan anggaran yang Anda masukkan ${fmt(c.stated.investmentLocal)} — ${ratioStr}× penghematan tahunan` +
+    return `Penghematan yang diproyeksikan ${fmt(c.annualSavingsLocal)}/tahun, sedangkan anggaran yang Anda masukkan ${fmt(c.stated.investmentLocal)}, ${ratioStr}× penghematan tahunan` +
       (runCostExceeds
         ? `, dan biaya berjalannya (${fmt(c.stated.annualOngoingCostLocal)}/tahun) bahkan lebih besar dari penghematan itu sendiri.`
         : '.') +
-      ` Karena laporan ini menganggap seluruh anggaran terpakai, hasilnya negatif — hitungannya benar, bukan error. Sebagai pembanding, kolom kanan adalah batas investasi: jumlah maksimal yang masih balik modal ≤ ${CEILING_PAYBACK_MONTHS} bulan dengan penghematan yang terukur saat ini (${fmt(c.ceiling.investmentLocal)}). Ini batas atas, bukan perkiraan biaya solusi — biaya solusi sebenarnya bisa jauh di bawahnya.`
+      ` Karena laporan ini menganggap seluruh anggaran terpakai, hasilnya negatif. Hitungannya benar, bukan error. Sebagai pembanding, kolom kanan adalah batas investasi: jumlah maksimal yang masih balik modal ≤ ${CEILING_PAYBACK_MONTHS} bulan dengan penghematan yang terukur saat ini (${fmt(c.ceiling.investmentLocal)}). Ini batas atas, bukan perkiraan biaya solusi. Biaya solusi sebenarnya bisa jauh di bawahnya.`
   }
-  return `Projected savings are ${fmt(c.annualSavingsLocal)}/yr, while the budget you entered is ${fmt(c.stated.investmentLocal)} — ${ratioStr}× the annual savings` +
+  return `Projected savings are ${fmt(c.annualSavingsLocal)}/yr, while the budget you entered is ${fmt(c.stated.investmentLocal)}, ${ratioStr}× the annual savings` +
     (runCostExceeds
       ? `, and its running cost (${fmt(c.stated.annualOngoingCostLocal)}/yr) is larger than the savings themselves.`
       : '.') +
-    ` Because this report assumes the whole budget is spent, the result is negative — the arithmetic is correct, not an error. For comparison, the right-hand column is the investment ceiling: the most that still pays back within ${CEILING_PAYBACK_MONTHS} months at today's measured savings (${fmt(c.ceiling.investmentLocal)}). It is an upper limit, not an estimate of what the solution costs — the real cost can be far below it.`
+    ` Because this report assumes the whole budget is spent, the result is negative. The arithmetic is correct, not an error. For comparison, the right-hand column is the investment ceiling: the most that still pays back within ${CEILING_PAYBACK_MONTHS} months at today's measured savings (${fmt(c.ceiling.investmentLocal)}). It is an upper limit, not an estimate of what the solution costs. The real cost can be far below it.`
 }

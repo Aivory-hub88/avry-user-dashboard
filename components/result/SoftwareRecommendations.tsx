@@ -8,15 +8,15 @@ type Picks = ReturnType<typeof selectSoftwareForContext>
 const COPY = {
   en: {
     title: 'Recommended SDK & Software',
-    intro: 'Matched to your diagnostic answers — chosen so your transformation can start with the simplest possible implementation first, then scale as needed.',
+    intro: 'Matched to your diagnostic answers, chosen so your transformation can start with the simplest possible implementation first, then scale as needed.',
     priceTitle: 'Public entry-tier price, subject to change',
-    footnote: '* Public entry-tier prices, implementation cost not included. The unit is stated on each price: /user/mo is per single user (multiply by your user count), /employee/mo is per employee, /outlet/mo per outlet, and (team plan) already covers a team; payment gateways and APIs charge per transaction or per use. Prices change at any time — always verify with the official vendor before purchasing.',
+    footnote: '* Public entry-tier prices, implementation cost not included. The unit is stated on each price: /user/mo is per single user (multiply by your user count), /employee/mo is per employee, /outlet/mo per outlet, and (team plan) already covers a team; payment gateways and APIs charge per transaction or per use. Prices change at any time. Always verify with the official vendor before purchasing.',
   },
   id: {
     title: 'Rekomendasi SDK & Software',
-    intro: 'Dicocokkan dengan jawaban diagnostik Anda — dipilih agar transformasi bisa dimulai dari implementasi yang paling simpel dulu, baru ditingkatkan sesuai kebutuhan.',
+    intro: 'Dicocokkan dengan jawaban diagnostik Anda, dipilih agar transformasi bisa dimulai dari implementasi yang paling simpel dulu, baru ditingkatkan sesuai kebutuhan.',
     priceTitle: 'Harga entry-tier publik, dapat berubah',
-    footnote: '* Harga entry-tier publik dan belum termasuk biaya implementasi. Satuannya tertera pada tiap harga: /pengguna/bln dihitung per satu pengguna (kalikan jumlah pengguna Anda), /karyawan/bln per satu karyawan, /outlet/bln per outlet, dan (paket tim) sudah mencakup satu tim; payment gateway dan API dikenakan biaya per transaksi atau per pemakaian. Harga dapat berubah sewaktu-waktu — selalu verifikasi ke vendor resmi sebelum membeli.',
+    footnote: '* Harga entry-tier publik dan belum termasuk biaya implementasi. Satuannya tertera pada tiap harga: /pengguna/bln dihitung per satu pengguna (kalikan jumlah pengguna Anda), /karyawan/bln per satu karyawan, /outlet/bln per outlet, dan (paket tim) sudah mencakup satu tim; payment gateway dan API dikenakan biaya per transaksi atau per pemakaian. Harga dapat berubah sewaktu-waktu. Selalu verifikasi ke vendor resmi sebelum membeli.',
   },
 }
 

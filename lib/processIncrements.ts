@@ -80,14 +80,17 @@ export function buildProcessIncrements(
   }
 }
 
-const pct = (v: number): string => (v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ''))
+const pct = (v: number, locale: Locale): string => {
+  const n = v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, '')
+  return locale === 'id' ? n.replace('.', ',') : n
+}
 const hrs = (v: number, locale: Locale): string => Math.round(v).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')
 
 /** One line for an opportunity card. */
 export function formatIncrementLine(inc: ProcessIncrement, locale: Locale): string {
   return locale === 'id'
-    ? `Menyumbang ${pct(inc.sharePct)}% dari peningkatan · mengurangi ${pct(inc.workloadRemovedPct)}% beban kerja manual saat ini (±${hrs(inc.hoursPerYear, locale)} jam/tahun)`
-    : `Contributes ${pct(inc.sharePct)}% of the improvement · removes ${pct(inc.workloadRemovedPct)}% of today's manual workload (~${hrs(inc.hoursPerYear, locale)} h/yr)`
+    ? `Menyumbang ${pct(inc.sharePct, locale)}% dari peningkatan · mengurangi ${pct(inc.workloadRemovedPct, locale)}% beban kerja manual saat ini (±${hrs(inc.hoursPerYear, locale)} jam/tahun)`
+    : `Contributes ${pct(inc.sharePct, locale)}% of the improvement · removes ${pct(inc.workloadRemovedPct, locale)}% of today's manual workload (~${hrs(inc.hoursPerYear, locale)} h/yr)`
 }
 
 /** The overall change and how the per-process numbers were derived, once above the cards. */
@@ -105,6 +108,6 @@ export function formatIncrementsSummary(view: IncrementsView, locale: Locale): s
       : `${auto}If all manual work were automated to that target, ${hrs(s.hoursReclaimedPerYear, locale)} of ${hrs(s.manualHoursPerYear, locale)} hours a year could be saved. Each process's part comes from the hours you gave; the rest is not mapped to any process yet.`
   }
   return locale === 'id'
-    ? `${auto}Bersama-sama, peluang di bawah mengurangi ${pct(s.workloadRemovedPct)}% beban kerja manual saat ini (${hrs(s.hoursReclaimedPerYear, locale)} dari ${hrs(s.manualHoursPerYear, locale)} jam per tahun, setelah memperhitungkan efisiensi). Persentase tiap proses adalah pembagian dari total itu menurut skor dampaknya: model mengukur peningkatan totalnya, bukan tiap proses secara terpisah.`
-    : `${auto}Together, the opportunities below remove ${pct(s.workloadRemovedPct)}% of today's manual workload (${hrs(s.hoursReclaimedPerYear, locale)} of ${hrs(s.manualHoursPerYear, locale)} hours a year, after an efficiency allowance). Each process's percentage is its share of that total by impact score: the model measures the total improvement, not each process separately.`
+    ? `${auto}Bersama-sama, peluang di bawah mengurangi ${pct(s.workloadRemovedPct, locale)}% beban kerja manual saat ini (${hrs(s.hoursReclaimedPerYear, locale)} dari ${hrs(s.manualHoursPerYear, locale)} jam per tahun, setelah memperhitungkan efisiensi). Persentase tiap proses adalah pembagian dari total itu menurut skor dampaknya: model mengukur peningkatan totalnya, bukan tiap proses secara terpisah.`
+    : `${auto}Together, the opportunities below remove ${pct(s.workloadRemovedPct, locale)}% of today's manual workload (${hrs(s.hoursReclaimedPerYear, locale)} of ${hrs(s.manualHoursPerYear, locale)} hours a year, after an efficiency allowance). Each process's percentage is its share of that total by impact score: the model measures the total improvement, not each process separately.`
 }

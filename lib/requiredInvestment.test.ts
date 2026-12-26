@@ -167,7 +167,7 @@ describe('buildRequiredInvestmentView', () => {
     const labels = v.rows.map((r) => r.label)
     expect(labels[0]).toContain('Setup & integrasi oleh tim Anda')
     expect(labels.some((l) => /Complete Transformation Package|Aivory/.test(l))).toBe(false)
-    expect(labels).toContain('Investasi yang dibutuhkan — tahun pertama')
+    expect(labels).toContain('Investasi yang dibutuhkan: tahun pertama')
     expect(labels).toContain('Anggaran yang Anda siapkan')
     // a positive remainder next to a possibly net-negative case was misleading, so it is not a row
     expect(labels.some((l) => /sisa|ruang anggaran|left over|headroom/i.test(l))).toBe(false)

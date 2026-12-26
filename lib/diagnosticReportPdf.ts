@@ -317,7 +317,8 @@ export async function buildDiagnosticReportPdf(
   }
 
   // ── Money ─────────────────────────────────────────────────────────────────
-  const investmentView = buildRequiredInvestmentView(c as never, money, locale)
+  const localTitles = Object.fromEntries((context.opportunities ?? []).map((o) => [o.title, opportunities.find((x) => x.id === o.id)?.title ?? o.title]))
+  const investmentView = buildRequiredInvestmentView(c as never, money, locale, localTitles)
   const bands = (stored.teamSizeNeeded?.bands ?? []).filter((b) => b.annualSavingsLocal != null && b.annualSavingsLocal > 0)
   const showInvestment = investmentView && !stored.teamSizeNeeded
   if (hasValue || bands.length > 0 || showInvestment || missing.length > 0 || c.noAutomationGap) {

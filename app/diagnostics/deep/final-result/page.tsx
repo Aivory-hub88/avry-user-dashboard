@@ -453,6 +453,11 @@ export default function FinalResultPage() {
   const headlineNet = (calculations as any).headlineBasis === 'net'
   const transformationModel = (calculations as any).requiredInvestment?.costModel === 'transformation'
   const pricedTag = pricedOnlyTag(unpricedCount(calculations as any), locale)
+  // The two sides of the methodology line must agree, so its result comes from the formula printed next to it: the
+  // stored ROI is capped for display and, on the net basis, already has the software cost taken off.
+  const grossRoi = calculations.assumedBudgetMidpointLocal && calculations.totalAnnualSavingsLocal != null
+    ? ((calculations.totalAnnualSavingsLocal * roiYears - calculations.assumedBudgetMidpointLocal) / calculations.assumedBudgetMidpointLocal) * 100
+    : null
   const investmentBasisNote = (headlineNet
     ? (locale === 'id' ? 'Setelah biaya software yang direkomendasikan' : 'Net of the recommended software cost')
     : runCost
@@ -465,7 +470,8 @@ export default function FinalResultPage() {
   const incrementsSummary = formatIncrementsSummary(increments, locale)
   const planDisplayName = (() => { const p = (calculations as any).requiredInvestment?.plan; return p ? p.charAt(0).toUpperCase() + p.slice(1) : '' })()
   const netVerdict = requiredBasis ? buildNetVerdict({ ...(calculations as any), planName: planDisplayName, headlineNet, costLabel: transformationModel ? { en: 'the recommended software', id: 'software yang direkomendasikan' } : null }, locale, fmtLocal) : null
-  const requiredView = buildRequiredInvestmentView(calculations as never, (v) => fmtLocal(v), locale)
+  const localTitles = Object.fromEntries((context.opportunities ?? []).map((o) => [o.title, opportunities?.find((x) => x.id === o.id)?.title ?? o.title]))
+  const requiredView = buildRequiredInvestmentView(calculations as never, (v) => fmtLocal(v), locale, localTitles)
   const investmentComparison = requiredBasis ? null : buildInvestmentComparison(calculations as never, roiYears)
   // Capacity value — cost avoidance from expected growth, on its own line.
   const capacityView = buildCapacityValueView(calculations as never, (v) => fmtLocal(v), locale)
@@ -494,18 +500,18 @@ export default function FinalResultPage() {
   const roiTilesCaption = buildRoiTilesCaption(annualLaborSavingsLocal, annualProcessSavingsLocal, locale)
   const riskRegisterCaption = buildRiskRegisterCaption(risks, locale)
 
-  const assessmentBullets: { icon: string; color: string; text: string }[] = locale === 'id' ? [
-    { icon: '▲', color: 'var(--color-accent-report)', text: `Perusahaan/organisasi Anda memperoleh skor ${displayScores.composite}/100, berada pada kematangan ${maturityLevelLabel(displayScores.maturityLevel, locale)}.` },
-    { icon: '▲', color: 'var(--color-accent-report)', text: `Dimensi terkuat: ${humanizeDimensionKey(scores.strongestDimension, locale)}.` },
-    { icon: '▽', color: '#fbbf24', text: `Kesenjangan terbesar: ${humanizeDimensionKey(scores.weakestDimension, locale)}.` },
-    { icon: '▽', color: '#fbbf24', text: `${highRiskCount} risiko tingkat tinggi teridentifikasi.` },
-    { icon: '▶', color: 'var(--color-accent-report)', text: `${quickWinCount} peluang quick win tersedia.` },
+  const assessmentBullets: { color: string; text: string }[] = locale === 'id' ? [
+    { color: 'var(--color-accent-report)', text: `Perusahaan/organisasi Anda memperoleh skor ${displayScores.composite}/100, berada pada kematangan ${maturityLevelLabel(displayScores.maturityLevel, locale)}.` },
+    { color: 'var(--color-accent-report)', text: `Dimensi terkuat: ${humanizeDimensionKey(scores.strongestDimension, locale)}.` },
+    { color: '#fbbf24', text: `Kesenjangan terbesar: ${humanizeDimensionKey(scores.weakestDimension, locale)}.` },
+    { color: '#fbbf24', text: `${highRiskCount} risiko tingkat tinggi teridentifikasi.` },
+    { color: 'var(--color-accent-report)', text: `${quickWinCount} peluang quick win tersedia.` },
   ] : [
-    { icon: '▲', color: 'var(--color-accent-report)', text: `Your company / organisation scores ${displayScores.composite}/100, placing it at ${maturityLevelLabel(displayScores.maturityLevel, locale)} maturity.` },
-    { icon: '▲', color: 'var(--color-accent-report)', text: `Strongest dimension: ${humanizeDimensionKey(scores.strongestDimension, locale)}.` },
-    { icon: '▽', color: '#fbbf24', text: `Greatest gap: ${humanizeDimensionKey(scores.weakestDimension, locale)}.` },
-    { icon: '▽', color: '#fbbf24', text: `${highRiskCount} high-severity risk${highRiskCount !== 1 ? 's' : ''} identified.` },
-    { icon: '▶', color: 'var(--color-accent-report)', text: `${quickWinCount} quick-win opportunit${quickWinCount !== 1 ? 'ies' : 'y'} available.` },
+    { color: 'var(--color-accent-report)', text: `Your company / organisation scores ${displayScores.composite}/100, placing it at ${maturityLevelLabel(displayScores.maturityLevel, locale)} maturity.` },
+    { color: 'var(--color-accent-report)', text: `Strongest dimension: ${humanizeDimensionKey(scores.strongestDimension, locale)}.` },
+    { color: '#fbbf24', text: `Greatest gap: ${humanizeDimensionKey(scores.weakestDimension, locale)}.` },
+    { color: '#fbbf24', text: `${highRiskCount} high-severity risk${highRiskCount !== 1 ? 's' : ''} identified.` },
+    { color: 'var(--color-accent-report)', text: `${quickWinCount} quick-win opportunit${quickWinCount !== 1 ? 'ies' : 'y'} available.` },
   ]
 
   const sortedRisks = [...risks].sort((a, b) => {
@@ -528,7 +534,9 @@ export default function FinalResultPage() {
   // kpiBaseline) — there is no canonical value to look up for those.
   function qualVal(v: string | string[] | undefined, questionId?: string): string {
     const fallback = locale === 'id' ? 'Belum diberikan' : 'Not provided'
-    const translate = (s: string) => (locale === 'id' && questionId) ? humanizeAnswerId(questionId, s) : s
+    // Several picked answers can be stored as one "a; b" string, so each part is looked up on its own.
+    const translate = (s: string) => ((locale === 'id' && questionId) ? s.split('; ').map((p) => humanizeAnswerId(questionId, p)).join(', ') : s)
+      .replace(/\s+—\s+/g, ': ')
     if (!v) return fallback
     if (Array.isArray(v)) return v.length > 0 ? v.map(translate).join(', ') : fallback
     return v.trim() ? translate(v.trim()) : fallback
@@ -671,7 +679,7 @@ export default function FinalResultPage() {
             <ul className={styles.assessmentList}>
               {assessmentBullets.map((b, i) => (
                 <li key={i} className={styles.assessmentItem}>
-                  <span className={styles.assessmentIcon} style={{ color: b.color }}>{b.icon}</span>
+                  <span className={styles.assessmentIcon} style={{ background: b.color }} aria-hidden="true" />
                   <span className={styles.assessmentText}>{b.text}</span>
                 </li>
               ))}
@@ -702,7 +710,7 @@ export default function FinalResultPage() {
           <div className={styles.verdictMoves}>
             {firstMoves.map((move, i) => (
               <div key={i} className={styles.verdictMoveRow}>
-                <span className={styles.verdictMoveNum}>{String(i + 1).padStart(2, '0')}</span>
+                <span className={styles.verdictMoveNum}>{i + 1}</span>
                 <div className={styles.verdictMoveBody}>
                   <span className={styles.verdictMoveTitle}>{move.title}</span>
                   <p className={styles.verdictMoveText}><Emphasis text={move.body} /></p>
@@ -857,7 +865,7 @@ export default function FinalResultPage() {
         {hasStandaloneConstraints && (
           <div id="section-operational-constraints" className={styles.card}>
             <h2 className={styles.sectionLabel}>{locale === 'id' ? 'Kendala Operasional' : 'Operational Constraints'}</h2>
-            {riskRegisterCaption && <p className={styles.vizCaption}>{riskRegisterCaption}</p>}
+            {riskRegisterCaption && <p className={styles.vizLead}>{riskRegisterCaption}</p>}
             <div className={styles.riskList}>
               {sortedRisks.map(risk => (
                 <RiskCard key={risk.id} risk={risk} locale={locale} />
@@ -869,7 +877,7 @@ export default function FinalResultPage() {
         {/* ── Transformation Opportunities ── */}
         <div id="section-transformation-opportunities" className={styles.card}>
           <h2 className={styles.sectionLabel}>{locale === 'id' ? 'Peluang Transformasi' : 'Transformation Opportunities'}</h2>
-          {incrementsSummary && opportunities.length > 0 && <p className={styles.vizCaption}>{incrementsSummary}</p>}
+          {incrementsSummary && opportunities.length > 0 && <p className={styles.vizLead}>{incrementsSummary}</p>}
           {opportunities.length === 0 ? (
             <p className={styles.emptyMessage}>{locale === 'id' ? 'Belum ada peluang yang teridentifikasi.' : 'No opportunities identified.'}</p>
           ) : (
@@ -915,24 +923,24 @@ export default function FinalResultPage() {
             return (
               <div className={styles.executiveInsight}>
                 <span className={styles.executiveInsightLabel}>{locale === 'id' ? 'Program Pelatihan yang Direkomendasikan' : 'Recommended Training Program'}</span>
-                <p style={{ margin: '0 0 12px', opacity: 0.8, fontSize: '0.9rem' }}>
+                <p className={styles.trainingIntro}>
                   {locale === 'id'
                     ? `${trainingOpp.title} di atas terurai menjadi jalur pelatihan berikut.`
                     : `${trainingOpp.title} above breaks down into the following tracks.`}
                 </p>
-                <div style={{ display: 'grid', gap: 12 }}>
+                <div className={styles.trainingList}>
                   {trainingOpp.trainingTracks!.map((track, i) => (
-                    <div key={i} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '12px 16px' }}>
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                    <div key={i} className={styles.trainingTrack}>
+                      <div className={styles.trainingName}>
                         {locale === 'id'
                           ? `${track.headline} untuk ${track.audience}`
                           : `${track.headline} for ${track.audience}`}
                       </div>
-                      <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.88rem', opacity: 0.85 }}>
-                        {track.topics.map((t, j) => <li key={j}>{t}</li>)}
+                      <ul className={styles.trainingTopics}>
+                        {track.topics.map((t, j) => <li key={j}>{t.replace(/ — /g, ': ')}</li>)}
                       </ul>
                       {Array.isArray(track.tools) && track.tools.length > 0 && (
-                        <div style={{ marginTop: 8, fontSize: '0.82rem', opacity: 0.7 }}>
+                        <div className={styles.trainingTools}>
                           {locale === 'id' ? 'Tool: ' : 'Tools: '}{track.tools.join(', ')}
                         </div>
                       )}
@@ -967,8 +975,8 @@ export default function FinalResultPage() {
               readers took negative tiles for current losses. */}
           <p className={styles.financialTermsNote}>
             {locale === 'id'
-              ? `Semua angka di bawah adalah proyeksi setelah perbaikan diterapkan — penghematan yang diperkirakan dari otomasi yang direkomendasikan, dibandingkan dengan ${requiredBasis ? 'investasi yang dibutuhkan' : 'anggaran yang Anda masukkan'}. Angka negatif berarti biaya investasi dan biaya berjalan lebih besar dari penghematan yang diproyeksikan, bukan kerugian yang terjadi saat ini.`
-              : `Every figure below is a projection of the state after the improvements are in place — the savings expected from the recommended automation, set against ${requiredBasis ? 'the investment required' : 'the budget you entered'}. A negative figure means the investment and running cost exceed the projected savings, not a loss you are making today.`}
+              ? `Semua angka di bawah adalah proyeksi setelah perbaikan diterapkan, penghematan yang diperkirakan dari otomasi yang direkomendasikan, dibandingkan dengan ${requiredBasis ? 'investasi yang dibutuhkan' : 'anggaran yang Anda masukkan'}. Angka negatif berarti biaya investasi dan biaya berjalan lebih besar dari penghematan yang diproyeksikan, bukan kerugian yang terjadi saat ini.`
+              : `Every figure below is a projection of the state after the improvements are in place, the savings expected from the recommended automation, set against ${requiredBasis ? 'the investment required' : 'the budget you entered'}. A negative figure means the investment and running cost exceed the projected savings, not a loss you are making today.`}
           </p>
 
           {qualitative.budgetCurrencyMismatch && ((calculations as any).statedBudgetLocal ?? calculations.assumedBudgetMidpointLocal) != null && (
@@ -1032,7 +1040,7 @@ export default function FinalResultPage() {
                 {locale === 'id' ? 'Anggaran Anda vs investasi yang dibutuhkan' : 'Your budget vs the investment required'}
               </span>
               <p className={styles.thresholdIntro}>{requiredView.explanation}</p>
-              <div className={styles.thresholdTable} style={{ gridTemplateColumns: '1fr auto' }}>
+              <div className={`${styles.thresholdTable} ${styles.thresholdPairs}`}>
                 {requiredView.rows.map((r) => (
                   <Fragment key={r.label}>
                     <span className={styles.thresholdCell} style={r.emphasis ? { fontWeight: 700 } : undefined}>{r.label}</span>
@@ -1070,7 +1078,7 @@ export default function FinalResultPage() {
             return (
               <div className={styles.thresholdBlock} style={{ marginBottom: '1.25rem' }}>
                 <span className={styles.thresholdLabel} style={{ color: '#fbbf24' }}>
-                  {locale === 'id' ? 'Kenapa ada angka negatif? — Anggaran Anda vs batas investasi' : 'Why are some figures negative? — Your budget vs the investment ceiling'}
+                  {locale === 'id' ? 'Kenapa ada angka negatif?: Anggaran Anda vs batas investasi' : 'Why are some figures negative?: Your budget vs the investment ceiling'}
                 </span>
                 <p className={styles.thresholdIntro}>{investmentComparisonExplanation(c, fmtLocal, locale)}</p>
                 <div className={styles.thresholdTable}>
@@ -1133,7 +1141,7 @@ export default function FinalResultPage() {
                 label={locale === 'id' ? 'Batas Investasi Impas' : 'Break-even Investment'}
                 value={totalAnnualSavingsLocal * 2}
                 formatter={fmtLocal}
-                subtitle={locale === 'id' ? `Investasi maksimal agar payback ≤ 24 bulan — di atas angka ini, kasus bisnis ${roiYears} tahun menjadi lebih tipis` : `Max investment for a ≤ 24-month payback — above this, the ${roiYears}-year case thins out`}
+                subtitle={locale === 'id' ? `Investasi maksimal agar payback ≤ 24 bulan, di atas angka ini, kasus bisnis ${roiYears} tahun menjadi lebih tipis` : `Max investment for a ≤ 24-month payback, above this, the ${roiYears}-year case thins out`}
                 locale={locale}
               />
             )}
@@ -1155,7 +1163,7 @@ export default function FinalResultPage() {
             <div className={styles.thresholdBlock} style={{ marginTop: '1.25rem' }}>
               <span className={styles.thresholdLabel} style={{ color: '#93c5fd' }}>{capacityView.title}</span>
               <p className={styles.thresholdIntro}>{capacityView.explanation}</p>
-              <div className={styles.thresholdTable} style={{ gridTemplateColumns: '1fr auto' }}>
+              <div className={`${styles.thresholdTable} ${styles.thresholdPairs}`}>
                 {capacityView.rows.map((r) => (
                   <Fragment key={r.label}>
                     <span className={styles.thresholdCell} style={r.emphasis ? { fontWeight: 700 } : undefined}>{r.label}</span>
@@ -1188,12 +1196,12 @@ export default function FinalResultPage() {
           {!requiredBasis && calculations.hasEnoughDataForProjection && investmentThresholds.length > 0 && (
             <div className={styles.thresholdBlock}>
               <span className={styles.thresholdLabel}>
-                {locale === 'id' ? 'Ambang Investasi — Apa yang Dibutuhkan' : 'Investment Thresholds — What It Would Take'}
+                {locale === 'id' ? 'Ambang Investasi: Apa yang Dibutuhkan' : 'Investment Thresholds: What It Would Take'}
               </span>
               <p className={styles.thresholdIntro}>
                 {locale === 'id'
-                  ? <>Setiap uji keuangan di bawah dinilai pada jendela standar {THRESHOLD_WINDOW_YEARS} tahun — sengaja lebih ketat daripada jendela pelaporan di atas, karena pertanyaannya di sini adalah bagaimana mencapai imbal hasil lebih CEPAT — pada tingkat penghematan Anda saat ini ({fmtLocal(calculations.totalAnnualSavingsLocal)}/tahun) dan anggaran yang Anda masukkan ({fmtLocal(calculations.assumedBudgetMidpointLocal)}). Kolom kedua adalah investasi maksimal yang masih lolos uji itu; kolom ketiga adalah penghematan tahunan yang harus dicapai bila anggaran dipertahankan apa adanya.</>
-                  : <>Each test below is appraised over a standard {THRESHOLD_WINDOW_YEARS}-year window — deliberately stricter than the reporting window above, because the question here is how to reach a return FASTER — at your current saving rate ({fmtLocal(calculations.totalAnnualSavingsLocal)}/yr) and your stated budget ({fmtLocal(calculations.assumedBudgetMidpointLocal)}). The second column is the largest investment that still clears the test; the third is the annual saving the programme must reach if the budget is held as stated.</>}
+                  ? <>Setiap uji keuangan di bawah dinilai pada jendela standar {THRESHOLD_WINDOW_YEARS} tahun, sengaja lebih ketat daripada jendela pelaporan di atas, karena pertanyaannya di sini adalah bagaimana mencapai imbal hasil lebih CEPAT, pada tingkat penghematan Anda saat ini ({fmtLocal(calculations.totalAnnualSavingsLocal)}/tahun) dan anggaran yang Anda masukkan ({fmtLocal(calculations.assumedBudgetMidpointLocal)}). Kolom kedua adalah investasi maksimal yang masih lolos uji itu; kolom ketiga adalah penghematan tahunan yang harus dicapai bila anggaran dipertahankan apa adanya.</>
+                  : <>Each test below is appraised over a standard {THRESHOLD_WINDOW_YEARS}-year window, deliberately stricter than the reporting window above, because the question here is how to reach a return FASTER, at your current saving rate ({fmtLocal(calculations.totalAnnualSavingsLocal)}/yr) and your stated budget ({fmtLocal(calculations.assumedBudgetMidpointLocal)}). The second column is the largest investment that still clears the test; the third is the annual saving the programme must reach if the budget is held as stated.</>}
               </p>
               <div className={styles.thresholdTable}>
                 <span className={styles.thresholdHead}>{locale === 'id' ? 'Uji keuangan' : 'Financial test'}</span>
@@ -1206,8 +1214,8 @@ export default function FinalResultPage() {
                         {thresholdTestLabel(t.key, locale)}
                         <span className={`${styles.thresholdStatus} ${t.clearedToday ? styles.thresholdStatusPass : styles.thresholdStatusFail}`}>
                           {t.clearedToday
-                            ? (locale === 'id' ? '✓ TERPENUHI' : '✓ CLEARED')
-                            : (locale === 'id' ? 'BELUM' : 'NOT YET')}
+                            ? (locale === 'id' ? 'Terpenuhi' : 'Cleared')
+                            : (locale === 'id' ? 'Belum' : 'Not yet')}
                         </span>
                       </span>
                     </span>
@@ -1279,8 +1287,8 @@ export default function FinalResultPage() {
                 {runCost && !headlineNet && (
                   <span className={styles.scenarioNote}>
                     {locale === 'id'
-                      ? `Skenario di atas bersifat bersih (NET, setelah biaya operasional berjalan). ${roiLabel(roiYears, 'id')} kotor (sebelum biaya berjalan, lihat Metodologi Langkah 6 di bawah) = ${fmtRoi(calculations.threeYearROIPercent, locale)} — bukan kesalahan, dua ukuran yang berbeda.`
-                      : `The scenarios above are NET (after ongoing running costs). The gross ${roiLabel(roiYears, 'en')} (before ongoing costs, see Methodology Step 6 below) = ${fmtRoi(calculations.threeYearROIPercent, locale)} — not an error, just a different measure.`}
+                      ? `Skenario di atas bersifat bersih (NET, setelah biaya operasional berjalan). ${roiLabel(roiYears, 'id')} kotor (sebelum biaya berjalan, lihat Metodologi Langkah 6 di bawah) = ${fmtRoi(calculations.threeYearROIPercent, locale)}, bukan kesalahan, dua ukuran yang berbeda.`
+                      : `The scenarios above are NET (after ongoing running costs). The gross ${roiLabel(roiYears, 'en')} (before ongoing costs, see Methodology Step 6 below) = ${fmtRoi(calculations.threeYearROIPercent, locale)}, not an error, just a different measure.`}
                   </span>
                 )}
               </div>
@@ -1314,27 +1322,27 @@ export default function FinalResultPage() {
               <p className={styles.assumptionsIntro}>{buildMethodologyIntro(locale)}</p>
               <ul className={styles.assumptionsList}>
                 <li className={styles.stepRow}>
-                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 1 — Kapasitas tim yang dipulihkan/tahun' : 'Step 1 — Recovered team capacity/year'}</span>
+                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 1: Kapasitas tim yang dipulihkan/tahun' : 'Step 1: Recovered team capacity/year'}</span>
                   <span className={styles.stepValue}>
                     {locale === 'id' ? (
                       <>
-                        {calculations.hoursReclaimedPerYear} jam
+                        {calculations.hoursReclaimedPerYear?.toLocaleString('id-ID')} jam
                         {' = '}jam manual/minggu × 52 minggu × kesenjangan otomasi × {Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}% faktor efisiensi
                       </>
                     ) : (
                       <>
-                        {calculations.hoursReclaimedPerYear} hrs
+                        {calculations.hoursReclaimedPerYear?.toLocaleString('en-GB')} hrs
                         {' = '}manual hours/week × 52 weeks × automation gap × {Math.round((calculations.efficiencyFactor ?? 0.75) * 100)}% efficiency factor
                       </>
                     )}
                   </span>
                 </li>
                 <li className={styles.stepRow}>
-                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 2 — Value tenaga kerja yang dipulihkan' : 'Step 2 — Recovered labor value'}</span>
+                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 2: Value tenaga kerja yang dipulihkan' : 'Step 2: Recovered labor value'}</span>
                   <span className={styles.stepValue}>
                     {locale === 'id' ? (
                       <>
-                        {fmtLocal(calculations.annualLaborSavingsLocal)} = {calculations.hoursReclaimedPerYear} jam × <strong>{fmtLocal(calculations.assumedHourlyRateLocal)}/jam</strong>
+                        {fmtLocal(calculations.annualLaborSavingsLocal)} = {calculations.hoursReclaimedPerYear?.toLocaleString('id-ID')} jam × <strong>{fmtLocal(calculations.assumedHourlyRateLocal)}/jam</strong>
                         {(() => {
                           const bench = getLabourBenchmark(currencyCode)
                           if (!bench || !bench.floorLabelId) return null
@@ -1349,12 +1357,12 @@ export default function FinalResultPage() {
                         {(calculations as any).hourlyRateSource === 'user'
                           ? ' (biaya per jam yang Anda isi)'
                           : calculations.smallTeamRateApplied
-                          ? ` (tarif biaya peluang untuk tim 1–5 FTE — 50% dari benchmark ${calculations.rateBenchmarkLabelId ?? 'industri'})`
+                          ? ` (tarif biaya peluang untuk tim 1–5 FTE, 50% dari benchmark ${calculations.rateBenchmarkLabelId ?? 'industri'})`
                           : ` (benchmark ${calculations.rateBenchmarkLabelId ?? 'industri'})`}
                       </>
                     ) : (
                       <>
-                        {fmtLocal(calculations.annualLaborSavingsLocal)} = {calculations.hoursReclaimedPerYear} hrs × <strong>{fmtLocal(calculations.assumedHourlyRateLocal)}/hr</strong>
+                        {fmtLocal(calculations.annualLaborSavingsLocal)} = {calculations.hoursReclaimedPerYear?.toLocaleString('en-GB')} hrs × <strong>{fmtLocal(calculations.assumedHourlyRateLocal)}/hr</strong>
                         {(() => {
                           const bench = getLabourBenchmark(currencyCode)
                           if (!bench || !bench.floorLabelEn) return null
@@ -1367,18 +1375,18 @@ export default function FinalResultPage() {
                         {(calculations as any).hourlyRateSource === 'user'
                           ? ' (your stated hourly cost)'
                           : calculations.smallTeamRateApplied
-                          ? ` (opportunity-cost rate for teams of 1–5 FTEs — 50% of ${calculations.rateBenchmarkLabel ?? 'industry'} benchmark)`
+                          ? ` (opportunity-cost rate for teams of 1–5 FTEs, 50% of ${calculations.rateBenchmarkLabel ?? 'industry'} benchmark)`
                           : ` (${calculations.rateBenchmarkLabel ?? 'industry'} benchmark)`}
                       </>
                     )}
                   </span>
                 </li>
                 <li className={styles.stepRow}>
-                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 3 — Value efisiensi proses' : 'Step 3 — Process efficiency value'}</span>
+                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 3: Value efisiensi proses' : 'Step 3: Process efficiency value'}</span>
                   <span className={styles.stepValue}>
                     {locale === 'id'
-                      ? `${fmtLocal(calculations.annualProcessSavingsLocal)} = 20% dari penghematan tenaga kerja (pengurangan overhead operasional — estimasi benchmark internal)`
-                      : `${fmtLocal(calculations.annualProcessSavingsLocal)} = 20% of labor savings (operational overhead reduction — internal benchmark estimate)`}
+                      ? `${fmtLocal(calculations.annualProcessSavingsLocal)} = 20% dari penghematan tenaga kerja (pengurangan overhead operasional, estimasi benchmark internal)`
+                      : `${fmtLocal(calculations.annualProcessSavingsLocal)} = 20% of labor savings (operational overhead reduction, internal benchmark estimate)`}
                   </span>
                 </li>
                 {runCost && (
@@ -1400,16 +1408,16 @@ export default function FinalResultPage() {
                   </span>
                 </li>
                 <li className={styles.stepRow}>
-                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 4 — Value bisnis yang dihasilkan' : 'Step 4 — Business value created'}</span>
+                  <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 4: Value bisnis yang dihasilkan' : 'Step 4: Business value created'}</span>
                   <span className={styles.stepValue}>
                     <strong>{fmtLocal(calculations.totalAnnualSavingsLocal)}</strong> {locale === 'id' ? '= tenaga kerja + penghematan proses' : '= labor + process savings'}
                   </span>
                 </li>
                 {calculations.assumedBudgetMidpointLocal != null && (
                   <li className={styles.stepRow}>
-                    <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 5 — Periode payback' : 'Step 5 — Payback period'}</span>
+                    <span className={styles.stepLabel}>{locale === 'id' ? 'Langkah 5: Periode payback' : 'Step 5: Payback period'}</span>
                     <span className={styles.stepValue}>
-                      {calculations.paybackMonths != null ? formatPaybackCapped(calculations.paybackMonths, locale) : '—'}{' '}
+                      {calculations.totalAnnualSavingsLocal ? formatPaybackCapped((calculations.assumedBudgetMidpointLocal / calculations.totalAnnualSavingsLocal) * 12, locale) : '—'}{' '}
                       = <strong>{fmtLocal(calculations.assumedBudgetMidpointLocal)}</strong> {locale === 'id' ? 'investasi ÷' : 'investment ÷'} {fmtLocal(calculations.totalAnnualSavingsLocal)}/{locale === 'id' ? 'thn' : 'yr'} × 12
                       {' '}{requiredBasis
                         ? (locale === 'id' ? '(investasi yang dibutuhkan tahun pertama)' : '(year-1 investment required)')
@@ -1419,12 +1427,13 @@ export default function FinalResultPage() {
                 )}
                 {calculations.assumedBudgetMidpointLocal != null && (
                   <li className={styles.stepRow}>
-                    <span className={styles.stepLabel}>{locale === 'id' ? `Langkah 6 — ${roiLabel(roiYears, 'id')}` : `Step 6 — ${roiLabel(roiYears, 'en')}`}</span>
+                    <span className={styles.stepLabel}>{locale === 'id' ? `Langkah 6: ${roiLabel(roiYears, 'id')}` : `Step 6: ${roiLabel(roiYears, 'en')}`}</span>
                     <span className={styles.stepValue}>
-                    <strong style={{ color: calculations.threeYearROIPercent != null && calculations.threeYearROIPercent < 0 ? '#f87171' : '#4ade80' }}>
-                      {calculations.threeYearROIPercent != null ? `${formatPercent(calculations.threeYearROIPercent, locale)}` : '—'}
+                    <strong style={{ color: grossRoi != null && grossRoi < 0 ? '#f87171' : undefined }}>
+                      {grossRoi != null ? `${Math.round(grossRoi).toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB')}%` : '—'}
                     </strong>
                     {' = '}({fmtLocal(calculations.totalAnnualSavingsLocal)}/{locale === 'id' ? 'thn' : 'yr'} × {roiYears} − {fmtLocal(calculations.assumedBudgetMidpointLocal)}) ÷ {fmtLocal(calculations.assumedBudgetMidpointLocal)} × 100
+                    {headlineNet && (locale === 'id' ? ' (sebelum biaya software tahunan, sehingga berbeda dari kotak ROI di atas)' : ' (before yearly software cost, so it differs from the ROI tile above)')}
                     </span>
 
                     {calculations.threeYearROIPercent != null && calculations.threeYearROIPercent < 0 && calculations.totalAnnualSavingsLocal != null && calculations.assumedBudgetMidpointLocal != null && (() => {
@@ -1436,19 +1445,19 @@ export default function FinalResultPage() {
                       return locale === 'id' ? (
                         <ul className={styles.roiNegativeList}>
                           <li className={styles.roiNegativeReason}>
-                            <span className={styles.roiNegativeLabel}>⚠ Mengapa negatif?</span>
+                            <span className={styles.roiNegativeLabel}>Mengapa negatif?</span>
                             Penghematan kumulatif {roiYears} tahun Anda (<strong>{fmtLocal(savings3yr)}</strong>) kurang{' '}
                             <strong style={{ color: '#f87171' }}>{fmtLocal(shortfall)}</strong>{' '}
                             dari total investasi ({fmtLocal(budget)}). Titik impas berada pada{' '}
                             <strong>~{breakEvenYears.toFixed(1).replace('.', ',')} tahun</strong>, di luar jendela {roiYears} tahun.
                           </li>
                           <li className={styles.roiFixItem}>
-                            <span className={styles.roiFixLabel}>Solusi A — Kurangi ruang lingkup anggaran awal</span>
+                            <span className={styles.roiFixLabel}>Solusi A: Kurangi ruang lingkup anggaran awal</span>
                             Mulai dengan anggaran <strong>{fmtLocal(savings3yr)}</strong> atau lebih kecil.
                             Jumlah tersebut sepenuhnya kembali pada tahun ke-{roiYears} dengan tingkat penghematan Anda saat ini.
                           </li>
                           <li className={styles.roiFixItem}>
-                            <span className={styles.roiFixLabel}>Solusi B — Tingkatkan kedalaman otomasi</span>
+                            <span className={styles.roiFixLabel}>Solusi B: Tingkatkan kedalaman otomasi</span>
                             Otomasikan lebih banyak jam kerja atau tutup kesenjangan otomasi yang lebih besar untuk mendorong penghematan tahunan menjadi setidaknya{' '}
                             <strong>{fmtLocal(savingsNeededPerYear)}/tahun</strong> (saat ini {fmtLocal(calculations.totalAnnualSavingsLocal)}/tahun).
                           </li>
@@ -1456,19 +1465,19 @@ export default function FinalResultPage() {
                       ) : (
                         <ul className={styles.roiNegativeList}>
                           <li className={styles.roiNegativeReason}>
-                            <span className={styles.roiNegativeLabel}>⚠ Why negative?</span>
+                            <span className={styles.roiNegativeLabel}>Why negative?</span>
                             Your {roiYears}-year cumulative savings (<strong>{fmtLocal(savings3yr)}</strong>) fall{' '}
                             <strong style={{ color: '#f87171' }}>{fmtLocal(shortfall)} short</strong>{' '}
                             of the full investment ({fmtLocal(budget)}). Break-even is at{' '}
                             <strong>~{breakEvenYears.toFixed(1)} years</strong>, outside the {roiYears}-year window.
                           </li>
                           <li className={styles.roiFixItem}>
-                            <span className={styles.roiFixLabel}>Fix A — Reduce initial budget scope</span>
+                            <span className={styles.roiFixLabel}>Fix A: Reduce initial budget scope</span>
                             Start with a budget of <strong>{fmtLocal(savings3yr)}</strong> or less.
                             That amount is fully recovered by year {roiYears} at your current saving rate.
                           </li>
                           <li className={styles.roiFixItem}>
-                            <span className={styles.roiFixLabel}>Fix B — Increase automation depth</span>
+                            <span className={styles.roiFixLabel}>Fix B: Increase automation depth</span>
                             Automate more hours or close a larger automation gap to push annual savings to at least{' '}
                             <strong>{fmtLocal(savingsNeededPerYear)}/yr</strong> (currently {fmtLocal(calculations.totalAnnualSavingsLocal)}/yr).
                           </li>
@@ -1477,7 +1486,7 @@ export default function FinalResultPage() {
                     })()}
 
                     {calculations.threeYearROIPercent != null && calculations.threeYearROIPercent >= 0 &&
-                      <span style={{ color: '#86efac', gridColumn: '2' }}>{locale === 'id' ? `✓ Sepenuhnya kembali dalam ${roiYears} tahun.` : `✓ Fully recovered within ${roiYears} years.`}</span>
+                      <span style={{ color: '#86efac', gridColumn: '2' }}>{locale === 'id' ? `Sepenuhnya kembali dalam ${roiYears} tahun.` : `Fully recovered within ${roiYears} years.`}</span>
                     }
                   </li>
                 )}
@@ -1508,7 +1517,7 @@ export default function FinalResultPage() {
                     <span className={`${styles.improvementBadge} ${styles[`priority_${item.priority}`]}`}>
                       {locale === 'id'
                         ? `Prioritas ${item.priority === 'high' ? 'tinggi' : item.priority === 'medium' ? 'sedang' : 'rendah'}`
-                        : `${item.priority} priority`}
+                        : `${item.priority === 'high' ? 'High' : item.priority === 'medium' ? 'Medium' : 'Low'} priority`}
                     </span>
                     <span className={styles.improvementArea}>
                       {locale === 'id'
@@ -1582,7 +1591,7 @@ export default function FinalResultPage() {
                 <span className={styles.contextLabel}>Compliance</span>
                 {qualitative.compliance && qualitative.compliance.length > 0 ? (
                   <span className={styles.contextValueBullet}>
-                    <span className={styles.contextBulletIcon}>▶</span>
+                    <span className={styles.contextBulletIcon} aria-hidden="true" />
                     <span className={styles.contextValue}>{qualVal(qualitative.compliance, 'compliance_requirements')}</span>
                   </span>
                 ) : (
@@ -1646,12 +1655,12 @@ export default function FinalResultPage() {
                       const costLabel = displayCost != null ? fmtLocal(displayCost) : null
                       return (
                         <li key={i} className={styles.contextBulletItem}>
-                          <span className={styles.contextBulletIcon}>▶</span>
+                          <span className={styles.contextBulletIcon} aria-hidden="true" />
                           <span className={styles.contextValue}>
                             {item.label}
                             {hoursLabel ? (
                               <>
-                                {' — '}
+                                {': '}
                                 <span className={styles.contextBulletFigure}>{hoursLabel}</span>
                                 {costLabel ? ` (~${costLabel}/${locale === 'id' ? 'thn' : 'yr'})` : ''}
                               </>

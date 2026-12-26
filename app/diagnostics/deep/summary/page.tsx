@@ -37,8 +37,9 @@ function formatAnswer(value: any, question: DeepDiagnosticQuestion, locale: 'en'
     }
     return String(v)
   }
-  if (Array.isArray(value)) return value.map(translateOne).join(', ')
-  return translateOne(value)
+  if (question.type === 'number' && Number.isFinite(Number(value))) return Number(value).toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB')
+  // The stored option may hold a long dash ("IDR — Rupiah"); on screen it reads as a colon, like in the form.
+  return (Array.isArray(value) ? value.map(translateOne).join(', ') : translateOne(value)).replace(/\s+—\s+/g, ': ')
 }
 
 /** All answers across the four phases as one flat record (the shape the scorer and the checks read). */
@@ -80,8 +81,11 @@ export default function SummaryPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const handleEditPhase = () => {
-    router.push('/diagnostics/deep')
+  // Opens the first answer of that phase for editing, on the saved progress.
+  const handleEditPhase = (phaseId?: PhaseId) => {
+    const responses = phaseId ? phaseData?.[phaseId]?.responses ?? {} : {}
+    const first = DEEP_DIAGNOSTIC_PHASES.find(p => p.id === phaseId)?.questions.find(q => responses[q.id] !== undefined && responses[q.id] !== '')
+    router.push(first ? `/diagnostics/deep?step=${encodeURIComponent(first.id)}` : '/diagnostics/deep')
   }
 
   const handleSubmit = async () => {
@@ -205,7 +209,7 @@ export default function SummaryPage() {
                 </div>
                 <button
                   className={styles.editButton}
-                  onClick={handleEditPhase}
+                  onClick={() => handleEditPhase(phase.id)}
                   aria-label={`${editLabel}: ${displayPhaseTitle}`}
                 >
                   {editLabel}
@@ -233,7 +237,7 @@ export default function SummaryPage() {
           items={detectContradictions(flattenPhases(phaseData))}
           locale={locale === 'id' ? 'id' : 'en'}
           variant="review"
-          onEdit={handleEditPhase}
+          onEdit={() => handleEditPhase()}
         />
 
         {error && (
