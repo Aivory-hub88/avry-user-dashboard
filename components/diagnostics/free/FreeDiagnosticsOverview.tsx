@@ -97,7 +97,7 @@ export default function FreeDiagnosticsOverview() {
 
         <HeroPromptNote />
 
-        <GrainHeader world="harbour" quiet className="rounded-2xl p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+        <GrainHeader world="harbour" className="rounded-2xl p-7 md:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
           <div className="relative z-10 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
               <span className="block text-[13px] font-medium text-white/60 mb-2">

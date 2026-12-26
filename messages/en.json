@@ -55,8 +55,10 @@
     "updateCredentials": "Update n8n Credentials",
     "designWorkflow": "Design Workflow",
     "onboardingTitle": "What would you like to automate?",
-    "onboardingSubtitle": "Describe a process and Aivory will generate a workflow for you — or head to Blueprint to build one from a diagnostic.",
+    "onboardingSubtitle": "Describe a process and Aivory will generate a workflow for you, or head to Blueprint to build one from a diagnostic.",
     "askAivoryCopilot": "Ask Aivory Aether to generate workflow",
+    "openWorkflowBuilder": "Open Workflow Builder",
+    "copilotHotkey": "Press <kbd>/</kbd> or <kbd>⌘K</kbd> to open Aether",
     "hotkeyHint": "Press {key1} or {key2} anytime to open Aivory Aether",
     "alreadyHaveBlueprint": "Already have a blueprint?",
     "goToBlueprint": "Go to Blueprint →",
@@ -791,7 +793,6 @@
   },
   "agents": {
     "breadcrumb": "Agent",
-    "heroBadge": "Agents",
     "heroTitle": "Meet your team where they already work",
     "heroSubtitle": "Deploy any Aivory agent directly to your communication channels, no extra apps, no friction.",
     "availableAllTiers": "Available for all tiers",
@@ -927,7 +928,7 @@
   "templates": {
     "badgeLabel": "Templates",
     "heroTitle": "Explore templates by use case",
-    "heroSubtitle": "Discover templates for your needs and get started with automation—no coding required.",
+    "heroSubtitle": "Discover templates for your needs and get started with automation, no coding required.",
     "searchPlaceholder": "Search templates",
     "categoriesLabel": "Categories",
     "usesCount": "{count} uses",
