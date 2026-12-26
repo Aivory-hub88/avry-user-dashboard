@@ -208,7 +208,7 @@ export default function AgentDetailPage() {
               <div className="pt-4 border-t border-white/10 flex gap-3">
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="flex-1 px-4 py-2 bg-[var(--bg-main)] text-[#f7f7f7] font-semibold rounded-[20px] border border-zinc-600 hover:bg-white/10 transition-colors"
+                  className="flex-1 px-4 py-2 font-semibold rounded-[20px] bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   Edit
                 </button>
@@ -316,7 +316,7 @@ export default function AgentDetailPage() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex-1 px-4 py-2 bg-[var(--bg-main)] text-[#f7f7f7] font-semibold rounded-[20px] border border-zinc-600 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 px-4 py-2 font-semibold rounded-[20px] disabled:opacity-50 disabled:cursor-not-allowed bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -325,7 +325,7 @@ export default function AgentDetailPage() {
                     setIsEditing(false);
                     setFormData(agent);
                   }}
-                  className="flex-1 px-4 py-2 bg-white/5 border border-white/10 text-zinc-300 font-semibold rounded-lg hover:bg-white/10 transition-colors"
+                  className="flex-1 px-4 py-2 font-semibold rounded-lg bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   Cancel
                 </button>

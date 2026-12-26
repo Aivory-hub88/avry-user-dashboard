@@ -53,10 +53,10 @@ function AgentChips({
             disabled={disabled}
             aria-pressed={on}
             onClick={() => onToggle(a.type)}
-            className={`rounded-full border px-3 py-1 text-[12px] transition-colors disabled:opacity-50 ${
+            className={`rounded-full px-3 py-1 text-[12px] transition-colors disabled:opacity-50 ${
               on
-                ? 'border-[#9cc7d6]/60 bg-[#9cc7d6]/15 text-white'
-                : 'border-line text-white/55 hover:bg-white/[0.06] hover:text-white/80'
+                ? 'bg-white/[0.17] text-white'
+                : 'bg-white/[0.05] text-white/60 hover:bg-white/[0.09] hover:text-white/85'
             }`}
           >
             {a.name}

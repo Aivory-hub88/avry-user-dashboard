@@ -482,7 +482,9 @@ export class CopilotStateMachine {
     sessionId: string,
     initialState?: CopilotConversationState,
     organizationId?: string,
-    callerHeaders: Record<string, string> = {}
+    callerHeaders: Record<string, string> = {},
+    /** Dashboard language: picks which version of the fixed replies is sent. */
+    private readonly locale: 'en' | 'id' = 'en',
   ) {
     this.bridge = new BridgeClient(callerHeaders)
 
@@ -754,7 +756,10 @@ export class CopilotStateMachine {
         cause:      error instanceof Error ? error.message : String(error),
       })
       return this.handleError(
-        `Failed to process your request: ${error instanceof Error ? error.message : 'Unknown error'}`
+        this.say(
+        `Failed to process your request: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        `Permintaan Anda gagal diproses: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      )
       )
     }
   }
@@ -764,7 +769,10 @@ export class CopilotStateMachine {
 
     if (intent === 'cancel') {
       this.state.stage = 'IDLE'
-      return this.setAssistantMessage('Okay, canceled. Is there anything else I can help you with?')
+      return this.setAssistantMessage(this.say(
+        'Okay, cancelled. Is there anything else I can help you with?',
+        'Oke, dibatalkan. Ada lagi yang bisa saya bantu?',
+      ))
     }
 
     // Small-talk during clarification — never spend an LLM round (and never
@@ -880,7 +888,10 @@ export class CopilotStateMachine {
           chatSafeMessage(result?.message) ??
           ((workflow && typeof workflow.summary === 'string' && workflow.summary.trim())
             ? workflow.summary
-            : 'Sorry, I cannot build a workflow from this request yet. Please explain more specifically — for example, the trigger, apps to use, and expected outcome.')
+            : this.say(
+        'Sorry, I cannot build a workflow from this request yet. Please be more specific, for example about the trigger, the apps to use and the expected outcome.',
+        'Maaf, permintaan ini belum cukup untuk dijadikan alur kerja. Tolong jelaskan lebih spesifik, misalnya pemicunya, aplikasi yang dipakai, dan hasil yang diharapkan.',
+      ))
 
         this.state.stage = 'IDLE'
         this.state.generatedWorkflow = null
@@ -926,7 +937,10 @@ export class CopilotStateMachine {
     } catch (error: unknown) {
       console.error('[Copilot] generateWorkflow error:', error)
       return this.handleError(
-        `Failed to create workflow: ${error instanceof Error ? error.message : 'Unknown error'}`
+        this.say(
+        `Failed to create workflow: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        `Alur kerja gagal dibuat: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      )
       )
     }
   }
@@ -976,7 +990,10 @@ export class CopilotStateMachine {
         this.state.userApprovals.confirmedWorkflow = true
         // Tampilkan pesan status sebelum testing dimulai
         const statusMsg =
-          '🧪 Ready! I will perform a sandbox test of the workflow now...\n\n_(This might take a few seconds)_'
+          this.say(
+        '🧪 Ready! I will test the workflow in the sandbox now...\n\n_(This might take a few seconds)_',
+        '🧪 Siap! Saya uji alur kerjanya di sandbox sekarang...\n\n_(Ini bisa memakan waktu beberapa detik)_',
+      )
         this.state.lastMessage = statusMsg
         this.addMessage('assistant', statusMsg)
         this.updateTimestamp()
@@ -990,12 +1007,18 @@ export class CopilotStateMachine {
       case 'reject':
         this.state.stage = 'CLARIFYING'
         return this.setAssistantMessage(
-          'Okay, tell me what is incorrect or needs to be changed in this workflow?',
+          this.say(
+        'Okay, what is incorrect or needs to change in this workflow?',
+        'Oke, bagian mana dari alur kerja ini yang salah atau perlu diubah?',
+      ),
         )
 
       case 'cancel':
         this.state.stage = 'IDLE'
-        return this.setAssistantMessage('Workflow canceled. Is there anything else I can help you with?')
+        return this.setAssistantMessage(this.say(
+        'Workflow cancelled. Is there anything else I can help you with?',
+        'Alur kerja dibatalkan. Ada lagi yang bisa saya bantu?',
+      ))
 
       case 'question':
         // A plain question ("do you know where the data source is?") is not
@@ -1027,14 +1050,20 @@ export class CopilotStateMachine {
       })
       const answer =
         chatSafeMessage(result.message) ??
-        "I don't have a definite answer for that — can you tell me, or would you like me to proceed as-is?"
+        this.say(
+        "I don't have a definite answer for that. Can you tell me, or should I continue as it is?",
+        'Saya belum punya jawaban pasti untuk itu. Bisa Anda beri tahu, atau saya lanjutkan apa adanya?',
+      )
       return this.setAssistantMessage(answer)
     } catch (error: unknown) {
       console.error('[Copilot] handleQuestion error:', error)
       // Stay in AWAITING_CONFIRMATION rather than moving to ERROR — a failed
       // answer to a side question shouldn't lose the pending workflow.
       return this.setAssistantMessage(
+        this.say(
         "Sorry, I couldn't get an answer to that just now. You can still reply **yes** to continue, **edit** to change something, or ask again.",
+        'Maaf, saya belum bisa menjawab itu sekarang. Anda tetap bisa membalas **ya** untuk lanjut, **ubah** untuk mengganti sesuatu, atau bertanya lagi.',
+      ),
       )
     }
   }
@@ -1045,7 +1074,10 @@ export class CopilotStateMachine {
     this.updateTimestamp()
 
     if (!this.state.generatedWorkflow) {
-      return this.handleError('No workflow to test.')
+      return this.handleError(this.say(
+        'No workflow to test.',
+        'Tidak ada alur kerja untuk diuji.',
+      ))
     }
 
     try {
@@ -1140,14 +1172,20 @@ export class CopilotStateMachine {
               return prev?.nodeType && !s.nodeType ? { ...s, nodeType: prev.nodeType } : s
             })
             this.setAssistantMessage(
-              `⚠️ ${failedSteps.length} steps failed during testing (attempt ${attempt}/3):\n${failureList}\n\n🔧 Applying automatic structural fixes and retesting...`,
+              this.say(
+        `⚠️ ${failedSteps.length} steps failed during testing (attempt ${attempt}/3):\n${failureList}\n\n🔧 Applying automatic structural fixes and retesting...`,
+        `⚠️ ${failedSteps.length} langkah gagal saat diuji (percobaan ${attempt}/3):\n${failureList}\n\n🔧 Memperbaiki strukturnya otomatis lalu menguji ulang...`,
+      ),
             )
             return this.deferTesting()
           }
         }
 
         this.setAssistantMessage(
-          `⚠️ ${failedSteps.length} steps failed during testing (attempt ${attempt}/3):\n${failureList}\n\n🔧 Automatically repairing...`,
+          this.say(
+        `⚠️ ${failedSteps.length} steps failed during testing (attempt ${attempt}/3):\n${failureList}\n\n🔧 Automatically repairing...`,
+        `⚠️ ${failedSteps.length} langkah gagal saat diuji (percobaan ${attempt}/3):\n${failureList}\n\n🔧 Memperbaiki otomatis...`,
+      ),
         )
         await this.repairWorkflow(failedSteps)
         return this.deferTesting()
@@ -1157,13 +1195,19 @@ export class CopilotStateMachine {
         .map((f) => `• **${f.stepId}**: ${f.errorDetail || f.message}`)
         .join('\n')
       return this.handleError(
+        this.say(
         `Workflow failed after ${attempt} automatic repair attempts.\n\nRemaining errors:\n${errorSummary}\n\nPlease provide additional technical details so I can help fix this manually.`,
+        `Alur kerja masih gagal setelah ${attempt} kali perbaikan otomatis.\n\nKesalahan yang tersisa:\n${errorSummary}\n\nTolong beri detail tambahan supaya saya bisa membantu memperbaikinya.`,
+      ),
       )
     } catch (error: unknown) {
       console.error('[Copilot] runTests error:', error)
       const message =
-        error instanceof Error ? error.message : 'An error occurred during testing.'
-      return this.handleError(`An error occurred during sandbox testing: ${message}`)
+        error instanceof Error ? error.message : this.say('unknown error', 'kesalahan tidak dikenal')
+      return this.handleError(this.say(
+        `An error occurred during sandbox testing: ${message}`,
+        `Terjadi kesalahan saat pengujian di sandbox: ${message}`,
+      ))
     }
   }
 
@@ -1266,7 +1310,10 @@ export class CopilotStateMachine {
         console.warn('[Copilot] handleEditing: ZeroClaw returned invalid workflow, keeping current state')
         const message =
           chatSafeMessage(result?.message) ??
-          'I cannot process that change yet. Please explain the step you want to change in more detail.'
+          this.say(
+        'I cannot process that change yet. Please explain the step you want to change in more detail.',
+        'Perubahan itu belum bisa saya proses. Tolong jelaskan lebih rinci langkah mana yang ingin diubah.',
+      )
         return this.setAssistantMessage(message)
       }
 
@@ -1299,7 +1346,10 @@ export class CopilotStateMachine {
     } catch (error: unknown) {
       console.error('[Copilot] handleEditing error:', error)
       return this.handleError(
+        this.say(
         'Failed to edit the workflow. Please explain the desired changes.',
+        'Alur kerja gagal diubah. Tolong jelaskan perubahan yang diinginkan.',
+      ),
       )
     }
   }
@@ -1312,8 +1362,14 @@ export class CopilotStateMachine {
       this.state.stage = 'AWAITING_APPLY_APPROVAL'
       return this.setAssistantMessage(
         this.state.canvasTarget
-          ? `The workflow has passed the sandbox test. Click **Update canvas** to apply the changes to "${this.state.canvasTarget.title}".`
-          : `The workflow has passed the sandbox test. Click the **Apply to canvas** button to place the workflow "${this.state.generatedWorkflow?.workflowName}" onto the canvas.`,
+          ? this.say(
+        `The workflow has passed the sandbox test. Click **Update canvas** to apply the changes to "${this.state.canvasTarget.title}".`,
+        `Alur kerja lolos uji sandbox. Klik **Perbarui kanvas** untuk menerapkan perubahan ke "${this.state.canvasTarget.title}".`,
+      )
+          : this.say(
+        `The workflow has passed the sandbox test. Click the **Apply to canvas** button to place the workflow "${this.state.generatedWorkflow?.workflowName}" onto the canvas.`,
+        `Alur kerja lolos uji sandbox. Klik **Terapkan ke kanvas** untuk menaruh "${this.state.generatedWorkflow?.workflowName}" di kanvas.`,
+      ),
       )
     }
 
@@ -1325,12 +1381,18 @@ export class CopilotStateMachine {
     if (intent === 'reject' || intent === 'cancel') {
       this.state.stage = 'IDLE'
       return this.setAssistantMessage(
+        this.say(
         'Okay, the workflow was not applied. It is saved as a draft. Is there anything else I can help you with?',
+        'Oke, alur kerja tidak diterapkan dan tersimpan sebagai draf. Ada lagi yang bisa saya bantu?',
+      ),
       )
     }
 
     return this.setAssistantMessage(
-      'Do you want to apply this workflow to the canvas? Reply **yes** to apply or **no** to cancel.',
+      this.say(
+        'Do you want to apply this workflow to the canvas? Reply **yes** to apply or **no** to cancel.',
+        'Terapkan alur kerja ini ke kanvas? Balas **ya** untuk menerapkan atau **tidak** untuk membatalkan.',
+      ),
     )
   }
 
@@ -1347,25 +1409,35 @@ export class CopilotStateMachine {
       : ''
 
     if (isEdit && this.state.canvasTarget) {
-      return (
-        `✏️ Here are the changes to **"${this.state.canvasTarget.title}"**:\n\n${stepList}${summary}\n\n` +
-        `Steps you didn't ask to change keep their settings and credentials. ` +
-        `Reply **yes** to test it, or tell me what else to change.`
+      const { title } = this.state.canvasTarget
+      return this.say(
+        `✏️ Here are the changes to **"${title}"**:\n\n${stepList}${summary}\n\n` +
+          `Steps you didn't ask to change keep their settings and credentials. ` +
+          `Reply **yes** to test it, or tell me what else to change.`,
+        `✏️ Ini perubahan untuk **"${title}"**:\n\n${stepList}${summary}\n\n` +
+          `Langkah yang tidak Anda minta diubah tetap memakai pengaturan dan kredensialnya. ` +
+          `Balas **ya** untuk mengujinya, atau beri tahu apa lagi yang perlu diubah.`,
       )
     }
 
     if (isEdit) {
-      return (
+      return this.say(
         `✏️ Workflow has been updated!\n\n${stepList}${summary}\n\n` +
-        `Does it look good now? Reply **yes** to continue testing.`
+          `Does it look good now? Reply **yes** to continue testing.`,
+        `✏️ Alur kerja sudah diperbarui!\n\n${stepList}${summary}\n\n` +
+          `Sudah sesuai? Balas **ya** untuk lanjut ke pengujian.`,
       )
     }
 
-    return (
+    return this.say(
       `✅ I have created the workflow **"${workflowName}"** with ${steps.length} steps:\n\n` +
-      `${stepList}${summary}\n\n` +
-      `Does this meet your needs? Reply **yes** to continue testing, ` +
-      `**edit** to change it, or explain what needs to be fixed.`
+        `${stepList}${summary}\n\n` +
+        `Does this meet your needs? Reply **yes** to continue testing, ` +
+        `**edit** to change it, or explain what needs to be fixed.`,
+      `✅ Saya sudah membuat alur kerja **"${workflowName}"** dengan ${steps.length} langkah:\n\n` +
+        `${stepList}${summary}\n\n` +
+        `Sudah sesuai kebutuhan Anda? Balas **ya** untuk lanjut ke pengujian, ` +
+        `**ubah** untuk menggantinya, atau jelaskan apa yang perlu diperbaiki.`,
     )
   }
 
@@ -1378,7 +1450,9 @@ export class CopilotStateMachine {
     const skipped = results.filter((r) => r.status === 'skipped').length
     const total = results.length
     const attemptNote =
-      attempts > 1 ? `_(Succeeded after ${attempts} automatic repairs)_\n\n` : ''
+      attempts > 1
+        ? this.say(`_(Succeeded on attempt ${attempts})_\n\n`, `_(Berhasil pada percobaan ke-${attempts})_\n\n`)
+        : ''
 
     const testSummary = results
       .map((r) => {
@@ -1391,7 +1465,7 @@ export class CopilotStateMachine {
     let nodeDetails = ''
     if (wf.nodeConfigs.length > 0) {
       nodeDetails =
-        '\n\n---\n📋 **Detailed Node Configuration:**\n\n' +
+        `\n\n---\n📋 **${this.say('Detailed Node Configuration', 'Detail Pengaturan Node')}:**\n\n` +
         wf.nodeConfigs
           .map((nc, i) => {
             const fields = nc.requiredFields
@@ -1405,20 +1479,41 @@ export class CopilotStateMachine {
           .join('\n\n')
     }
 
+    const mode = wf.dummyTest?.validationMode || 'sandbox'
+    const target = this.state.canvasTarget
     return (
-      `✅ **Sandbox testing complete! ${passed} succeeded, ${skipped} skipped, out of ${total} total steps.**\n_Validation: ${wf.dummyTest?.validationMode || 'sandbox'}_\n\n` +
+      this.say(
+        `✅ **Sandbox testing complete! ${passed} succeeded, ${skipped} skipped, out of ${total} total steps.**\n_Validation: ${mode}_\n\n`,
+        `✅ **Uji sandbox selesai! ${passed} berhasil dan ${skipped} dilewati, dari total ${total} langkah.**\n_Validasi: ${mode}_\n\n`,
+      ) +
       attemptNote +
       `${testSummary}\n\n` +
-      `---\n📌 **Workflow Summary:**\n${wf.summary}` +
+      `---\n📌 **${this.say('Workflow Summary', 'Ringkasan Alur Kerja')}:**\n${wf.summary}` +
       nodeDetails +
-      (this.state.canvasTarget
-        ? `\n\n---\n🚀 **The changes to "${this.state.canvasTarget.title}" are ready. Review them below, then click Update canvas.**`
-        : `\n\n---\n🚀 **The workflow "${wf.workflowName}" is ready to be applied. Click the Apply to canvas button to place it onto the canvas.**`) +
-      `\n\n_Note: once deployed to n8n, you can open any node there and adjust its exact configuration — credentials, field mappings, the precise data source — yourself; I set up the workflow's structure, but node-level details are easiest to finish directly in n8n._`
+      '\n\n---\n🚀 ' +
+      (target
+        ? this.say(
+            `**The changes to "${target.title}" are ready. Review them below, then click Update canvas.**`,
+            `**Perubahan untuk "${target.title}" siap. Periksa di bawah, lalu klik Perbarui kanvas.**`,
+          )
+        : this.say(
+            `**The workflow "${wf.workflowName}" is ready to be applied. Click the Apply to canvas button to place it onto the canvas.**`,
+            `**Alur kerja "${wf.workflowName}" siap diterapkan. Klik Terapkan ke kanvas untuk menaruhnya di kanvas.**`,
+          )) +
+      '\n\n' +
+      this.say(
+        `_Note: once deployed to n8n, you can open any node there and adjust its credentials, field mappings and data source yourself. I set up the workflow's structure; node-level details are easiest to finish directly in n8n._`,
+        `_Catatan: setelah dipasang ke n8n, Anda bisa membuka tiap node di sana dan mengatur sendiri kredensial, pemetaan kolom, dan sumber datanya. Saya menyiapkan struktur alur kerjanya; detail tiap node paling mudah diselesaikan langsung di n8n._`,
+      )
     )
   }
 
   // ---- STATE UTILS ----
+
+  /** The reply in the reader's language. */
+  private say(en: string, id: string): string {
+    return this.locale === 'id' ? id : en
+  }
 
   private addMessage(role: 'user' | 'assistant', content: string) {
     this.state.conversationHistory.push({

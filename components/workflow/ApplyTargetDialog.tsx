@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import styles from './ApplyTargetDialog.module.css'
 
 export interface ApplyTargetDialogProps {
@@ -24,32 +25,33 @@ export const ApplyTargetDialog: React.FC<ApplyTargetDialogProps> = ({
   onSaveAsNew,
   onClose,
 }) => {
+  const t = useTranslations('aether')
   if (!open) return null
 
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h2 className={styles.title}>Apply Aether suggestion</h2>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close">
+          <h2 className={styles.title}>{t('dialogTitle')}</h2>
+          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label={t('close')}>
             ✕
           </button>
         </div>
 
         <div className={styles.options}>
           <button type="button" className={styles.optionBtn} onClick={onUpdateExisting}>
-            <span className={styles.optionTitle}>Update &ldquo;{workflowName}&rdquo;</span>
-            <span className={styles.optionDesc}>Add the generated steps into the workflow you have open.</span>
+            <span className={styles.optionTitle}>{t('dialogUpdate', { name: workflowName })}</span>
+            <span className={styles.optionDesc}>{t('dialogUpdateDesc')}</span>
           </button>
           <button type="button" className={styles.optionBtn} onClick={onSaveAsNew}>
-            <span className={styles.optionTitle}>Save as new draft</span>
-            <span className={styles.optionDesc}>Keep &ldquo;{workflowName}&rdquo; untouched and create a separate workflow.</span>
+            <span className={styles.optionTitle}>{t('dialogNew')}</span>
+            <span className={styles.optionDesc}>{t('dialogNewDesc', { name: workflowName })}</span>
           </button>
         </div>
 
         <div className={styles.actions}>
           <button type="button" className={styles.cancelBtn} onClick={onClose}>
-            Cancel
+            {t('cancel')}
           </button>
         </div>
       </div>

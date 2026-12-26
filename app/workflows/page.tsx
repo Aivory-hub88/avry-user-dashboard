@@ -599,6 +599,7 @@ function WorkflowsPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const t = useTranslations("workflow")
+  const tAether = useTranslations('aether')
 
   // ── API-backed workflow list ─────────────────────────────
   const { workflows: apiWorkflows, refresh: refreshWorkflows } = useWorkflowList()
@@ -1413,7 +1414,7 @@ function WorkflowsPageInner() {
       // silently drop those edges and leave steps floating unconnected.
       if (merged.issues.length) {
         const names = [...new Set(merged.issues.map((i) => i.title))].join(', ')
-        showToast(`Aether's edit was not applied: some steps would be left unconnected (${names}). Ask Aether to try again.`, 'error')
+        showToast(tAether('toastNotApplied', { names }), 'error')
         console.warn('[copilot apply] connection check failed', merged.issues)
         return
       }
@@ -1421,17 +1422,14 @@ function WorkflowsPageInner() {
       const deployed = isActiveWorkflow(selected)
       // Deployed workflows are pushed to n8n in the same step ("Update & save").
       const saved = await bridge.replace(merged.nodes, merged.edges, { save: deployed })
-      const parts = [
-        merged.added ? `${merged.added} added/changed` : '',
-        merged.removed ? `${merged.removed} removed` : '',
-        `${merged.kept} kept`,
+      const changes = [
+        merged.added ? tAether('added', { count: merged.added }) : '',
+        merged.removed ? tAether('removed', { count: merged.removed }) : '',
+        tAether('kept', { count: merged.kept }),
       ].filter(Boolean).join(', ')
-      const resetNote = merged.reset.length
-        ? ` Settings were reset for ${merged.reset.join(', ')} so ${merged.reset.length === 1 ? 'it stays' : 'they stay'} connected.`
-        : ''
-      if (!deployed) showToast(`Aether updated the canvas (${parts}).${resetNote}`, 'success')
-      else if (saved) showToast(`Aether updated the canvas (${parts}) and saved it to n8n.${resetNote}`, 'success')
-      else showToast(`Aether updated the canvas (${parts}), but saving to n8n failed — press Save to retry.${resetNote}`, 'error')
+      const resetNote = merged.reset.length ? ` ${tAether('toastReset', { names: merged.reset.join(', ') })}` : ''
+      const result = !deployed ? 'toastUpdated' : saved ? 'toastSaved' : 'toastSaveFailed'
+      showToast(tAether(result, { changes }) + resetNote, result === 'toastSaveFailed' ? 'error' : 'success')
       return
     }
 
@@ -1506,7 +1504,7 @@ function WorkflowsPageInner() {
       body: JSON.stringify({ nodes: rfNodes, edges: rfEdges }),
     }).catch(() => {})
 
-    showToast('New workflow created from Aivory suggestion', 'success')
+    showToast(tAether('toastCreated'), 'success')
   }
 
   // ── Apply-target dialog handlers ────────────────────────
@@ -1523,9 +1521,9 @@ function WorkflowsPageInner() {
     // persists the merge, same as any other manual canvas edit.
     if (canvasInjectRef.current) {
       canvasInjectRef.current(rfNodes, rfEdges)
-      showToast('Added to the current workflow', 'success')
+      showToast(tAether('toastAdded'), 'success')
     } else {
-      showToast('Could not reach the open canvas — try again', 'error')
+      showToast(tAether('toastNoCanvas'), 'error')
     }
   }
 

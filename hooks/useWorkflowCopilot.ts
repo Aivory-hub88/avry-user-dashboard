@@ -12,6 +12,7 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import type { CanvasEditContext } from '@/lib/workflows/canvasCopilot'
 import {
   sendCopilotMessage,
@@ -137,6 +138,8 @@ export interface UseWorkflowCopilotOptions {
 }
 
 export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): UseWorkflowCopilotReturn {
+  const t = useTranslations('aether')
+  const locale = useLocale()
   const getCanvasRef = useRef(options.getCanvasContext)
   useEffect(() => { getCanvasRef.current = options.getCanvasContext }, [options.getCanvasContext])
 
@@ -199,12 +202,13 @@ export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): Use
 
     // Progressive loading hints — shown after 5s and 30s so the user knows
     // Zeroclaw is still working rather than the request being stuck.
-    const hint5  = setTimeout(() => setLoadingHint('Aivory is thinking...'), 5_000)
-    const hint30 = setTimeout(() => setLoadingHint('Almost there — this can take up to 2 minutes'), 30_000)
+    const hint5  = setTimeout(() => setLoadingHint(t('thinking')), 5_000)
+    const hint30 = setTimeout(() => setLoadingHint(t('almost')), 30_000)
 
     try {
       const response: CopilotApiResponse = await sendCopilotMessage({
         prompt: trimmed,
+        locale,
         sessionId,
         currentState: serverState,
         canvas: (() => {
@@ -234,16 +238,15 @@ export function useWorkflowCopilot(options: UseWorkflowCopilotOptions = {}): Use
         await streamAssistantMessage(response.message, setMessages, setIsStreamingReply)
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+      const msg = (err instanceof Error && !(err instanceof TypeError) && err.message) || t('failed')
       setError(msg)
-      setMessages(prev => [...prev, { role: 'assistant', content: `Error: ${msg}` }])
     } finally {
       clearTimeout(hint5)
       clearTimeout(hint30)
       setLoading(false)
       setLoadingHint(null)
     }
-  }, [loading, isStreamingReply, sessionId, serverState])
+  }, [loading, isStreamingReply, sessionId, serverState, locale, t])
 
   const editMessage = useCallback(async (index: number, newText: string) => {
     const trimmed = newText.trim()

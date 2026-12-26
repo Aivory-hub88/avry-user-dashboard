@@ -367,7 +367,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
           <button
             type="button"
             onClick={openCreate}
-            className="w-full py-2.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white/90 text-[13px] font-medium transition-colors duration-150 ease-out active:scale-[0.99]"
+            className="w-full py-2.5 rounded-lg text-[13px] font-medium bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
           >
             {t('scheduleAdd')}
           </button>
@@ -431,10 +431,10 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
                   key={option}
                   type="button"
                   onClick={() => setShape((s) => ({ ...s, cadence: option }))}
-                  className={`px-3.5 py-2 rounded-lg border text-[12.5px] transition-colors duration-150 ease-out active:scale-[0.98] ${
+                  className={`px-3.5 py-2 rounded-lg text-[12.5px] transition-colors duration-150 ease-out active:scale-[0.98] ${
                     shape.cadence === option
-                      ? 'bg-accent/15 border-accent/30 text-[var(--color-accent-text)]'
-                      : 'bg-white/[0.04] border-white/10 text-white/50 hover:text-white/75'
+                      ? 'bg-white/[0.17] text-white'
+                      : 'bg-white/[0.05] text-white/60 hover:bg-white/[0.09] hover:text-white/85'
                   }`}
                 >
                   {t(
@@ -536,7 +536,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="flex-1 py-2.5 rounded-lg bg-accent/20 hover:bg-accent/30 text-[var(--color-accent-text)] text-[13px] font-medium border border-accent/30 transition-colors duration-150 ease-out active:scale-[0.99] disabled:opacity-50 disabled:active:scale-100"
+              className="flex-1 py-2.5 rounded-lg text-[13px] font-medium disabled:opacity-50 bg-[#48484f] hover:bg-[#55555d] text-zinc-100 transition-[background-color,transform] duration-150 active:scale-[0.98]"
             >
               {submitting
                 ? t('scheduleSaving')
