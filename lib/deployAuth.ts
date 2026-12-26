@@ -63,10 +63,25 @@ function handleDeadSession() {
   })
 }
 
-async function tryRefresh(): Promise<string | null> {
-  const session = readSession()
-  const refreshToken = session?.refresh_token
-  if (!refreshToken) return null
+// The refresh token the server last refused. Asking again with it can only
+// fail, and a burst of refused sign-ins can get the visitor's address blocked.
+let refusedToken: string | null = null
+
+let refreshInFlight: Promise<string | null> | null = null
+
+/** One refresh at a time: everything that needs a new token shares it. */
+function tryRefresh(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshOnce().finally(() => {
+      refreshInFlight = null
+    })
+  }
+  return refreshInFlight
+}
+
+async function refreshOnce(): Promise<string | null> {
+  const refreshToken = readSession()?.refresh_token
+  if (!refreshToken || refreshToken === refusedToken) return null
   let res: Response
   try {
     res = await fetch(`${BACKEND_URL}/api/v1/auth/refresh`, {
@@ -80,6 +95,11 @@ async function tryRefresh(): Promise<string | null> {
     // never treat this as "log the user out".
     return null
   }
+  if (res.status !== 401 && res.status !== 400 && !res.ok) {
+    // A 5xx or a rate limit is the server's trouble, not a verdict on the
+    // session: keep it and let a later request try again.
+    return null
+  }
   if (!res.ok) {
     // The server actually looked at this refresh token and rejected it —
     // expired past its 7-day window, the session row is gone, or it was
@@ -87,11 +107,15 @@ async function tryRefresh(): Promise<string | null> {
     // the same token later cannot succeed, so this is the one place that
     // gets to declare the session genuinely dead rather than leaving every
     // caller to silently retry it forever.
+    refusedToken = refreshToken
     handleDeadSession()
     return null
   }
   const tokens = await res.json()
   if (!tokens?.access_token) return null
+  // Signed out, or signed in again, while we were asking: leave that alone.
+  const session = readSession()
+  if (session?.refresh_token !== refreshToken) return null
   session.access_token = tokens.access_token
   if (tokens.refresh_token) session.refresh_token = tokens.refresh_token
   localStorage.setItem(SESSION_KEY, JSON.stringify(session))
@@ -115,8 +139,6 @@ function tokenExpiresInMs(token: string | null): number | null {
   }
 }
 
-let keepAliveInFlight: Promise<string | null> | null = null
-
 /**
  * Silent, proactive refresh: exchange the refresh token while the access token
  * is still valid (or already expired) so nothing downstream ever sees a stale
@@ -131,12 +153,7 @@ export function keepSessionFresh(minRemainingMs = 30 * 60_000): Promise<string |
   if (!session?.refresh_token) return Promise.resolve(null)
   const remaining = tokenExpiresInMs(currentToken())
   if (remaining !== null && remaining > minRemainingMs) return Promise.resolve(null)
-  if (!keepAliveInFlight) {
-    keepAliveInFlight = tryRefresh().finally(() => {
-      keepAliveInFlight = null
-    })
-  }
-  return keepAliveInFlight
+  return tryRefresh()
 }
 
 const inFlightGets = new Map<string, Promise<Response>>()
@@ -187,7 +204,9 @@ async function authedFetchOnce(
       handleDeadSession()
       return res
     }
-    const fresh = await tryRefresh()
+    // Another request may have renewed the token while this one was out.
+    const latest = currentToken()
+    const fresh = latest && latest !== token ? latest : await tryRefresh()
     if (fresh) res = await doFetch(fresh)
   }
   return res
