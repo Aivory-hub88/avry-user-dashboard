@@ -22,6 +22,8 @@
  * report.
  */
 
+import { hoursLabel, readWeeklyHours, splitHourEntries } from '@/lib/weeklyHours'
+
 export interface QuantifiedPainPoint {
   /** The pain-point text as typed (or split out of a numbered/comma list). */
   label: string
@@ -53,30 +55,6 @@ export function splitPainPoints(text: string | string[] | null | undefined): str
   return parts.map((s) => s.trim()).filter(Boolean)
 }
 
-/**
- * Split `painPointHours` free text into per-item segments. The intake
- * question has no fixed format (just a placeholder example using ";"), so
- * segmentation tries, in order: numbered list, then ";"/newline (the natural
- * separator for "label ~N hrs/week" entries), then comma (same fallback as
- * `topPainPoints`).
- */
-function splitHoursSegments(text: string): string[] {
-  const t = text.trim()
-  if (!t) return []
-  if (/\d+\.\s+/.test(t)) return t.split(/\d+\.\s+/).map((s) => s.trim()).filter(Boolean)
-  if (/[;\n]/.test(t)) return t.split(/[;\n]+/).map((s) => s.trim()).filter(Boolean)
-  return t.split(/,\s*/).map((s) => s.trim()).filter(Boolean)
-}
-
-// Recognizes both English ("10 hrs"/"10 hours") and Indonesian ("10 jam"/
-// "10j") hour units, and both decimal separators ("10.5"/"10,5"). Missing
-// the Indonesian unit meant every Bahasa Indonesia painPointHours answer
-// (e.g. "onboarding ~10j, pelaporan ~6j") silently failed to parse at all —
-// parsedHours.length stayed 0, so real per-item estimates always fell
-// through to the equal-weight fallback below, producing the exact same
-// hours/cost figure for every distinct pain point.
-const HOURS_RE = /([\d]+(?:[.,]\d+)?)\s*(?:hrs?|hours?|jam|j)\b/i
-
 interface ParsedHoursEntry {
   label: string
   hoursPerWeek: number
@@ -84,17 +62,10 @@ interface ParsedHoursEntry {
 
 /** Best-effort extraction of {label, hoursPerWeek} pairs from `painPointHours` free text. */
 function parsePainPointHoursText(text: string | null | undefined): ParsedHoursEntry[] {
-  const segments = splitHoursSegments(normalizeText(text))
-  const results: ParsedHoursEntry[] = []
-  for (const seg of segments) {
-    const m = seg.match(HOURS_RE)
-    if (!m || m.index == null) continue
-    const hours = parseFloat(m[1].replace(',', '.'))
-    if (!isFinite(hours) || hours <= 0) continue
-    const label = seg.slice(0, m.index).trim().replace(/[-:~]+$/, '').trim()
-    results.push({ label: label || seg.trim(), hoursPerWeek: hours })
-  }
-  return results
+  return splitHourEntries(normalizeText(text)).flatMap((entry) => {
+    const hoursPerWeek = readWeeklyHours(entry)
+    return hoursPerWeek === null ? [] : [{ label: hoursLabel(entry) || entry, hoursPerWeek }]
+  })
 }
 
 const STOPWORDS = new Set(['the', 'and', 'or', 'of', 'to', 'in', 'on', 'for', 'with', 'a', 'an'])
@@ -235,7 +206,7 @@ export function quantifyPainPoints(params: {
 /** "~10 hrs/week" or "~10 hrs/week (estimated allocation)"; null when hours are unknown. */
 export function formatPainPointHours(item: QuantifiedPainPoint, locale: 'en' | 'id' = 'en'): string | null {
   if (item.hoursPerWeek == null) return null
-  const hrsRaw = Number.isInteger(item.hoursPerWeek) ? String(item.hoursPerWeek) : item.hoursPerWeek.toFixed(1)
+  const hrsRaw = String(Math.max(0.1, Math.round(item.hoursPerWeek * 10) / 10))
   const hrs = locale === 'id' ? hrsRaw.replace('.', ',') : hrsRaw
   if (locale === 'id') {
     return item.isEstimated ? `~${hrs} jam/minggu (alokasi estimasi)` : `~${hrs} jam/minggu`

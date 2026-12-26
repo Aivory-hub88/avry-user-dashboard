@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { readWeeklyHours } from './processMatching'
+import { quantifyPainPoints } from './bottleneckQuantification'
+import { readWeeklyHours, splitHourEntries } from './weeklyHours'
 
 it.each([
   ['~10 jam', 10], ['7,5 hrs/week', 7.5], ['20 jam/bulan', 240 / 52], ['26 hours per month', 6], ['2 jam sehari', 10], ['2 jam per hari', 10],
@@ -13,6 +14,23 @@ it.each([
   // per head, or already the team's
   ['3 orang masing-masing 4 jam', 12], ['4 jam x 3 orang, per orang', 12], ['3 orang x 4 jam', 12], ['2 people, 5 hours each', 10], ['3 orang total 12 jam', 12], ['3 orang 12 jam', 12], ['2 hours each day', 10],
   ['dua orang masing-masing 1 jam per hari', 10],
+  // the period must belong to the amount
+  ['Monthly report 8 hours', 8], ['daily reports 5 hrs/week', 5], ['2 hours daily', 10], ['rekap tiap hari 1 jam', 5], ['laporan per bulan: 13 jam', 3],
+  ['Invoice 2025 - 10 hrs', 10], ['1 jam 30 menit', 1.5], ['dua setengah jam', 2.5], ['one and a half hours a day', 7.5],
 ])('%s', (s, h) => expect(readWeeklyHours(s)).toBeCloseTo(h as number, 5))
 
 it.each(['', 'setiap jam 5 sore', 'lama banget', 'jamu 5 botol', '0 jam', 'jadwal jamaah 3'])('no amount in "%s"', (s) => expect(readWeeklyHours(s)).toBeNull())
+
+it('keeps one entry together', () => {
+  expect(splitHourEntries('timesheets: 3 people, 4 hours each, quotes 5 hours')).toEqual(['timesheets: 3 people, 4 hours each', 'quotes 5 hours'])
+  expect(splitHourEntries('calls 2 hours, 3 times a week; invoices 7,5 hrs')).toEqual(['calls 2 hours, 3 times a week', 'invoices 7,5 hrs'])
+  expect(splitHourEntries('1. stok 3 jam 2. laporan 4 jam')).toEqual(['stok 3 jam', 'laporan 4 jam'])
+})
+
+it('the report shows weekly hours and cost from the same reader', () => {
+  const q = (topPainPoints: string, painPointHours: string) =>
+    quantifyPainPoints({ topPainPoints, painPointHours, hoursReclaimedPerYear: 520, assumedHourlyRateLocal: 100 }).map((p) => [p.hoursPerWeek, p.annualCostLocal])
+  expect(q('Rekap stok\nPenagihan telat', 'rekap 2 jam per hari; penagihan 7,5 jam')).toEqual([[10, 52000], [7.5, 39000]])
+  expect(q('Stock counts\nLate invoices', '3 hours for invoices, 26 hours a month on stock')).toEqual([[6, 31200], [3, 15600]])
+  expect(q('Rekap stok\nPenagihan telat', '10 jam rekap, 5 jam penagihan')).toEqual([[10, 52000], [5, 26000]])
+})
