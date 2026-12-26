@@ -166,7 +166,7 @@ export default function RecordPage({ type, id }: { type: SubjectType; id: string
           <div className="mx-auto mt-16 max-w-[420px] rounded-2xl border border-line px-6 py-10 text-center">
             <div className="text-[15px] text-white/85">This {SUBJECT_LABEL[type].toLowerCase()} no longer exists</div>
             <div className="mt-2 text-[13px] text-white/45">It may have been deleted by you or one of your agents. Archived records are under CRM, Archived.</div>
-            <Link href={crmHref(LIST_TAB[type])} className="mt-5 inline-block rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black">
+            <Link href={crmHref(LIST_TAB[type])} className="mt-5 inline-block rounded-full bg-[#48484f] px-4 py-2 text-[12px] font-medium text-white">
               Back to {LIST_LABEL[type].toLowerCase()}
             </Link>
           </div>
@@ -179,7 +179,7 @@ export default function RecordPage({ type, id }: { type: SubjectType; id: string
             {rec.r.archived_at && (
               <div className="mx-8 mt-4 flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-3 text-[13px] text-white/75">
                 <Archive size={14} /> This {SUBJECT_LABEL[type].toLowerCase()} is archived, so it is hidden from the lists.
-                <button onClick={() => void setArchived(false)} className="ml-auto rounded-full bg-white px-3 py-1 text-[12px] font-medium text-black">
+                <button onClick={() => void setArchived(false)} className="ml-auto rounded-full bg-[#48484f] px-3 py-1 text-[12px] font-medium text-white">
                   Restore
                 </button>
               </div>

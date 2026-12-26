@@ -614,7 +614,7 @@ function CopilotPanelExpanded({
             </span>
           </div>
           <button
-            className="text-[13px] font-semibold px-4 py-1.5 rounded-lg bg-[#f2f2f3] text-[#1a1a1d] cursor-pointer hover:bg-white transition-colors duration-150"
+            className="text-[13px] font-semibold px-4 py-1.5 rounded-lg bg-[#48484f] text-white cursor-pointer hover:bg-[#55555d] transition-colors duration-150"
             onClick={() => onApplyWorkflow(workflow)}
           >
             {canvasTarget ? (isDeployed ? 'Update & save' : 'Update canvas') : 'Apply to canvas'}
@@ -832,7 +832,7 @@ function MessageRow({
             </button>
             <button
               type="button"
-              className="text-[11px] font-semibold px-3 py-1 rounded-lg bg-[#f2f2f3] text-[#1a1a1d] hover:bg-white transition-colors disabled:opacity-45"
+              className="text-[11px] font-semibold px-3 py-1 rounded-lg bg-[#48484f] text-white hover:bg-[#55555d] transition-colors disabled:opacity-45"
               onClick={submitEdit}
               disabled={!draft.trim() || busy}
             >

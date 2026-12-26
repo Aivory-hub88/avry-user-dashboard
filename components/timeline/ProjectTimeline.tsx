@@ -258,7 +258,7 @@ export default function ProjectTimeline({ roomId }: { roomId?: string }) {
       )}
 
       {notice && (
-        <div className="notification-card-in pointer-events-none absolute bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black shadow-lg" role="status">
+        <div className="notification-card-in pointer-events-none absolute bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#48484f] px-4 py-2 text-[12px] font-medium text-white shadow-lg" role="status">
           {notice}
         </div>
       )}
@@ -325,7 +325,7 @@ function ItemPopover({ pop, selfId, roomTitle, crossRoom, onClose }: { pop: Popo
         {href && (
           <Link
             href={href}
-            className="mt-4 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-black transition-transform duration-150 ease-out hover:bg-white/90 active:scale-[0.97]"
+            className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#48484f] px-3 py-1.5 text-[12px] font-medium text-white transition-transform duration-150 ease-out hover:bg-[#55555d] active:scale-[0.97]"
           >
             {item.kind === "request" ? "Open request" : item.kind === "note" ? "Open note" : item.kind === "task" ? "Open in Tasks" : "Open room"}
             <ChevronRight className="h-3.5 w-3.5" />

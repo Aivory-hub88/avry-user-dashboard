@@ -111,7 +111,7 @@ function StartCard({
     <div className={`flex flex-col gap-3.5 rounded-[20px] border p-6 ${highlight ? "border-white/20 bg-white/[0.06]" : "border-line bg-white/[0.025]"}`}>
       <div className="flex items-center justify-between">
         <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${highlight ? "bg-sky-400/15" : "bg-white/[0.06]"}`}>{icon}</span>
-        {highlight && <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-black">Recommended</span>}
+        {highlight && <span className="rounded-full bg-white/[0.12] px-2.5 py-0.5 text-[11px] font-medium text-white/85">Recommended</span>}
       </div>
       <div className="text-[16px] font-medium text-white">{title}</div>
       <div className="flex-1 text-[13px] leading-relaxed text-white/60">{body}</div>
@@ -120,7 +120,7 @@ function StartCard({
         onClick={onClick}
         disabled={disabled}
         className={`min-h-[40px] self-start rounded-full px-[18px] text-[13px] font-medium transition-transform duration-150 active:scale-[0.97] disabled:opacity-50 ${
-          highlight ? "bg-white text-black hover:bg-white/90" : "bg-white/[0.08] text-white/90 hover:bg-white/[0.12]"
+          highlight ? "bg-[#48484f] text-white hover:bg-[#55555d]" : "bg-white/[0.08] text-white/90 hover:bg-white/[0.12]"
         }`}
       >
         {action}

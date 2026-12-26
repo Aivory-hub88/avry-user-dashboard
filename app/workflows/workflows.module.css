@@ -2360,30 +2360,19 @@
 .saveModal, .aiModal { border-radius: 28px !important; }
 .saveModalCancel, .aiModalCancel, .saveChangesBtn {
   height: 36px; padding: 0 20px; border-radius: 999px;
-  background: var(--g-fill); border: 1px solid var(--g-border);
-  box-shadow: var(--g-edge); color: rgba(255,255,255,0.88); font-weight: 600;
+  background: #2f2f34; border: 0;
+  box-shadow: none; color: rgba(255,255,255,0.88); font-weight: 600;
 }
-.saveModalCancel:hover, .aiModalCancel:hover, .saveChangesBtn:hover { background: var(--g-fill-hover); color: #fff; }
+.saveModalCancel:hover, .aiModalCancel:hover, .saveChangesBtn:hover { background: #3a3a40; color: #fff; }
 .saveModalConfirm, .aiModalSubmit {
   height: 36px; padding: 0 24px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
-  border: 1px solid rgba(255,255,255,0.7); color: #0b0b0d; font-weight: 700;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 8px 22px -8px rgba(156,199,214,0.55);
+  background: #48484f; border: 0; color: #f4f4f5; font-weight: 600; box-shadow: none;
 }
-.saveModalConfirm:hover, .aiModalSubmit:hover:not(:disabled) { background: linear-gradient(180deg, #fff, rgba(232,243,248,0.9)); }
+.saveModalConfirm:hover, .aiModalSubmit:hover:not(:disabled) { background: #55555d; }
 .saveModalCancel:active, .aiModalCancel:active, .saveChangesBtn:active,
-.saveModalConfirm:active, .aiModalSubmit:active:not(:disabled) { transform: scale(0.96); }
+.saveModalConfirm:active, .aiModalSubmit:active:not(:disabled) { transform: scale(0.97); }
 
 /* Onboarding CTA + empty state */
-.onboardingWorkflowBuilderBtn {
-  height: 44px; padding: 0 30px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
-  border: 1px solid rgba(255,255,255,0.7); color: #0b0b0d; font-weight: 700;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 10px 26px -8px rgba(156,199,214,0.6);
-  transition: transform 0.28s var(--g-ease), box-shadow 0.28s var(--g-ease);
-}
-.onboardingWorkflowBuilderBtn:hover { background: linear-gradient(180deg, #fff, rgba(232,243,248,0.9)); transform: translateY(-1px); }
-.onboardingWorkflowBuilderBtn:active { transform: scale(0.96); }
 .onboardingCTA {
   border-radius: 999px;
   background: var(--g-fill);
@@ -2468,28 +2457,23 @@
   align-items: center;
   letter-spacing: 0;
 }
-/* Primary = lit glass, secondary = clear glass */
-.onboardingActions .onboardingCTA {
-  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(226,238,243,0.82));
-  border: 1px solid rgba(255,255,255,0.75);
-  color: #0b0b0d;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.08), 0 12px 30px -10px rgba(156,199,214,0.7), 0 1px 2px rgba(0,0,0,0.3);
-  backdrop-filter: none;
-}
-.onboardingActions .onboardingCTA:hover { background: linear-gradient(180deg, #fff, rgba(236,245,249,0.92)); transform: translateY(-1px); }
-.onboardingActions .onboardingCTA:active { transform: scale(0.96); }
-.onboardingActions .onboardingCTA img { filter: invert(1) brightness(0.1); }
+/* One flat tone each, no outline */
+.onboardingActions .onboardingCTA,
 .onboardingActions .onboardingWorkflowBuilderBtn {
-  background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
-  border: 1px solid rgba(255,255,255,0.2);
-  color: rgba(255,255,255,0.92);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.18), 0 8px 22px -10px rgba(0,0,0,0.6);
+  border: 0;
+  color: #f4f4f5;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.onboardingActions .onboardingWorkflowBuilderBtn:hover {
-  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.09));
-  border-color: rgba(255,255,255,0.32);
-  color: #fff;
+.onboardingActions .onboardingCTA { background: #48484f; }
+.onboardingActions .onboardingWorkflowBuilderBtn { background: #2f2f34; }
+@media (hover: hover) and (pointer: fine) {
+  .onboardingActions .onboardingCTA:hover { background: #55555d; transform: none; }
+  .onboardingActions .onboardingWorkflowBuilderBtn:hover { background: #3a3a40; transform: none; }
 }
+.onboardingActions .onboardingCTA:active,
+.onboardingActions .onboardingWorkflowBuilderBtn:active { transform: scale(0.97); }
 .onboardingHotkey { font-size: 12.5px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .onboardingHotkey kbd {
   min-width: 24px; padding: 3px 7px; text-align: center;
@@ -2499,20 +2483,17 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 0 rgba(0,0,0,0.35);
 }
 .onboardingSecondary {
-  margin-top: 26px; padding: 8px 8px 8px 16px; font-size: 13px; color: rgba(255,255,255,0.55);
-  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  margin-top: 26px; padding: 6px 6px 6px 16px; font-size: 13px; color: rgba(255,255,255,0.55);
+  display: inline-flex; align-items: center; gap: 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.05);
 }
 .onboardingSecondaryLink {
-  padding: 5px 12px; border-radius: 999px; text-decoration: none; font-size: 13px; font-weight: 600;
-  color: #fff; background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.07));
-  border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
-  transition: background 0.25s var(--g-ease, ease), transform 0.25s var(--g-ease, ease);
+  padding: 6px 14px; border: 0; border-radius: 999px; text-decoration: none; font-size: 13px; font-weight: 600;
+  color: #f4f4f5; background: #48484f;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.onboardingSecondaryLink:hover { background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.12)); }
-.onboardingSecondaryLink:active { transform: scale(0.95); }
+.onboardingSecondaryLink:hover { background: #55555d; color: #f4f4f5; }
+.onboardingSecondaryLink:active { transform: scale(0.97); }
 @media (max-width: 640px) {
   .onboardingContent { padding: 40px 22px; border-radius: 28px; }
   .onboardingTitle { font-size: 27px; }
