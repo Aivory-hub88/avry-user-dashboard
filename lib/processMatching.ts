@@ -95,18 +95,41 @@ function clauseMatches(item: string): { processId: ProcessId; score: number; quo
   return [...found].map(([processId, v]) => ({ processId, ...v })).sort((a, b) => b.score - a.score)
 }
 
-const HOURS = /(\d+(?:[.,]\d+)?)\s*(?:hrs?|hours?|jam|j)\b\s*(?:(?:\/|per\s+|se|a\s+)\s*(hari|day|bulan|month|minggu|week))?/i
+const NUMBER_WORDS: Record<string, number> = {
+  setengah: 0.5, half: 0.5, satu: 1, one: 1, an: 1, dua: 2, two: 2, tiga: 3, three: 3, empat: 4, four: 4, lima: 5, five: 5,
+  enam: 6, six: 6, tujuh: 7, seven: 7, delapan: 8, eight: 8, sembilan: 9, nine: 9, sepuluh: 10, ten: 10,
+}
+const NUM = `(?:\\d+(?:[.,]\\d+)?|\\b(?:${Object.keys(NUMBER_WORDS).join('|')})\\b)`
+const toNumber = (s: string): number => NUMBER_WORDS[s] ?? parseFloat(s.replace(',', '.'))
 
-/** "~10 jam", "7,5 hrs/week", "20 jam/bulan" → hours per week. Null when there is no usable number. */
+// One amount of time: "10 jam", "5-10 hrs", "sejam", "90 menit".
+const AMOUNT = new RegExp(`(?:(${NUM})\\s*(?:-|\u2013|to|sampai|hingga|s/d|sd)\\s*)?(${NUM}|\\bse(?=jam\\b))(?:\\s+an)?\\s*(hours?|hrs?|h|jam|j|minutes?|mins?|menit)\\b`, 'i')
+const PERIOD = /(?:\/|\bper\s*|\bse|\ba\s+|\btiap\s+|\bsetiap\s+|\beach\s+|\bevery\s+)\s*(hari|day|bulan|month|minggu|pekan|week)\b|\b(daily|monthly)\b/i
+const TIMES = new RegExp(`(${NUM})\\s*(?:x|kali|times)\\s*(?:/|per\\s*|se|a\\s+|each\\s+|every\\s+)\\s*(hari|day|bulan|month|minggu|pekan|week)\\b`, 'i')
+const PEOPLE = new RegExp(`(${NUM})\\s*(?:orang|people|persons?|staff|staf|karyawan|admins?|employees)\\b`, 'i')
+// Only words that say the amount is per head. Without them the amount is the team's, as the question asks.
+const PER_HEAD = /masing|\beach\b(?!\s+(?:day|week|month))|(?:\/|\bper\s*|\ba\s+)(?:orang|person|head)|\bapiece\b|(?:orang|people|persons?|staff|staf|karyawan|admins?|employees)\s*(?:x|\u00d7|\*|@)/i
+
+const perWeek = (unit: string): number => (/hari|day|daily/i.test(unit) ? 5 : /bulan|month/i.test(unit) ? 12 / 52 : 1)
+
+/**
+ * "~10 jam", "5-10 hrs/week", "20 jam/bulan", "3x seminggu 2 jam", "3 orang masing-masing 4 jam" -> hours per week for
+ * the whole team. A range counts as its middle, like the other bands in the report. Null when no amount can be read.
+ */
 export function readWeeklyHours(s: string): number | null {
-  const m = s.match(HOURS)
+  const t = s.toLowerCase()
+  const m = t.match(AMOUNT)
   if (!m) return null
-  const n = parseFloat(m[1].replace(',', '.'))
-  if (!isFinite(n) || n <= 0) return null
-  const unit = (m[2] ?? 'week').toLowerCase()
-  if (unit === 'hari' || unit === 'day') return n * 5
-  if (unit === 'bulan' || unit === 'month') return (n * 12) / 52
-  return n
+  const high = m[2] === 'se' ? 1 : toNumber(m[2])
+  let n = m[1] ? (toNumber(m[1]) + high) / 2 : high
+  if (m[3].startsWith('m')) n /= 60
+  const times = t.match(TIMES)
+  const period = t.replace(TIMES, ' ').match(PERIOD)
+  if (times) n *= toNumber(times[1]) * perWeek(times[2])
+  else if (period) n *= perWeek(period[1] ?? period[2])
+  const people = PER_HEAD.test(t) ? t.match(PEOPLE) : null
+  if (people) n *= toNumber(people[1])
+  return isFinite(n) && n > 0 ? n : null
 }
 
 const NOISE = new Set(['the', 'and', 'for', 'with', 'yang', 'dan', 'untuk', 'dari', 'per', 'jam', 'hrs', 'hours', 'week', 'minggu', 'satu'])
@@ -124,7 +147,7 @@ function assignHours(answer: unknown, found: DetectedProcess[]): void {
     .map((s) => s.trim())
     .filter((s) => readWeeklyHours(s) !== null)
   const pairs = entries.flatMap((entry, e) => {
-    const label = entry.replace(HOURS, ' ')
+    const label = [TIMES, AMOUNT, PERIOD].reduce((l, re) => l.replace(re, ' '), entry)
     const bySignal = new Map(clauseMatches(label).map((m) => [m.processId, m.score]))
     return found.map((p, i) => ({
       e,
