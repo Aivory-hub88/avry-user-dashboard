@@ -677,10 +677,10 @@ function BlueprintInsightsSection({
                 <span className={styles.deployMetaLabel}>{t("phaseLabel")}</span>
                 <span className={styles.deployMetaValue}>{deploymentPlan.phase}</span>
               </div>
-              <div className={styles.deployMetaItem}>
+              {!!deploymentPlan.estimated_roi_months && <div className={styles.deployMetaItem}>
                 <span className={styles.deployMetaLabel}>{t("estimatedRoiLabel")}</span>
                 <span className={`${styles.deployMetaValue} ${styles.accentStrong}`}>{t("monthsCount", { count: deploymentPlan.estimated_roi_months })}</span>
-              </div>
+              </div>}
             </div>
             <p className={styles.insightParagraph}>{deploymentPlan.estimated_impact}</p>
             {deploymentPlan.waves && deploymentPlan.waves.length > 0 && (
@@ -1003,7 +1003,7 @@ export default function BlueprintPage() {
     setDownloadLoading(true)
     try {
       // Loaded on click — keeps the inline PDF cover assets out of the page bundle.
-      const { exportBlueprintPDF } = await import('@/lib/blueprintExport')
+      const { exportBlueprintPDF } = await import('@/lib/blueprintPdf')
       await exportBlueprintPDF(blueprint, currentVersionLabel ?? 'Draft', locale)
       showToast(t("downloadSuccess"))
     } catch (e) {
@@ -1285,7 +1285,7 @@ export default function BlueprintPage() {
           version={currentVersionLabel || blueprint.version || '1'}
           status={blueprint.status || 'draft'}
           maturityLevel={diagnostic_summary?.maturity_level || 'Emerging'}
-          estimatedROI={blueprint.deployment_plan?.estimated_roi_months || 6}
+          estimatedROI={blueprint.deployment_plan?.estimated_roi_months ?? null}
           showSampleBanner={false}
           versions={versions.map(v => ({
             version: v.version,

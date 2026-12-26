@@ -59,6 +59,14 @@ describe('report pages show the client\'s own content', () => {
     expect(container.textContent).not.toContain(en.blueprint.workflowModulesTitle)
     expect(container.textContent).not.toContain(en.blueprint.keyMetricsTargets)
   })
+  it('blueprint: an unknown payback is left out, not shown as 6 months', async () => {
+    server.blueprint = bp({ deployment_plan: { ...bp().deployment_plan, estimated_roi_months: null } })
+    const Page = (await import('./blueprint/page')).default
+    const { container } = wrap(<Page />)
+    await waitFor(() => expect(container.textContent).toContain('Wave A'))
+    expect(container.textContent).not.toContain(en.blueprint.estimatedRoiLabel)
+    expect(container.textContent).not.toMatch(/6 months/)
+  })
   it('roadmap: shows its own phase description and figures, not field names', async () => {
     const saved = rm()
     saved.phases[0].kpis[0].target = 'calculations.hoursReclaimedPerYear (jam per tahun)'

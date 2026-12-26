@@ -1,31 +1,15 @@
 /**
- * Shared PDF parts: embedded Manrope, covers, page primitives and the Aivory
- * marks. Used by the Blueprint and Roadmap exports and by the Deep Diagnostic
- * report (lib/diagnosticReportPdf.ts).
+ * Fonts, covers, page size and the Aether mark for the PDF reports. The layout
+ * of the pages between the covers is in lib/pdfReport.ts.
  * Falls back to Helvetica when a font cannot be embedded.
  */
 
 import jsPDF from 'jspdf'
 import { asset } from '@/lib/asset'
-import { COVER_FRONT_BG, COVER_BACK_BG, SIGNATURE_WHITE, COVER_WORDMARK_TRIM, COVER_WORDMARK_TRIM_SIZE, COVER_BACK_LOCKUP, COVER_BACK_LOCKUP_SIZE, COVER_STRIP_RIGHTS, COVER_STRIP_RIGHTS_SIZE, COVER_STRIP_LABS, COVER_STRIP_LABS_SIZE, AETHER_WHITE, AETHER_DARK, AETHER_SIZE } from '@/lib/pdfAssets'
+import { COVER_FRONT_BG, COVER_BACK_BG, COVER_WORDMARK_TRIM, COVER_WORDMARK_TRIM_SIZE, COVER_BACK_LOCKUP, COVER_BACK_LOCKUP_SIZE, COVER_STRIP_RIGHTS, COVER_STRIP_RIGHTS_SIZE, COVER_STRIP_LABS, COVER_STRIP_LABS_SIZE, AETHER_WHITE, AETHER_DARK, AETHER_SIZE } from '@/lib/pdfAssets'
 
 // ── Inner-page palette ─────────────────────────────────────────────────────────
 export const INK       = '#0a1a0f'   // primary text, display values
-export const ACCENT    = '#3a7a3a'   // section labels, bars, badges, ring arc
-// NOTE: greys below are tuned to clear WCAG AA (>=4.5:1) against #ffffff.
-// The previous values (#888/#bbb/#aaa/#999/#ccc) fell as low as ~1.3:1 and
-// were effectively unreadable in print/PDF — this was a real defect, not a
-// stylistic choice, so it's fixed here rather than left as-is.
-export const MUTED     = '#5c5c5c'   // body text, descriptions (~7.0:1)
-export const LABEL     = '#6e6e6e'   // unit text (~5.1:1)
-export const TRACK     = '#e8e8e4'   // bar tracks, grid borders, cell dividers
-export const RULE      = '#e0e0d8'   // section-label rule, card borders
-export const FOOTER_C  = '#767676'   // footer text (~4.5:1, deliberately the dimmest passing grey)
-export const SEC_LBL   = '#6a9a6a'   // diagnostic context values
-export const CONTENT_C = '#666666'
-
-// Cover palette (unchanged — dark bg images)
-const COVER_BG  = '#1e3327'
 
 // ── Layout ─────────────────────────────────────────────────────────────────────
 export const PAGE_W = 210
@@ -34,39 +18,15 @@ export const ML = 18
 export const MR = 18
 export const CW = PAGE_W - ML - MR
 
-// TYPE SCALE (pt) — font sizes already in use in this file, named by role:
-//   TS.micro    = 6      unit text, badge micro-labels, footnote disclaimers
-//   TS.caption  = 6.4    metric captions, "vs median" notes, footer stat labels
-//   TS.label    = 7      section labels (sectionLabel), status labels
-//   TS.small    = 7.5    step numbers ("01"), small headings, SCORE DRIVERS heading
-//   TS.body     = 8.5    paragraph/list body copy (dimBar names, risk text, next-step bodies)
-//   TS.value    = 10     narrative body copy, title-weight small headings
-//   TS.subhead  = 11.5   card/opportunity/improvement titles (C1: bumped from
-//                        10.5 so a bold subhead sits a clear SIZE step — not
-//                        just a weight step — above the 10pt normal body it
-//                        captions; the old 10.5-vs-10 gap read as "same size,
-//                        slightly bolder", i.e. the muddy hierarchy C1 fixes)
-//   TS.metric   = 11.5   metric-grid values
-//   TS.display  = 19     supporting tile figures (financial metric tiles)
-//   TS.hero     = 30     the ONE dominant metric per section (C2) — ~3× the
-//                        supporting figures around it (score ring uses ~30pt
-//                        Doto to the dimension numbers' 10pt; the Financial
-//                        Case hero mirrors that ratio)
-// Not every call site has been migrated to reference TS — see the file-level
-// design-QA notes — but new/edited sections should pick a rung from this
-// scale rather than adding another one-off size.
-export const TS = { micro: 6, caption: 6.4, label: 7, small: 7.5, body: 8.5, value: 10, title: 10.5, subhead: 11.5, metric: 11.5, sectionHeadline: 13, display: 19, hero: 30 } as const
-
 // ── Font helpers ───────────────────────────────────────────────────────────────
-// Manrope / Doto are embedded from public/fonts by loadManrope() below;
+// Manrope is embedded from public/fonts by loadManrope() below;
 // helvetica is the fallback when that fails. Never call setFont with a literal
-// family or with 'italic' on Manrope — use F()/FB()/FD() and IT().
+// family or with 'italic' on Manrope — use F()/FB().
 let FONT_LOADED = false
-let DOTO_LOADED = false
 export const F  = () => FONT_LOADED ? 'Manrope' : 'helvetica'
 export const FB = () => FONT_LOADED ? 'Manrope' : 'helvetica'
 
-/** Geist Mono, for the small labels of the Deep Diagnostic report. Loaded on demand; falls back to Manrope. */
+/** Geist Mono, for the small labels of the reports. Loaded on demand; falls back to Manrope. */
 let MONO_LOADED = false
 /** These files hold Latin only and are about 37 KB each. */
 const GEIST_MONO_MIN_BYTES = 36000
@@ -112,28 +72,8 @@ export function setC(pdf: jsPDF, hex: string, t: 'fill' | 'text' | 'draw' = 'fil
 
 type Locale = 'en' | 'id'
 
-/** Letter-spaced text — simulates CSS letter-spacing (spacing in mm). */
-export function spacedText(
-  pdf: jsPDF, text: string, x: number, y: number, spacing: number,
-  opts?: { align?: 'left' | 'center' | 'right' },
-): number {
-  let totalW = 0
-  for (const ch of text) totalW += pdf.getTextWidth(ch)
-  totalW += Math.max(0, text.length - 1) * spacing
-
-  let sx = x
-  if (opts?.align === 'center') sx = x - totalW / 2
-  else if (opts?.align === 'right') sx = x - totalW
-
-  for (const ch of text) {
-    pdf.text(ch, sx, y)
-    sx += pdf.getTextWidth(ch) + spacing
-  }
-  return totalW
-}
-
-// ── Font loader — embeds the real Manrope + Doto TTFs (public/fonts) into the
-// jsPDF document so rendered text is actually Manrope/Doto, not Helvetica.
+// ── Font loader — embeds the real Manrope TTFs (public/fonts) into the
+// jsPDF document so rendered text is actually Manrope, not Helvetica.
 // Falls back to Helvetica (FONT_LOADED stays false) if any fetch fails —
 // asset() is required here because these are plain fetch() calls, which,
 // unlike next/image or next/link, do NOT get the Next.js basePath ("/dashboard")
@@ -221,18 +161,6 @@ export async function loadManrope(pdf: jsPDF): Promise<void> {
   } catch {
     FONT_LOADED = false
   }
-
-  try {
-    const doto = await fetchAsBase64(asset(`/fonts/Doto-Regular.ttf?v=${FONT_ASSET_VERSION}`))
-    if (doto) {
-      pdf.addFileToVFS('Doto-Regular.ttf', doto)
-      pdf.addFont('Doto-Regular.ttf', 'Doto', 'normal')
-      DOTO_LOADED = true
-      disableFontSubsetting(pdf, 'Doto', ['normal'])
-    }
-  } catch {
-    DOTO_LOADED = false
-  }
 }
 
 /** Embeds Akkurat Light/Regular (public/fonts) for the front cover. Same
@@ -280,121 +208,6 @@ export function drawPoweredByAether(pdf: jsPDF, x: number, y: number, tone: 'whi
   const w = 30
   const h = w * (AETHER_SIZE[1] / AETHER_SIZE[0])
   pdf.addImage(tone === 'white' ? AETHER_WHITE : AETHER_DARK, 'PNG', x + lw, y - h + 0.6, w, h, undefined, 'FAST')
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-//  PAGE PRIMITIVES — inner pages
-// ══════════════════════════════════════════════════════════════════════════════
-
-/** White background fill for every inner page. */
-// Soft warm-white radial gradient shared with the free-diagnostic card
-// (radial-gradient(120% 90% at 28% 0%, #fff, #fbfaf7 45%, #f2f0ea)). Rendered
-// once to a canvas and cached, so every inner page carries the same subtle
-// paper texture instead of flat white. Falls back to flat white if the canvas
-// is unavailable (SSR / no DOM) — the page still prints.
-let _contentBgCache: string | null = null
-function getContentBg(): string | null {
-  if (_contentBgCache) return _contentBgCache
-  try {
-    if (typeof document === 'undefined') return null
-    const canvas = document.createElement('canvas')
-    const scale = 3
-    canvas.width = PAGE_W * scale
-    canvas.height = PAGE_H * scale
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return null
-    const cx = canvas.width * 0.28
-    const r = Math.max(canvas.width, canvas.height) * 1.05
-    const grad = ctx.createRadialGradient(cx, 0, 0, cx, 0, r)
-    grad.addColorStop(0, '#ffffff')
-    grad.addColorStop(0.45, '#fbfaf7')
-    grad.addColorStop(1, '#f2f0ea')
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    _contentBgCache = canvas.toDataURL('image/png')
-    return _contentBgCache
-  } catch {
-    return null
-  }
-}
-
-export function pageBg(pdf: jsPDF) {
-  const bg = getContentBg()
-  if (bg) {
-    pdf.addImage(bg, 'PNG', 0, 0, PAGE_W, PAGE_H, undefined, 'FAST')
-  } else {
-    setC(pdf, '#ffffff', 'fill')
-    pdf.rect(0, 0, PAGE_W, PAGE_H, 'F')
-  }
-}
-
-/** Footer: AIVORY™ · CONFIDENTIAL left, aivory.uk right, divider above. */
-export function pageFooter(pdf: jsPDF) {
-  const fY = PAGE_H - 8
-  // Divider line above footer
-  setC(pdf, TRACK, 'draw')
-  pdf.setLineWidth(0.18)
-  pdf.line(ML, fY - 4, ML + CW, fY - 4)
-  // Footer text
-  setC(pdf, FOOTER_C, 'text')
-  pdf.setFont(F(), 'normal')
-  pdf.setFontSize(7) // 9px
-  spacedText(pdf, 'AIVORY\u2122 \u00b7 CONFIDENTIAL', ML, fY, 0.25) // 0.1em
-  spacedText(pdf, 'AIVORY.UK', PAGE_W - MR, fY, 0.25, { align: 'right' })
-}
-
-/** Section label: 9px uppercase #6a9a6a, 0.5px rule extending right, 10mm margin-bottom. */
-export function sectionLabel(pdf: jsPDF, y: number, title: string): number {
-  setC(pdf, SEC_LBL, 'text')
-  pdf.setFont(FB(), 'bold')
-  // Section headline must read as a HEADLINE — clearly larger than body copy.
-  // It previously rendered at 7pt against 10pt body (renderNarrative), i.e.
-  // 30% SMALLER than the text it introduced, which collapsed the hierarchy on
-  // the printed page. TS.sectionHeadline (13pt) is ~1.3x body so the level is
-  // unmistakable at a glance.
-  pdf.setFontSize(TS.sectionHeadline)
-  // Tracking eased from 0.5 → 0.35: letter-spacing that reads as deliberate at
-  // 7pt becomes gappy once the glyphs are nearly twice the size.
-  const tw = spacedText(pdf, title.toUpperCase(), ML, y, 0.35)
-
-  // Extending rule — centred on the cap height of the (now taller) headline
-  // rather than the old fixed −1.2mm, which would have crossed through the
-  // glyphs. Cap height ≈ fontSize(pt) × 0.3528 mm/pt × ~0.7.
-  const capHeight = TS.sectionHeadline * 0.3528 * 0.7
-  setC(pdf, RULE, 'draw')
-  pdf.setLineWidth(0.18) // 0.5px
-  pdf.line(ML + tw + 4, y - capHeight / 2, ML + CW, y - capHeight / 2)
-
-  return y + 12 // headline is taller — a little more breathing room beneath
-}
-
-/**
- * Renders a narrative block and returns the new Y position.
- * Pass `checkPage` (the caller's local page-break helper, returning the
- * possibly-reset y) so a long paragraph triggers a page break BEFORE
- * drawing instead of overflowing past the page boundary — mirrors
- * `bullet()`'s measure-then-checkPage order. `checkPage` mutates the
- * caller's own `y` via closure, so its return value (not just the call)
- * must be re-assigned here to keep this function's local `y` in sync.
- */
-export function renderNarrative(pdf: jsPDF, y: number, text: string, checkPage?: (needed: number) => number): number {
-  pdf.setFont(F(), 'normal')
-  pdf.setFontSize(10) // Increased for better readability
-  const lines = pdf.splitTextToSize(text, CW)
-  if (checkPage) y = checkPage(lines.length * 5.2 + 8)
-  setC(pdf, CONTENT_C, 'text')
-  pdf.setLineHeightFactor(1.5)
-  pdf.text(lines, ML, y + 4)
-  pdf.setLineHeightFactor(1.15)
-  return y + lines.length * 5.2 + 8
-}
-
-/** 0.5px horizontal divider in TRACK colour. */
-export function thinDiv(pdf: jsPDF, y: number, x1 = ML, x2 = ML + CW): number {
-  setC(pdf, TRACK, 'draw')
-  pdf.setLineWidth(0.18)
-  pdf.line(x1, y, x2, y)
-  return y + 4
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -502,76 +315,4 @@ export async function applyPremiumCovers(
   const bw = 17.9
   const bh = bw * (COVER_STRIP_LABS_SIZE[1] / COVER_STRIP_LABS_SIZE[0])
   pdf.addImage(COVER_STRIP_LABS, 'PNG', 182.8, 288.3 - bh, bw, bh, undefined, 'FAST')
-}
-
-/**
- * Reusable dark "A NOTE FROM AIVORY" letter page — opens the
- * Blueprint and Roadmap exports, with the white Aivory signature.
- * Adds its own page. footerStats renders the grounding data strip.
- */
-export function renderAivoryNote(
-  doc: jsPDF,
-  opts: {
-    greeting: string
-    paragraphs: string[]
-    footerStats?: Array<{ label: string; value: string; align?: 'left' | 'right' }>
-  },
-  locale: Locale = 'en',
-) {
-  doc.addPage()
-  setC(doc, COVER_BG, 'fill')
-  doc.rect(0, 0, PAGE_W, PAGE_H, 'F')
-
-  const cx = ML
-
-  setC(doc, '#8fb87f', 'text')
-  doc.setFont(FB(), 'bold')
-  doc.setFontSize(7.5)
-  spacedText(doc, locale === 'id' ? 'CATATAN DARI AIVORY' : 'A NOTE FROM AIVORY', cx, 58, 0.5)
-
-  setC(doc, '#ffffff', 'text')
-  doc.setFont(F(), 'normal')
-  doc.setFontSize(17)
-  doc.text(opts.greeting, cx, 78)
-
-  setC(doc, '#dce8d6', 'text')
-  doc.setFont(F(), 'normal')
-  doc.setFontSize(11.5)
-  doc.setLineHeightFactor(1.7)
-  let ny = 94
-  opts.paragraphs.forEach((p) => {
-    const lines = doc.splitTextToSize(p, CW - 10)
-    doc.text(lines, cx, ny)
-    ny += lines.length * 6.3 + 8
-  })
-  doc.setLineHeightFactor(1.15)
-
-  ny += 6
-  setC(doc, '#8fb87f', 'text')
-  doc.setFont(F(), 'normal')
-  doc.setFontSize(11)
-  doc.text(locale === 'id' ? 'Salam hangat, Tim Aivory' : 'Warmly, The Aivory Team', cx, ny)
-
-  const sigW = 46
-  const sigH = sigW * (62.9 / 498.7)
-  doc.addImage(SIGNATURE_WHITE, 'PNG', cx, ny + 8, sigW, sigH, undefined, 'FAST')
-
-  if (opts.footerStats?.length) {
-    const stripY = PAGE_H - 46
-    setC(doc, '#3f5c46', 'draw')
-    doc.setLineWidth(0.18)
-    doc.line(ML, stripY, ML + CW, stripY)
-    opts.footerStats.forEach((st) => {
-      const align = st.align ?? 'left'
-      const x = align === 'right' ? ML + CW : ML
-      setC(doc, '#8fb87f', 'text')
-      doc.setFont(FB(), 'bold')
-      doc.setFontSize(6.4)
-      spacedText(doc, st.label.toUpperCase(), x, stripY + 9, 0.3, { align })
-      setC(doc, '#ffffff', 'text')
-      doc.setFont(F(), 'normal')
-      doc.setFontSize(13)
-      spacedText(doc, st.value, x, stripY + 20, 0.2, { align })
-    })
-  }
 }

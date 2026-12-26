@@ -18,7 +18,8 @@ interface BlueprintHeaderProps {
   version: string
   status: string
   maturityLevel: string
-  estimatedROI: number
+  /** Payback in months; null hides it. */
+  estimatedROI: number | null
   showSampleBanner?: boolean
   versions?: BlueprintVersion[]
   onVersionChange?: (version: string) => void
@@ -107,10 +108,10 @@ export default function BlueprintHeader(props: BlueprintHeaderProps) {
               <span className={styles.pillLabel}>{t("maturityLevelPillLabel")}</span>
               <span className={styles.pillValue}>{maturityLevel}</span>
             </div>
-            <div className={styles.pill}>
+            {estimatedROI !== null && estimatedROI > 0 && <div className={styles.pill}>
               <span className={styles.pillLabel}>{t("estimatedRoiLabel")}</span>
               <span className={styles.pillValue}>{t("monthsCount", { count: estimatedROI })}</span>
-            </div>
+            </div>}
           </div>
         </div>
 
