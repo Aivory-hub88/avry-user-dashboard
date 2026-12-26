@@ -13,11 +13,11 @@ interface BlueprintVersion {
 }
 
 interface BlueprintHeaderProps {
-  blueprintId: string
+  blueprintId?: string
   companyName: string
   version: string
   status: string
-  maturityLevel: string
+  maturityLevel?: string
   /** Payback in months; null hides it. */
   estimatedROI: number | null
   showSampleBanner?: boolean
@@ -68,7 +68,7 @@ export default function BlueprintHeader(props: BlueprintHeaderProps) {
         </div>
       )}
 
-      <GrainHeader world="teal" className="rounded-2xl p-8 md:p-10">
+      <GrainHeader world="teal" quiet className="rounded-2xl p-8 md:p-10">
       <div className={styles.headerContent}>
         {/* LEFT: company + blueprint meta */}
         <div className={styles.blueprintHeaderLeft}>
@@ -95,24 +95,26 @@ export default function BlueprintHeader(props: BlueprintHeaderProps) {
             ) : (
               <span className={styles.versionText}>{t("versionLabel", { version })}</span>
             )}
+            {blueprintId && (<>
+              <span className={styles.versionDot} aria-hidden="true" />
+              <span className={styles.versionText}>{blueprintId}</span>
+            </>)}
             <span className={styles.versionDot} aria-hidden="true" />
-            <span className={styles.versionText}>{blueprintId}</span>
-            <span className={styles.versionDot} aria-hidden="true" />
-            <span className={styles.draftPill}>{status}</span>
+            <span className={styles.versionText}>{status === 'draft' ? t("statusDraft") : status === 'published' ? t("statusPublished") : status}</span>
           </div>
 
           <PoweredByAether className="mt-5 mb-5" />
 
-          <div className={styles.pillsRow}>
-            <div className={styles.pill}>
+          {(maturityLevel || (estimatedROI !== null && estimatedROI > 0)) && <div className={styles.pillsRow}>
+            {maturityLevel && <div className={styles.pill}>
               <span className={styles.pillLabel}>{t("maturityLevelPillLabel")}</span>
               <span className={styles.pillValue}>{maturityLevel}</span>
-            </div>
+            </div>}
             {estimatedROI !== null && estimatedROI > 0 && <div className={styles.pill}>
               <span className={styles.pillLabel}>{t("estimatedRoiLabel")}</span>
               <span className={styles.pillValue}>{t("monthsCount", { count: estimatedROI })}</span>
             </div>}
-          </div>
+          </div>}
         </div>
 
         {/* RIGHT: actions — one primary (Generate Roadmap), the rest quiet */}
