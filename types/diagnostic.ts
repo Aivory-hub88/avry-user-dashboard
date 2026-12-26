@@ -6,6 +6,7 @@ import type { Contradiction } from '@/lib/diagnosticContradictions'
 import type { FigureOriginItem } from '@/lib/figureOrigins'
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
 import type { EvidenceGap } from '@/lib/evidenceGaps'
+import type { ProcessArea, ProcessId } from '@/lib/processLibrary'
 
 export interface DiagnosticField {
   id: string
@@ -508,7 +509,24 @@ export interface RankedOpportunity {
     /** Systems/channels it connects to for this opportunity (e.g. CRM, ERP, Slack). */
     integrations: string[]
   } | null
+  // ── Process engine only (ADR-027); absent on opportunities from the original engine ──
+  processId?: ProcessId
+  area?: ProcessArea
+  /** The client's own words that led to this recommendation. */
+  evidence?: { source: 'pain_points' | 'manual_processes'; quote: string }[]
+  /** Team hours per week this process takes today; null when the client did not say. */
+  hoursPerWeek?: number | null
+  hoursBasis?: HoursBasis
+  /** Hours of the client's own team to set it up; replaces the per-complexity default. */
+  setupHours?: number
 }
+
+/**
+ * stated: the client's own number. stated_scaled: their numbers add up to more than the team's total, so they were
+ * reduced proportionally. split_estimate: no hours given at all, the total is divided by impact. unknown: hours were
+ * given for other processes but not this one.
+ */
+export type HoursBasis = 'stated' | 'stated_scaled' | 'split_estimate' | 'unknown'
 
 /**
  * A single "Room for Improvement" item — what should be improved, why it matters
@@ -595,6 +613,14 @@ export interface DiagnosticContext {
    * Same absence-safe convention as `roomForImprovementId?`.
    */
   opportunitiesId?: RankedOpportunity[]
+  /** Which engine wrote `opportunities`. Absent = the original six fixed opportunities. */
+  opportunityEngine?: 'process_v1'
+  /** Who matched the client's words to processes: the AI matcher, or the keyword matcher standing in for it. */
+  processMatchSource?: 'ai' | 'local'
+  /** Pain points no process in the library covers, verbatim. */
+  unmappedPains?: string[]
+  /** How much of the team's manual time the recommended processes account for. */
+  hoursCoverage?: { totalWeekly: number; mappedWeekly: number }
   risks: RiskFlag[]
   /**
    * Bahasa Indonesia phase 2 (2026-08) — the same risk flags (identical

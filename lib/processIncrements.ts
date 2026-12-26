@@ -29,6 +29,8 @@ export interface IncrementsSummary {
   workloadRemovedPct: number
   hoursReclaimedPerYear: number
   manualHoursPerYear: number
+  /** 'hours': shares come from the client's own hours. 'impact' (default): the total was divided by impact score. */
+  basis?: 'hours' | 'impact'
 }
 
 export interface IncrementsView {
@@ -50,10 +52,13 @@ export function buildProcessIncrements(
   const automation = opportunities.filter((o) => !o.trainingTracks && typeof o.impact === 'number' && o.impact > 0)
   const totalImpact = automation.reduce((sum, o) => sum + o.impact, 0)
   if (automation.length === 0 || totalImpact <= 0) return empty
+  // Process engine: each process carries its own hours, so its share is hours over the team's total, not impact.
+  const byHours = automation.some((o) => o.hoursBasis !== undefined)
 
   const byId: Record<string, ProcessIncrement> = {}
   for (const o of automation) {
-    const weight = o.impact / totalImpact
+    if (byHours && o.hoursPerWeek == null) continue
+    const weight = byHours ? o.hoursPerWeek! / weekly : o.impact / totalImpact
     const hours = reclaimed * weight
     byId[o.id] = {
       sharePct: weight * 100,
@@ -61,9 +66,11 @@ export function buildProcessIncrements(
       hoursPerYear: hours,
     }
   }
+  const stated = automation.some((o) => o.hoursBasis === 'stated' || o.hoursBasis === 'stated_scaled')
   return {
     byId,
     summary: {
+      ...(stated ? { basis: 'hours' as const } : {}),
       automationFromPct: quantitative?.currentAutomationPct ?? null,
       automationToPct: quantitative?.targetAutomationPct ?? null,
       workloadRemovedPct: (reclaimed / manualPerYear) * 100,
@@ -92,6 +99,11 @@ export function formatIncrementsSummary(view: IncrementsView, locale: Locale): s
         ? `Tingkat otomasi naik dari ${Math.round(s.automationFromPct)}% ke ${Math.round(s.automationToPct)}% (+${Math.round(s.automationToPct - s.automationFromPct)} poin). `
         : `Automation level goes from ${Math.round(s.automationFromPct)}% to ${Math.round(s.automationToPct)}% (+${Math.round(s.automationToPct - s.automationFromPct)} points). `)
     : ''
+  if (s.basis === 'hours') {
+    return locale === 'id'
+      ? `${auto}Kalau semua pekerjaan manual ikut diotomasi sampai target itu, ${hrs(s.hoursReclaimedPerYear, locale)} dari ${hrs(s.manualHoursPerYear, locale)} jam per tahun bisa dihemat. Bagian tiap proses dihitung dari jam yang Anda sebutkan; sisanya belum dipetakan ke proses mana pun.`
+      : `${auto}If all manual work were automated to that target, ${hrs(s.hoursReclaimedPerYear, locale)} of ${hrs(s.manualHoursPerYear, locale)} hours a year could be saved. Each process's part comes from the hours you gave; the rest is not mapped to any process yet.`
+  }
   return locale === 'id'
     ? `${auto}Bersama-sama, peluang di bawah mengurangi ${pct(s.workloadRemovedPct)}% beban kerja manual saat ini (${hrs(s.hoursReclaimedPerYear, locale)} dari ${hrs(s.manualHoursPerYear, locale)} jam per tahun, setelah memperhitungkan efisiensi). Persentase tiap proses adalah pembagian dari total itu menurut skor dampaknya: model mengukur peningkatan totalnya, bukan tiap proses secara terpisah.`
     : `${auto}Together, the opportunities below remove ${pct(s.workloadRemovedPct)}% of today's manual workload (${hrs(s.hoursReclaimedPerYear, locale)} of ${hrs(s.manualHoursPerYear, locale)} hours a year, after an efficiency allowance). Each process's percentage is its share of that total by impact score: the model measures the total improvement, not each process separately.`

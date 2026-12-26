@@ -17,6 +17,7 @@
  */
 import type { CurrencyCode } from '@/lib/resultFormatters'
 import { formatCompactLocal } from '@/lib/currencyBands'
+import type { ProcessId } from '@/lib/processLibrary'
 
 /**
  * Short signals ("pos", "form", "lead", "sku") must match as whole words —
@@ -820,6 +821,49 @@ function jobsOf(entry: CatalogEntry): string[] {
 }
 
 /**
+ * Which library processes (ADR-027) each product helps with. Used instead of the opportunity titles when the report
+ * came from the process engine: titles change with the language, ids do not.
+ */
+export const SOFTWARE_BY_PROCESS: Readonly<Record<string, readonly ProcessId[]>> = {
+  'Mekari Qontak': ['sales_lead_followup', 'cs_ticket_triage'],
+  'HubSpot CRM': ['sales_lead_followup'],
+  'Zoho Desk': ['cs_ticket_triage'],
+  'Freshdesk': ['cs_ticket_triage'],
+  'Google Looker Studio': ['x_reporting'],
+  'Metabase (self-host)': ['x_reporting'],
+  'Notion': ['hr_onboarding', 'prod_feedback'],
+  'Scribe': ['hr_onboarding'],
+  'Mekari Jurnal': ['fin_invoicing', 'fin_payables', 'fin_reconciliation', 'fin_tax_docs'],
+  'Mekari Talenta': ['hr_attendance_payroll', 'hr_recruiting'],
+  'Cal.com (self-host)': ['x_scheduling'],
+  'Odoo': ['ops_inventory', 'ops_purchasing', 'ops_production_planning', 'ops_order_entry'],
+  'ERPNext (self-host)': ['ops_inventory', 'ops_purchasing', 'ops_production_planning'],
+  'SAP Business One': ['ops_production_planning', 'ops_purchasing'],
+  'Microsoft Dynamics 365': ['ops_production_planning', 'ops_purchasing'],
+  'Zoho CRM': ['sales_lead_followup'],
+  'Pipedrive': ['sales_lead_followup'],
+  'Salesforce Sales Cloud': ['sales_lead_followup'],
+  'Google Document AI': ['x_data_entry', 'fin_expense'],
+  'Zoho Inventory': ['ops_inventory', 'ops_order_entry'],
+  'Onfleet': ['ops_dispatch', 'cs_order_status'],
+  'Midtrans': ['fin_invoicing', 'fin_reconciliation'],
+  'Stripe': ['fin_invoicing', 'fin_reconciliation'],
+  'Tap Payments': ['fin_invoicing', 'fin_reconciliation'],
+  'DocuSign': ['x_contracts', 'x_approvals'],
+  'Xero': ['fin_invoicing', 'fin_payables', 'fin_reconciliation'],
+  'Zoho Books': ['fin_invoicing', 'fin_payables', 'fin_reconciliation'],
+  'Qoyod': ['fin_invoicing', 'fin_tax_docs'],
+  'Asana': ['prod_project_tracking', 'x_approvals'],
+  'Aivory Suite (Sheet, Paper, PDF)': ['sales_quotation', 'x_contracts'],
+  'Aivory Mail': ['x_email_triage'],
+  'Google Workspace': ['sales_quotation', 'x_email_triage'],
+  'Zendesk': ['cs_ticket_triage'],
+  'Intercom': ['cs_ticket_triage'],
+  'Twilio (WhatsApp API)': ['cs_order_status'],
+  'Mailchimp': ['mkt_content'],
+}
+
+/**
  * Deterministic selector: match catalog signals against the diagnostic's own
  * words (pain points, opportunity titles, industry), respect region fit and
  * org-size gates, and return one pick per job: first one for each stated pain
@@ -830,6 +874,8 @@ export function selectSoftwareRecommendations(input: {
   industry?: string
   painPoints?: string[]
   opportunityTitles?: string[]
+  /** Set when the report came from the process engine; replaces matching on `opportunityTitles`. */
+  processIds?: readonly ProcessId[]
   budgetMidpointUSD?: number | null
   /** Team size in scope — gates mid/enterprise picks (SAP, Dynamics, Salesforce). */
   fteCountInScope?: number | null
@@ -842,7 +888,7 @@ export function selectSoftwareRecommendations(input: {
   const haystackParts = [
     input.industry ?? '',
     ...(input.painPoints ?? []),
-    ...(input.opportunityTitles ?? []),
+    ...(input.processIds ? [] : input.opportunityTitles ?? []),
   ]
   const haystack = haystackParts.join(' ').toLowerCase()
 
@@ -859,6 +905,7 @@ export function selectSoftwareRecommendations(input: {
     const isGlobal = entry.regions.includes('global')
     if (!listed && !isGlobal) continue
     const signal = entry.signals.find((s) => signalMatches(haystack, s))
+      ?? SOFTWARE_BY_PROCESS[entry.name]?.find((p) => input.processIds?.includes(p))
     if (signal) scored.push({ entry, signal, rank: entry.priority + (listed && !isGlobal ? 2 : 0) })
   }
 
@@ -962,6 +1009,8 @@ export function selectSoftwareForContext(
     qualitative?: { industry?: string; topPainPoints?: unknown; operatingCountry?: string }
     calculations?: { statedBudgetUSD?: number | null; assumedBudgetMidpointUSD?: number | null }
     quantitative?: { fteCountInScope?: number | null }
+    opportunityEngine?: string
+    opportunities?: { processId?: ProcessId }[]
   },
   opportunityTitles: string[],
   currency: CurrencyCode,
@@ -975,6 +1024,9 @@ export function selectSoftwareForContext(
     industry: ctx.qualitative?.industry,
     painPoints,
     opportunityTitles,
+    ...(ctx.opportunityEngine === 'process_v1'
+      ? { processIds: (ctx.opportunities ?? []).flatMap((o) => (o.processId ? [o.processId] : [])) }
+      : {}),
     budgetMidpointUSD: ctx.calculations?.statedBudgetUSD ?? ctx.calculations?.assumedBudgetMidpointUSD ?? null,
     fteCountInScope: ctx.quantitative?.fteCountInScope ?? null,
     market: resolveMarket(ctx.qualitative?.operatingCountry, currency),

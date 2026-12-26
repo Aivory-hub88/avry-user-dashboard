@@ -400,6 +400,9 @@ import { getBudgetBands, getLabourBenchmark, resolveBandMidpointUSD, isBandForCu
 import { TIER_MONTHLY_PRICE_USD, FULLSTACK_PACKAGE_PRICE_USD, FULLSTACK_INCLUDED_PLAN_MONTHS } from '@/lib/tiers'
 import { planForTeam, SOLO_COMPANY_SIZE } from '@/lib/planForTeam'
 import { detectContradictions } from '@/lib/diagnosticContradictions'
+import { processEngineMode } from '@/lib/processEngineMode'
+import { detectProcesses, matchProcessesLocally, validateMatches, type ProcessMatch } from '@/lib/processMatching'
+import { allocateProcesses, buildProcessOpportunities } from '@/lib/processRecommendations'
 import { buildFigureOrigins } from '@/lib/figureOrigins'
 import { buildEvidenceGaps } from '@/lib/evidenceGaps'
 import type { SpreadsheetQuality } from '@/lib/spreadsheetQuality'
@@ -711,7 +714,7 @@ export function estimateRequiredInvestment(
   const plan = aivoryPlanForTeam(fteCountInScope, companySize)
   // Training is capability-building, not an automation to set up.
   const automation = opportunities.filter((o) => !o.trainingTracks)
-  const setupHours = automation.reduce((sum, o) => sum + SETUP_HOURS_BY_COMPLEXITY[o.complexity], 0)
+  const setupHours = automation.reduce((sum, o) => sum + (o.setupHours ?? SETUP_HOURS_BY_COMPLEXITY[o.complexity]), 0)
   const setupUSD = setupHours * setupHourlyRateUSD
   const planMonthsYear1 = 12 - FULLSTACK_INCLUDED_PLAN_MONTHS
 
@@ -1983,7 +1986,7 @@ function buildTrainingTracks(
   }
 
   if (topAutomationOpp) {
-    const agent = AGENT_BY_OPP[topAutomationOpp.id]
+    const agent = topAutomationOpp.recommendedAgent
     if (agent) {
       tracks.push(id ? {
         headline: topAutomationOpp.title,
@@ -2512,6 +2515,10 @@ export interface DiagnosticContextExtras {
   hasDocument?: boolean
   /** Internal: building a what-if variant. Skips scenarios and side effects (localStorage, server save). */
   scenarioOnly?: boolean
+  /** Recommend from the process library instead of the six fixed opportunities (ADR-027). Default: processEngineMode() is 'v1'. */
+  processEngine?: boolean
+  /** What the AI matcher found (lib/processExtraction.ts). Absent or null: the keyword matcher is used. */
+  processMatches?: ProcessMatch[] | null
 }
 
 /** Team-size bands used to show a range when the real team size was not given. People = band midpoint. */
@@ -2574,12 +2581,36 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
   // feeds the opportunity ranking; the opportunities then size the required
   // investment, and the second pass appraises the case on it.
   const savingsPass = calculateROI(quantitative, currencyCode, answers.industry)
-  const opportunities = rankOpportunities(answers, scores, currencyCode, savingsPass.totalAnnualSavingsUSD, 'en')
+  const detected = (extras.processEngine ?? processEngineMode() === 'v1')
+    ? detectProcesses(validateMatches(extras.processMatches ?? matchProcessesLocally(answers), answers), answers)
+    : null
+  // Nothing recognised → the original engine still gives the report something to say.
+  const allocation = detected && detected.processes.length > 0
+    ? allocateProcesses(detected.processes, totalManualHoursWeekly, scores)
+    : null
+  const rank = (savingsUSD: number | null, locale: Locale): RankedOpportunity[] => {
+    const original = rankOpportunities(answers, scores, currencyCode, savingsUSD, locale)
+    if (!allocation) return original
+    const processes = buildProcessOpportunities(allocation, {
+      scores,
+      totalAnnualSavingsLocal: savingsUSD === null ? null : savingsUSD * getRate(currencyCode),
+      formatMoney: (n) => formatLocalAmount(n, currencyCode, locale),
+      classifyQuadrant,
+      locale,
+    })
+    // Training is not a process: keep it, with its tracks pointing at the new top recommendation.
+    const training = original.find((o) => o.trainingTracks)
+    return training
+      ? [...processes, { ...training, trainingTracks: buildTrainingTracks(answers, processes[0], locale) }]
+      : processes
+  }
+  const opportunities = rank(savingsPass.totalAnnualSavingsUSD, 'en')
   const recommendedSoftware = selectSoftwareRecommendations({
     currency: currencyCode,
     industry: answers.industry,
     painPoints: String(answers.pain_points ?? '').split('\n').map((l) => l.trim()).filter(Boolean),
     opportunityTitles: opportunities.map((o) => o.title),
+    processIds: allocation?.processes.map((p) => p.processId),
     budgetMidpointUSD,
     fteCountInScope,
     market: resolveMarket(answers.operating_country, currencyCode),
@@ -2607,7 +2638,7 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
   // Bahasa Indonesia phase 2 — computed once, alongside the English version,
   // and stored on the context (never recomputed on a locale toggle). Same
   // numeric/decision fields as `opportunities`, only the prose differs.
-  const opportunitiesId = rankOpportunities(answers, scores, currencyCode, totalAnnualSavingsUSD, 'id')
+  const opportunitiesId = rank(totalAnnualSavingsUSD, 'id')
   const risks = classifyRisks(answers, scores, 'en')
   const risksId = classifyRisks(answers, scores, 'id')
   const roomForImprovement = buildRoomForImprovement(scores, quantitative, answers, 'en')
@@ -2660,6 +2691,15 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
   }
 
   const contradictions = detectContradictions(answers)
+  if (allocation?.statedExceedsTotal) {
+    contradictions.push({
+      id: 'pain_hours_vs_total',
+      kind: 'check',
+      questions: ['pain_point_hours', 'manual_hours_per_person'],
+      en: 'The hours given for each problem add up to more than the total manual hours of the team. The report scaled them down to fit the total.',
+      id_: 'Jam yang disebut untuk tiap masalah melebihi total jam kerja manual tim. Laporan mengecilkannya agar pas dengan totalnya.',
+    })
+  }
   const figureOrigins = buildFigureOrigins(answers, calculations, quantitative)
 
   const context: DiagnosticContext = {
@@ -2671,6 +2711,14 @@ export function buildDiagnosticContext(answers: DiagnosticAnswers, extras: Diagn
     scores,
     opportunities,
     opportunitiesId,
+    ...(allocation
+      ? {
+          opportunityEngine: 'process_v1' as const,
+          processMatchSource: extras.processMatches ? 'ai' as const : 'local' as const,
+          unmappedPains: detected!.unmapped,
+          ...(allocation.coverage ? { hoursCoverage: allocation.coverage } : {}),
+        }
+      : {}),
     risks,
     risksId,
     roomForImprovement,
