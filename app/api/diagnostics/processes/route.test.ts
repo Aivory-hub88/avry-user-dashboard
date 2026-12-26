@@ -17,8 +17,8 @@ async function load(mode?: string) {
   vi.resetModules()
   if (mode) vi.stubEnv('NEXT_PUBLIC_DIAGNOSTIC_PROCESS_ENGINE', mode)
   const { POST } = await import('./route')
-  const { CONSENT_VERSION, CONSENT_COPY } = await import('@/lib/diagnosticConsent')
-  return { POST, CONSENT_VERSION, CONSENT_COPY }
+  const { CONSENT_VERSION, CONSENT_COPY, coversCurrentUse } = await import('@/lib/diagnosticConsent')
+  return { POST, CONSENT_VERSION, CONSENT_COPY, coversCurrentUse }
 }
 
 beforeEach(() => {
@@ -62,6 +62,14 @@ describe('POST /api/diagnostics/processes', () => {
     const [url, init] = bridge.mock.lastCall!
     expect(url).toMatch(/\/diagnostics\/processes$/)
     expect(JSON.parse(init.body)).toEqual({ ...answers, pain_points: 'x'.repeat(4000) })
+  })
+  it('does not ask people again when the engine is turned off after they agreed to the newer wording', async () => {
+    const older = { version: '2026-12-06.4', granted: true }
+    const newer = { version: '2026-12-26.5', granted: true }
+    const off = (await load()).coversCurrentUse
+    expect([off(older), off(newer), off({ ...newer, granted: false }), off({ version: '2026-01-01.1', granted: true }), off(null)]).toEqual([true, true, false, false, false])
+    const on = (await load('shadow')).coversCurrentUse
+    expect([on(older), on(newer)]).toEqual([false, true])
   })
   it('needs a run left, and turns bridge trouble into an error the page can fall back from', async () => {
     const { POST, CONSENT_VERSION } = await load('v1')

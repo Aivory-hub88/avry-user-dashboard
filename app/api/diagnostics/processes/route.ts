@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { VPS_BRIDGE_CONFIG } from '@/lib/config'
 import { bridgeCallerHeadersFor } from '@/lib/bridgeCaller'
 import { query } from '@/lib/db'
-import { CONSENT_VERSION } from '@/lib/diagnosticConsent'
+import { coversCurrentUse } from '@/lib/diagnosticConsent'
 import { requireRunLeft } from '@/lib/featureUses'
 import { processEngineMode } from '@/lib/processEngineMode'
 import { getAuthUser } from '@/lib/serverAuth'
@@ -29,7 +29,7 @@ async function agreedToCurrentWording(userId: string): Promise<boolean> {
       LIMIT 1`,
     [userId]
   )
-  return rows[0]?.granted === true && rows[0].version === CONSENT_VERSION
+  return coversCurrentUse(rows[0])
 }
 
 export async function POST(request: NextRequest) {
