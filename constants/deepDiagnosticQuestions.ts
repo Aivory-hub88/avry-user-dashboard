@@ -574,10 +574,10 @@ export const DEEP_DIAGNOSTIC_PHASES: PhaseConfig[] = [
       },
       {
         id: 'pain_point_hours',
-        question: 'Roughly how many hours per week go into each pain point above?',
+        question: 'Roughly how many hours per week does your WHOLE team spend on each pain point above?',
         type: 'textarea',
-        placeholder: 'e.g., Invoice entry ~10 hrs/week; chasing approvals ~5 hrs/week',
-        helperText: 'Optional — sharpens the bottleneck cost estimates in your report (not scored)',
+        placeholder: 'e.g., Invoice entry 10 hrs/week; chasing approvals 5 hrs/week',
+        helperText: 'Add up everyone involved: 3 people at 4 hours each is 12 hours. Optional and not scored, but it makes the cost estimates in your report more accurate.',
         required: false
       },
       {

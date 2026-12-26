@@ -100,6 +100,13 @@ describe('the question', () => {
     expect(ID_QUESTION_COPY.manual_hours_per_person.options).toHaveLength(q.options!.length)
     expect(ID_QUESTION_COPY.manual_hours_per_person.question).toMatch(/SATU orang/)
   })
+  it('the hours per pain point are asked for the whole team, because the report counts them that way', () => {
+    const q = qs.find((x) => x.id === 'pain_point_hours')!
+    expect(q.question).toMatch(/WHOLE team/)
+    expect(q.helperText).toMatch(/3 people at 4 hours each is 12 hours/)
+    expect(ID_QUESTION_COPY.pain_point_hours.question).toMatch(/SELURUH tim/)
+    expect(ID_QUESTION_COPY.pain_point_hours.helperText).toMatch(/3 orang masing-masing 4 jam berarti 12 jam/)
+  })
   it('the team-wide question is gone from the form (old answers are still read)', () => {
     expect(qs.some((x) => x.id === 'manual_hours_weekly')).toBe(false)
   })

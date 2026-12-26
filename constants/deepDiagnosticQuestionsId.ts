@@ -406,9 +406,9 @@ export const ID_QUESTION_COPY: Record<string, IdQuestionCopy> = {
     helperText: 'Sertakan perkiraan waktu yang dihabiskan per minggu jika diketahui',
   },
   pain_point_hours: {
-    question: 'Kira-kira berapa jam per minggu dihabiskan untuk masing-masing kendala di atas?',
-    placeholder: 'mis. Input faktur ~10 jam/minggu; mengejar persetujuan ~5 jam/minggu',
-    helperText: 'Opsional — mempertajam estimasi biaya hambatan dalam laporan Anda (tidak dinilai)',
+    question: 'Kira-kira berapa jam per minggu yang dihabiskan SELURUH tim Anda untuk masing-masing kendala di atas?',
+    placeholder: 'mis. Input faktur 10 jam/minggu; mengejar persetujuan 5 jam/minggu',
+    helperText: 'Jumlahkan semua orang yang terlibat: 3 orang masing-masing 4 jam berarti 12 jam. Opsional dan tidak dinilai, tetapi membuat perkiraan biaya di laporan lebih akurat.',
   },
   decision_speed: {
     question: 'Seberapa cepat organisasi Anda dapat mengambil keputusan atas inisiatif baru?',
