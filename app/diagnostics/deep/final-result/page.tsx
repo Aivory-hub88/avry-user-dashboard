@@ -302,7 +302,7 @@ export default function FinalResultPage() {
       // the entire Business Operations Analysis section the user sees on this page.
       // Loaded on click: the PDF generator carries ~0.9MB of inline cover
       // assets (lib/pdfAssets.ts) that the page itself never needs.
-      const { exportReportToPdf } = await import('@/lib/pdfExport')
+      const { exportReportToPdf } = await import('@/lib/diagnosticReportPdf')
       await exportReportToPdf(context.company, context, llmView, locale)
     } catch (error) {
       console.error('Failed to generate PDF', error)
