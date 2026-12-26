@@ -3065,11 +3065,17 @@ export async function exportReportToPdf(
       for (const pick of picks) {
         const heading = `${pick.name} — ${formatPick(pick, currency, rate, locale)} *`
         const body = `${locale === 'id' ? pick.category.id : pick.category.en}. ${locale === 'id' ? pick.reason.id : pick.reason.en}`
-        y = ensureSpace(pdf, y, 24)
         pdf.setFont(FB(), 'bold')
         pdf.setFontSize(10)
-        pdf.text(pdf.splitTextToSize(heading, CW)[0], ML, y)
-        y += 5
+        // Every line: the price sits at the end, so a cut heading hides it.
+        const headingLines: string[] = pdf.splitTextToSize(heading, CW)
+        y = ensureSpace(pdf, y, 19 + headingLines.length * 5)
+        pdf.setFont(FB(), 'bold')
+        pdf.setFontSize(10)
+        for (const line of headingLines) {
+          pdf.text(line, ML, y)
+          y += 5
+        }
         pdf.setFont(F(), 'normal')
         pdf.setFontSize(9)
         for (const line of pdf.splitTextToSize(body, CW)) {

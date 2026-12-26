@@ -18,7 +18,7 @@ const ANSWERS = {
   priority_areas: ['Operations and logistics', 'Customer service/support'],
 }
 // Pain points that make the report recommend software: Mekari Jurnal is priced for a whole team (US$20/mo),
-// Looker Studio is free, Mekari Qontak / Zoho Desk are per user and Xendit is a transaction fee (not priced).
+// Looker Studio is free, Mekari Qontak / Zoho Desk are per user and Midtrans is a transaction fee (not priced).
 const SOFT = {
   operating_country: 'Indonesia',
   pain_points: 'sales outreach is manual; lead follow up in whatsapp; invoices',
@@ -48,7 +48,7 @@ describe('the case prices the user\'s actual transformation, not an Aivory quote
   it('what cannot be priced without inventing a number is listed, not guessed', () => {
     const r = calcOf(SOFT).requiredInvestment
     const sw = r.unpriced.filter((i: any) => i.kind === 'software').map((i: any) => i.title)
-    expect(sw).toEqual(expect.arrayContaining(['Mekari Qontak', 'Zoho Desk', 'Xendit']))
+    expect(sw).toEqual(expect.arrayContaining(['Mekari Qontak', 'Zoho Desk', 'Midtrans']))
     expect(sw).not.toContain('Mekari Jurnal') // priced
     expect(sw).not.toContain('Google Looker Studio') // free
     expect(sw).not.toContain('HubSpot CRM') // free tier, per user
@@ -222,7 +222,7 @@ describe('the investment section', () => {
     expect(labels[0]).toMatch(/^Setup & integration by your team/)
     expect(labels.some((l) => /^Mekari Jurnal .* — team plan, 12 months$/.test(l))).toBe(true)
     expect(labels.some((l) => /Looker Studio/.test(l))).toBe(true) // free: priced at 0
-    expect(labels.some((l) => /Mekari Qontak|Zoho Desk|Xendit/.test(l))).toBe(false) // not priced: not a row
+    expect(labels.some((l) => /Mekari Qontak|Zoho Desk|Midtrans/.test(l))).toBe(false) // not priced: not a row
     expect(labels.some((l) => /Aivory|Complete Transformation Package|Business plan|Operational plan|Enterprise plan/.test(l))).toBe(false)
     expect(labels).toContain('Investment required — year 1')
     expect(labels).toContain('Recurring from year 2 (recommended software)')
@@ -231,11 +231,17 @@ describe('the investment section', () => {
     expect(v.planNote).toMatch(/We recommend the Business plan/)
   })
 
+  it('lists Aivory Suite as priced by team size, never as a guessed step', () => {
+    const c = calcOf({ ...SOFT, pain_points: 'proposal and PDF documents are scattered in Excel files' })
+    expect(c.requiredInvestment.unpriced.map((i: any) => i.title)).toContain('Aivory Suite (Sheet, Paper, PDF)')
+    expect(buildRequiredInvestmentView(c, fmt, 'en')!.unpricedNote).toMatch(/Aivory Suite \(Sheet, Paper, PDF\) \(priced by team size\)/)
+  })
+
   it('says what it did NOT price and why, so no number is invented', () => {
     const note = buildRequiredInvestmentView(calcOf(SOFT), fmt, 'en')!.unpricedNote!
     expect(note).toMatch(/^Not priced in these figures \(each needs information the report does not have, and no number is invented\): /)
     expect(note).toMatch(/software that needs a seat count or a vendor quote: .*Mekari Qontak \(priced per user\)/)
-    expect(note).toMatch(/Xendit \(a per-transaction fee\)/)
+    expect(note).toMatch(/Midtrans \(a per-transaction fee\)/)
     expect(note).toMatch(/data and process preparation before /)
     const id = buildRequiredInvestmentView(calcOf(SOFT), fmt, 'id')!.unpricedNote!
     expect(id).toMatch(/^Belum diberi harga di angka ini/)

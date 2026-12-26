@@ -51,6 +51,7 @@ const BASIS_REASON: Record<string, { en: string; id: string }> = {
   per_user: { en: 'priced per user', id: 'harga per pengguna' },
   per_employee: { en: 'priced per employee', id: 'harga per karyawan' },
   per_location: { en: 'priced per outlet', id: 'harga per outlet' },
+  team_size: { en: 'priced by team size', id: 'harga menurut ukuran tim' },
   transaction_fee: { en: 'a per-transaction fee', id: 'biaya per transaksi' },
   usage: { en: 'metered by usage', id: 'berdasarkan pemakaian' },
   quote: { en: 'priced on quote', id: 'harga lewat kuotasi' },
