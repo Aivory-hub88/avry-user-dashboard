@@ -38,6 +38,7 @@ export type Market = 'id' | 'sg' | 'my' | 'au' | 'ae' | 'sa' | 'om' | 'in' | 'jp
 export type PriceBasis =
   | 'per_user' | 'per_employee' | 'flat' | 'self_host'
   | 'per_location'     // per outlet/branch (POS)
+  | 'team_size'        // monthly price steps up with the number of people (priceNote)
   | 'transaction_fee'  // no subscription; a fee per payment (priceNote)
   | 'usage'            // metered (per page/message) — priceNote
   | 'quote'            // no public price — sales quote (priceNote optional)
@@ -664,18 +665,21 @@ const CATALOG: CatalogEntry[] = [
   {
     name: 'Aivory Suite (Sheet, Paper, PDF)',
     category: { en: 'Office suite', id: 'Office suite' },
-    // Paid, with no public price yet: 'quote' keeps it out of the priced costs
-    // instead of counting it as free.
-    priceUSD: 0,
-    priceBasis: 'quote',
-    priceNote: { en: 'Paid · price confirmed by Aivory', id: 'Berbayar · harga dikonfirmasi Aivory' },
+    // The step depends on the real head count; the intake only has a range
+    // ("6-15 FTEs" spans two steps), so all steps are shown and none is assumed.
+    priceUSD: 10,
+    priceBasis: 'team_size',
+    priceNote: {
+      en: 'Per month: US$10 up to 5 people · US$19 up to 10 · US$29 up to 15',
+      id: 'Per bulan: US$10 s.d. 5 orang · US$19 s.d. 10 · US$29 s.d. 15',
+    },
     priceCheckedAt: '2026-12-26',
     regions: ['global'],
     signals: ['spreadsheet', 'excel', 'sheets', 'pdf', 'letterhead', 'kop surat', 'proposal', 'dokumen', 'document'],
     priority: 7,
     reason: {
-      en: 'Spreadsheets, documents and a PDF editor in one browser app — opens the Excel, Word and PDF files you already have, so nothing has to be rebuilt.',
-      id: 'Spreadsheet, dokumen, dan editor PDF dalam satu aplikasi browser — membuka file Excel, Word, dan PDF yang sudah Anda punya, jadi tidak perlu membuat ulang.',
+      en: 'Spreadsheets, documents and a PDF editor in one browser app — opens the Excel, Word and PDF files you already have, so nothing has to be rebuilt. Includes 7 GB of storage per person.',
+      id: 'Spreadsheet, dokumen, dan editor PDF dalam satu aplikasi browser — membuka file Excel, Word, dan PDF yang sudah Anda punya, jadi tidak perlu membuat ulang. Termasuk storage 7 GB per orang.',
     },
     vendorUrl: 'https://suite.aivory.uk',
   },
@@ -684,9 +688,11 @@ const CATALOG: CatalogEntry[] = [
     category: { en: 'Business email', id: 'Email bisnis' },
     priceUSD: MAIL_ANNUAL_PRICE_USD / 12,
     priceBasis: 'flat',
+    // Early Access price; the regular one starts in February 2027 (aivory.uk/product/mail).
+    // Then: update lib/tiers.ts with avry-payments and drop the second half of this note.
     priceNote: {
-      en: `US$${MAIL_ANNUAL_PRICE_USD}/year for ${MAIL_INCLUDED_MAILBOXES} mailboxes`,
-      id: `US$${MAIL_ANNUAL_PRICE_USD}/tahun untuk ${MAIL_INCLUDED_MAILBOXES} mailbox`,
+      en: `US$${MAIL_ANNUAL_PRICE_USD}/year for ${MAIL_INCLUDED_MAILBOXES} mailboxes · Early Access until Feb 2027, regular US$69`,
+      id: `US$${MAIL_ANNUAL_PRICE_USD}/tahun untuk ${MAIL_INCLUDED_MAILBOXES} mailbox · Early Access s.d. Feb 2027, harga normal US$69`,
     },
     priceCheckedAt: '2026-12-26',
     regions: ['global'],
@@ -922,8 +928,8 @@ export function formatPickPrice(
   // The basis rides INSIDE the price string so it can never be separated from
   // the number by a layout change (see priceBasis on SoftwareRecommendation).
   const per = locale === 'id'
-    ? { per_user: '/pengguna/bln', per_employee: '/karyawan/bln', flat: '/bln (paket tim)', self_host: '/bln', per_location: '/outlet/bln', transaction_fee: '', usage: '', quote: '' }
-    : { per_user: '/user/mo', per_employee: '/employee/mo', flat: '/mo (team plan)', self_host: '/mo', per_location: '/outlet/mo', transaction_fee: '', usage: '', quote: '' }
+    ? { per_user: '/pengguna/bln', per_employee: '/karyawan/bln', flat: '/bln (paket tim)', self_host: '/bln', per_location: '/outlet/bln', team_size: '/bln', transaction_fee: '', usage: '', quote: '' }
+    : { per_user: '/user/mo', per_employee: '/employee/mo', flat: '/mo (team plan)', self_host: '/mo', per_location: '/outlet/mo', team_size: '/mo', transaction_fee: '', usage: '', quote: '' }
   return `~ ${label}${per[basis]}`
 }
 

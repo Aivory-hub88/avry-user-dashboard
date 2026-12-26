@@ -231,6 +231,12 @@ describe('the investment section', () => {
     expect(v.planNote).toMatch(/We recommend the Business plan/)
   })
 
+  it('lists Aivory Suite as priced by team size, never as a guessed step', () => {
+    const c = calcOf({ ...SOFT, pain_points: 'proposal and PDF documents are scattered in Excel files' })
+    expect(c.requiredInvestment.unpriced.map((i: any) => i.title)).toContain('Aivory Suite (Sheet, Paper, PDF)')
+    expect(buildRequiredInvestmentView(c, fmt, 'en')!.unpricedNote).toMatch(/Aivory Suite \(Sheet, Paper, PDF\) \(priced by team size\)/)
+  })
+
   it('says what it did NOT price and why, so no number is invented', () => {
     const note = buildRequiredInvestmentView(calcOf(SOFT), fmt, 'en')!.unpricedNote!
     expect(note).toMatch(/^Not priced in these figures \(each needs information the report does not have, and no number is invented\): /)

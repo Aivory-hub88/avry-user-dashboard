@@ -165,12 +165,12 @@ describe("Aivory's own apps", () => {
   })
   it('never presents the Suite as free', () => {
     const suite = CATALOG_FOR_TESTS.find((e) => e.name === SUITE)!
-    expect(suite.priceBasis).toBe('quote')
-    expect(formatPick(suite, 'IDR', 16_000, 'id')).toBe('Berbayar · harga dikonfirmasi Aivory')
+    expect(suite.priceBasis).toBe('team_size')
+    expect(formatPick(suite, 'IDR', 16_000, 'id')).toBe('Per bulan: US$10 s.d. 5 orang · US$19 s.d. 10 · US$29 s.d. 15')
   })
   it('shows the yearly Mail price, not a rounded monthly one', () => {
     const mail = CATALOG_FOR_TESTS.find((e) => e.name === 'Aivory Mail')!
-    expect(formatPick(mail, 'USD', 1, 'en')).toBe('US$15/year for 15 mailboxes')
+    expect(formatPick(mail, 'USD', 1, 'en')).toBe('US$15/year for 15 mailboxes · Early Access until Feb 2027, regular US$69')
     expect(mail.priceUSD * 12).toBe(15)
   })
 })
