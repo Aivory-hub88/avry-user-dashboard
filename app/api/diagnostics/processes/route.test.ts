@@ -36,12 +36,17 @@ describe('POST /api/diagnostics/processes', () => {
     expect(bridge).not.toHaveBeenCalled()
     expect(CONSENT_VERSION).toBe('2026-12-06.4')
     expect(JSON.stringify(CONSENT_COPY)).not.toMatch(/recognis|mengenali/)
+    expect(CONSENT_COPY.id.items).toHaveLength(5)
   })
   it('sends nothing for someone who agreed to the older wording only', async () => {
     const { POST, CONSENT_VERSION, CONSENT_COPY } = await load('shadow')
     expect(CONSENT_VERSION).not.toBe('2026-12-06.4')
-    expect(CONSENT_COPY.id.highlights[1].body).toContain('mengenali proses')
-    expect(CONSENT_COPY.en.items[1].body).toContain('recognising which business processes')
+    // Plain wording, but the facts people agree to are all there.
+    for (const [locale, facts] of [['id', ['Aether', 'mengenali pekerjaan', 'layanan cloud pihak lain', 'di luar Indonesia']], ['en', ['Aether', 'recognises the work', 'third-party cloud services', 'outside Indonesia']]] as const) {
+      const text = JSON.stringify(CONSENT_COPY[locale])
+      for (const fact of facts) expect(text).toContain(fact)
+      expect(text).not.toMatch(/OpenRouter|\bAI\b|[\u2013\u2014]/)
+    }
     for (const c of [null, { version: '2026-12-06.4', granted: true }, { version: CONSENT_VERSION, granted: false }]) {
       h.consent = c
       expect((await POST(req(answers))).status).toBe(403)
