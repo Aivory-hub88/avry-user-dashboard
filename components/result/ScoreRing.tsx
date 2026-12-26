@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useState } from 'react'
+import { RING, RING_PALETTE as PALETTE } from '@/lib/scoreRingPalette'
 import styles from './ScoreRing.module.css'
 
 export interface RingDimension {
@@ -19,22 +20,9 @@ interface ScoreRingProps {
   locale?: 'en' | 'id'
 }
 
-const SIZE = 280
+const { size: SIZE, outerRadius: OUTER_RADIUS, step: RING_STEP, tickLength: TICK_LEN, tickPitch: TICK_PITCH } = RING
 const CENTER = SIZE / 2
-const OUTER_RADIUS = 128
-const RING_STEP = 13
-const TICK_LEN = 8
-const TICK_PITCH = 7
 
-// One hue per dimension, each paired with a lighter end so the lit part of the ring has a sweep.
-const PALETTE: [string, string][] = [
-  ['#ff5d7a', '#ffa3b3'],
-  ['#ffa23d', '#ffd69a'],
-  ['#4fd48a', '#aef2cb'],
-  ['#3fc1f5', '#a3e3ff'],
-  ['#6f97ff', '#bccdff'],
-  ['#b27cff', '#dfc8ff'],
-]
 const PRINT_GREYS = ['#2f2f2f', '#4a4a4a', '#666', '#808080', '#9a9a9a', '#b3b3b3']
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n))

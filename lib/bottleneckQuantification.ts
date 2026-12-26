@@ -48,7 +48,8 @@ function normalizeText(v: string | string[] | null | undefined): string {
 export function splitPainPoints(text: string | string[] | null | undefined): string[] {
   const t = normalizeText(text)
   if (!t) return []
-  const parts = /\d+\.\s+/.test(t) ? t.split(/\d+\.\s+/) : t.split(/,\s*/)
+  // The form asks for one problem per line, so a line break wins over commas inside a line.
+  const parts = /\d+\.\s+/.test(t) ? t.split(/\d+\.\s+/) : /\n/.test(t) ? t.split(/\n+/) : t.split(/,\s*/)
   return parts.map((s) => s.trim()).filter(Boolean)
 }
 
