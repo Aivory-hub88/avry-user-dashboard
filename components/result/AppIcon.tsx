@@ -30,7 +30,7 @@ const LOGO: Record<string, string> = {
   'Airtable': 'airtable',
   'Google Looker Studio': 'lookerStudio',
   'Midtrans': 'midtrans',
-  'Aivory Suite (Sheet, Paper, PDF)': 'aivorySuite',
+  'Aivory Suite (Sheet, Paper, PDF)': 'icons/aivory-suite',
   'Aivory Mail': 'icons/aivory-mail',
   'Mekari Qontak': 'qontak',
   'Mekari Jurnal': 'mekariJurnal',
@@ -47,7 +47,7 @@ const LOGO: Record<string, string> = {
 }
 
 /** Logos that are already a complete app icon, so they fill the tile. */
-const FILLS_TILE = new Set(['foodics', 'qontak', 'scribe'])
+const FILLS_TILE = new Set(['foodics', 'icons/aivory-suite', 'qontak', 'scribe'])
 
 export function logoFileFor(name: string): string | null {
   return LOGO[name] ?? null
