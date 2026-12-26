@@ -15,9 +15,9 @@ it.skipIf(!dir)('scores the matcher', () => {
   const file = process.env.EVAL_RESULTS
   const results: { set: string; id: string; run: number; matches?: ProcessMatch[]; error?: string }[] | null =
     file ? JSON.parse(fs.readFileSync(path.join(dir!, file), 'utf8')).results : null
-  for (const set of ['cases', 'holdout', 'holdout-2', 'holdout-3', 'holdout-4']) {
+  for (const set of ['cases', 'holdout', 'holdout-2', 'holdout-3', 'holdout-4', 'holdout-5', 'holdout-6']) {
     const cases = fs.readFileSync(path.join(dir!, `${set}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
-    const s = { expected: 0, hit: 0, shown: 0, forbidden: 0, quotes: 0, realQuotes: 0, hours: 0, hoursOk: 0, unmappedOk: 0, errors: 0, n: 0 }
+    const s = { expected: 0, hit: 0, shown: 0, forbidden: 0, quotes: 0, realQuotes: 0, hours: 0, hoursOk: 0, hoursExtra: 0, unmappedOk: 0, errors: 0, n: 0 }
     const notes: string[] = []
     for (const c of cases) {
       const rows = results ? results.filter((r) => r.set === set && r.id === c.id) : [{ run: 0, matches: matchProcessesLocally(c.answers) }]
@@ -41,16 +41,19 @@ it.skipIf(!dir)('scores the matcher', () => {
         s.realQuotes += valid.length
         s.hours += Object.keys(c.gold.hours).length
         s.hoursOk += Object.keys(c.gold.hours).length - wrongHours.length
+        // Hours the client did not give to this process are as wrong as missing ones.
+        const inventedHours = found.processes.filter((p) => p.statedHours !== null && !(p.processId in c.gold.hours)).map((p) => p.processId)
+        s.hoursExtra += inventedHours.length
         s.unmappedOk += found.unmapped.length === c.gold.unmapped ? 1 : 0
-        if (missed.length || extra.length || wrongHours.length) {
-          notes.push(`  ${c.id}#${r.run} missed=[${missed}] extra=[${extra}] hours=[${wrongHours.map(([i]) => i)}]`)
+        if (missed.length || extra.length || wrongHours.length || inventedHours.length) {
+          notes.push(`  ${c.id}#${r.run} missed=[${missed}] extra=[${extra}] hours=[${wrongHours.map(([i]) => i)}] hoursInvented=[${inventedHours}]`)
         }
       }
     }
     console.log([
       `${set}: ${s.n} replies, ${s.errors} errors`,
       `  found ${pct(s.hit, s.expected)} | precise ${pct(s.hit, s.shown)} | forbidden ${s.forbidden}`,
-      `  quotes real ${pct(s.realQuotes, s.quotes)} | hours ${pct(s.hoursOk, s.hours)} | unmapped count ${pct(s.unmappedOk, s.n)}`,
+      `  quotes real ${pct(s.realQuotes, s.quotes)} | hours ${pct(s.hoursOk, s.hours)}, invented ${s.hoursExtra} | unmapped count ${pct(s.unmappedOk, s.n)}`,
       ...notes,
     ].join('\n'))
     expect(s.n).toBeGreaterThan(0)
