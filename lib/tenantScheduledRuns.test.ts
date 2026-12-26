@@ -9,6 +9,8 @@ import {
 
 const shape = (over: Partial<ScheduleShape> = {}): ScheduleShape => ({ ...DEFAULT_SHAPE, ...over })
 
+import { readableToolName } from './tenantScheduledRuns'
+
 describe('buildCronExpression — the UI cannot express a schedule the backend will refuse', () => {
   it('always writes a literal minute, never a wildcard or a step', () => {
     // This is the safety property, not a formatting detail: the backend
@@ -91,5 +93,13 @@ describe('parseCronExpression — editing reopens the controls that wrote the sc
 
   it('tolerates the whitespace a stored expression might carry', () => {
     expect(parseCronExpression('  0   9  *  *  *  ')).toMatchObject({ cadence: 'daily', hour: 9, minute: 0 })
+  })
+})
+
+describe('readableToolName', () => {
+  it('turns a tool id into words', () => {
+    expect(readableToolName('GMAIL__SEND_EMAIL')).toBe('Gmail: send email')
+    expect(readableToolName('calculator')).toBe('Calculator')
+    expect(readableToolName('')).toBe('')
   })
 })

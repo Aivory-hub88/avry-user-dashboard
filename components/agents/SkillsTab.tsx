@@ -25,13 +25,6 @@ interface SkillsTabProps {
   agentType: string
 }
 
-const ORIGIN_LABEL_KEY: Record<string, string> = {
-  workspace: 'skillOriginWorkspace',
-  'open-skills': 'skillOriginOpenSkills',
-  plugin: 'skillOriginPlugin',
-  bundle: 'skillOriginBundle',
-}
-
 export default function SkillsTab({ agentType }: SkillsTabProps) {
   const t = useTranslations('customizeAgent')
   const [skills, setSkills] = useState<AgentSkill[]>([])
@@ -66,7 +59,7 @@ export default function SkillsTab({ agentType }: SkillsTabProps) {
 
   if (error) {
     return (
-      <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+      <div className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
         {error}
       </div>
     )
@@ -74,10 +67,6 @@ export default function SkillsTab({ agentType }: SkillsTabProps) {
 
   return (
     <div className="space-y-3">
-      <div className="px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-white/45 text-[11.5px] leading-relaxed">
-        {t('skillsIntro')}
-      </div>
-
       {skills.length === 0 ? (
         <div className="py-10 text-center text-white/40 text-[13px]">{t('skillsEmpty')}</div>
       ) : (
@@ -85,14 +74,9 @@ export default function SkillsTab({ agentType }: SkillsTabProps) {
           {skills.map((skill) => (
             <div
               key={skill.name}
-              className="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]"
+              className="px-4 py-3 rounded-xl bg-white/[0.05]"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-white/80 text-[13px] font-medium truncate">{skill.name}</div>
-                <span className="shrink-0 px-2.5 py-1 rounded-full border bg-white/[0.06] border-white/10 text-white/50 text-[11px] font-medium">
-                  {t(ORIGIN_LABEL_KEY[skill.origin] ?? 'skillOriginOther')}
-                </span>
-              </div>
+              <div className="text-white/85 text-[13px] font-medium break-words">{skill.name}</div>
               {skill.description && (
                 <div className="mt-1.5 text-white/45 text-[11.5px] leading-[1.5]">
                   {skill.description}

@@ -316,3 +316,10 @@ function toInt(raw: string, min: number, max: number): number | null {
   const n = Number(raw)
   return n >= min && n <= max ? n : null
 }
+
+/** `GMAIL__SEND_EMAIL` as a person would write it: `Gmail: send email`. */
+export function readableToolName(raw: string): string {
+  const [app, ...rest] = raw.split('__').map((part) => part.replace(/_/g, ' ').trim().toLowerCase())
+  const name = app.charAt(0).toUpperCase() + app.slice(1)
+  return rest.length > 0 ? `${name}: ${rest.join(' ')}` : name
+}

@@ -32,7 +32,7 @@
  */
 import { askConfirm } from '@/lib/askConfirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { getCredits, type CreditStatus } from '@/lib/agentProfiles'
 import {
   DEFAULT_SHAPE,
@@ -43,6 +43,7 @@ import {
   dismissLapsedApproval,
   listScheduledRuns,
   parseCronExpression,
+  readableToolName,
   supportedTimeZones,
   updateScheduledRun,
   type Cadence,
@@ -53,6 +54,9 @@ import {
 
 const inputClass =
   'w-full px-3.5 py-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-white/90 text-[13px] placeholder-white/25 focus:outline-none focus:border-accent/40 transition-colors'
+
+const selectClass =
+  'w-full px-3.5 py-2.5 rounded-lg bg-[#3a3a40]! hover:bg-[#46464d]! border-0! border-r-[10px]! border-solid! border-r-transparent! text-white/90 text-[13px] cursor-pointer transition-colors'
 
 const CADENCES: Cadence[] = ['daily', 'weekdays', 'weekly', 'monthly']
 const MAX_PROMPT = 2000
@@ -299,7 +303,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-white/45 text-[11.5px] leading-relaxed">
+      <div className="px-0.5 text-white/50 text-[12px] leading-relaxed">
         {t('scheduleBillingNote')}
       </div>
 
@@ -329,7 +333,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
       )}
 
       {listError && (
-        <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+        <div className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
           {listError}
         </div>
       )}
@@ -358,7 +362,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
           rather than after it. */}
       {!formOpen &&
         (atQuota ? (
-          <div className="px-4 py-2.5 rounded-xl bg-amber-warn/[0.08] border border-amber-warn/20 text-amber-warn/90 text-[11.5px] leading-relaxed">
+          <div className="px-4 py-2.5 rounded-xl bg-amber-warn/[0.1] text-amber-warn/90 text-[11.5px] leading-relaxed">
             {quota!.perAgentLimit === 0
               ? t('scheduleQuotaNoneHint', { plan: quota!.tierLabel })
               : t('scheduleQuotaFullHint', { limit: quota!.perAgentLimit, plan: quota!.tierLabel })}
@@ -374,9 +378,9 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
         ))}
 
       {formOpen && (
-        <div className="space-y-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+        <div className="space-y-4 rounded-xl bg-white/[0.05] p-4">
           {formError && (
-            <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300/90 text-[12px]">
+            <div className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-300/90 text-[12px]">
               {formError}
             </div>
           )}
@@ -475,7 +479,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
                 </label>
                 <select
                   id="schedule-weekday"
-                  className={`${inputClass} cursor-pointer`}
+                  className={selectClass}
                   value={shape.weekday}
                   onChange={(e) => setShape((s) => ({ ...s, weekday: Number(e.target.value) }))}
                 >
@@ -495,7 +499,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
                 </label>
                 <select
                   id="schedule-dom"
-                  className={`${inputClass} cursor-pointer`}
+                  className={selectClass}
                   value={shape.dayOfMonth}
                   onChange={(e) => setShape((s) => ({ ...s, dayOfMonth: Number(e.target.value) }))}
                 >
@@ -519,7 +523,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
             <div className="text-white/35 text-[11px] mb-1.5 -mt-0.5">{t('scheduleTimezoneHint')}</div>
             <select
               id="schedule-tz"
-              className={`${inputClass} cursor-pointer`}
+              className={selectClass}
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
             >
@@ -548,7 +552,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
               type="button"
               onClick={closeForm}
               disabled={submitting}
-              className="px-4 py-2.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/60 hover:text-white/85 text-[13px] transition-colors duration-150 ease-out disabled:opacity-40"
+              className="px-4 py-2.5 rounded-lg text-[13px] disabled:opacity-50 bg-[#3a3a40] hover:bg-[#46464d] text-white/85 transition-[background-color,transform] duration-150 active:scale-[0.98]"
             >
               {t('scheduleCancel')}
             </button>
@@ -577,21 +581,22 @@ function ScheduleRow({
   onDismissLapsed: () => void
 }) {
   const t = useTranslations('customizeAgent')
+  const locale = useLocale()
 
   // Reported, not derived. `enabled` is what the tenant asked for; `status`
   // is whether Cerveau has actually taken the job on. The gap between them
   // is real and is exactly what a tenant needs to see.
   const pill =
     run.status === 'active'
-      ? { label: t('scheduleStatusActive'), className: 'bg-accent/15 border-accent/25 text-[var(--color-accent-text)]' }
+      ? { label: t('scheduleStatusActive'), className: 'bg-accent/15 text-[var(--color-accent-text)]' }
       : run.status === 'failed'
-        ? { label: t('scheduleStatusFailed'), className: 'bg-red-500/10 border-red-500/20 text-red-300/90' }
+        ? { label: t('scheduleStatusFailed'), className: 'bg-red-500/10 text-red-300/90' }
         : run.status === 'paused'
-          ? { label: t('scheduleStatusPaused'), className: 'bg-white/[0.06] border-white/10 text-white/50' }
-          : { label: t('scheduleStatusPending'), className: 'bg-amber-warn/15 border-amber-warn/25 text-amber-warn' }
+          ? { label: t('scheduleStatusPaused'), className: 'bg-white/[0.07] text-white/55' }
+          : { label: t('scheduleStatusPending'), className: 'bg-amber-warn/15 text-amber-warn' }
 
   return (
-    <div className="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+    <div className="px-4 py-3 rounded-xl bg-white/[0.05]">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-white/80 text-[13px] font-medium truncate">{run.name}</div>
@@ -599,7 +604,7 @@ function ScheduleRow({
             {cadence} · {run.timezone}
           </div>
         </div>
-        <span className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-medium ${pill.className}`}>
+        <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium ${pill.className}`}>
           {pill.label}
         </span>
       </div>
@@ -615,11 +620,11 @@ function ScheduleRow({
           lapse is a fact about a past run, not about the row's current
           state. */}
       {run.last_lapsed_at && (
-        <div className="mt-2 flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg bg-amber-warn/[0.08] border border-amber-warn/20">
+        <div className="mt-2 flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg bg-amber-warn/[0.1]">
           <div className="text-amber-warn/90 text-[11.5px] leading-[1.4]">
             {t('scheduleLapsedNotice', {
-              tool: run.last_lapsed_tool ?? '',
-              date: new Date(run.last_lapsed_at).toLocaleDateString(undefined, {
+              tool: readableToolName(run.last_lapsed_tool ?? ''),
+              date: new Date(run.last_lapsed_at).toLocaleDateString(locale, {
                 month: 'short',
                 day: 'numeric',
               }),
@@ -643,7 +648,7 @@ function ScheduleRow({
           type="button"
           disabled={busy}
           onClick={onToggle}
-          className="text-[var(--color-accent-text)]/70 hover:text-[var(--color-accent-text)] text-[11.5px] transition-colors duration-150 ease-out disabled:opacity-40"
+          className="text-white/70 hover:text-white text-[11.5px] transition-colors duration-150 ease-out disabled:opacity-40"
         >
           {busy ? t('scheduleWorking') : run.enabled ? t('schedulePause') : t('scheduleResume')}
         </button>
