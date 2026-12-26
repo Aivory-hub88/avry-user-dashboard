@@ -122,7 +122,8 @@ export interface BlueprintV1DeploymentWave {
 export interface BlueprintV1DeploymentPlan {
   phase: string
   estimated_impact: string
-  estimated_roi_months: number
+  /** null when the diagnostic has no payback figure. */
+  estimated_roi_months: number | null
   waves: BlueprintV1DeploymentWave[]
 }
 

@@ -162,7 +162,7 @@ function normalizeDeploymentPlan(raw: any): BlueprintV1DeploymentPlan {
     return {
       phase: typeof raw?.phase === 'string' ? raw.phase : 'Blueprint draft',
       estimated_impact: typeof raw?.estimated_impact === 'string' ? raw.estimated_impact : '',
-      estimated_roi_months: typeof raw?.estimated_roi_months === 'number' ? raw.estimated_roi_months : 6,
+      estimated_roi_months: typeof raw?.estimated_roi_months === 'number' ? raw.estimated_roi_months : null,
       waves: Array.isArray(raw?.waves) ? raw.waves : [],
     }
   }
@@ -189,7 +189,7 @@ function normalizeDeploymentPlan(raw: any): BlueprintV1DeploymentPlan {
       .map((p: any) => (typeof p.estimated_impact === 'string' ? p.estimated_impact : ''))
       .filter(Boolean)
       .join(' '),
-    estimated_roi_months: typeof first.estimated_roi_months === 'number' ? first.estimated_roi_months : 6,
+    estimated_roi_months: typeof first.estimated_roi_months === 'number' ? first.estimated_roi_months : null,
     waves,
   }
 }
@@ -241,17 +241,17 @@ export function parseBlueprintContent(content: string): BlueprintV1 | null {
  * The one number in this route that must never come from an LLM or a
  * hardcoded constant when real data exists: derive it from the diagnostic
  * engine's own ROI projection (services/deepDiagnostic.ts `calculateROI`),
- * falling back to a generic default only when that projection genuinely
- * couldn't be computed (see §1.6 row 11 of DEEP-DIAGNOSTIC-EXPERIENCE-V2-PLANNING.md).
+ * or null when that projection couldn't be computed, so that no made-up
+ * payback reaches the page or the documents (see §1.6 row 11 of DEEP-DIAGNOSTIC-EXPERIENCE-V2-PLANNING.md).
  */
-export function deriveEstimatedRoiMonths(rawDiagnostic: any): number {
+export function deriveEstimatedRoiMonths(rawDiagnostic: any): number | null {
   const diagnostic = withoutTeamDependentFigures(rawDiagnostic)
   const calc = diagnostic?.calculations
   const months = calc?.netPaybackMonths ?? calc?.paybackMonths
   if (typeof months === 'number' && isFinite(months) && months > 0) {
     return Math.max(1, Math.round(months))
   }
-  return 6
+  return null
 }
 
 export function buildBlueprintFromText(content: string, rawDiagnostic: any): BlueprintV1 {

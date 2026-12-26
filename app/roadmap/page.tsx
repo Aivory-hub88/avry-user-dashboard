@@ -12,6 +12,7 @@ import { asset } from '@/lib/asset'
 import GrainHeader from '@/components/ui/GrainHeader'
 import GenerateButton from '@/components/ui/GenerateButton'
 import PoweredByAether from '@/components/ui/PoweredByAether'
+import { getKpiStatus } from '@/lib/kpiStatus'
 import { generateRoadmapAsync } from '@/lib/roadmapGeneration'
 import { loadRoadmapDiagnostics, resolveRoadmapPlaceholders } from '@/lib/roadmapDiagnostics'
 
@@ -63,17 +64,6 @@ const LS_KPI_ACTUALS    = 'aivory_roadmap_kpi_actuals';
 const LS_START_DATE     = 'aivory_roadmap_start_date';
 const LS_PHASE_COMPLETE = 'aivory_roadmap_phase_complete';
 
-// ─── Cover page intro ─────────────────────────────────────────
-// Kept generic (no fabricated numbers) — this used to hardcode a fixed
-// "62.5%... 361 hours... Month 12" outcome regardless of the roadmap's
-// actual phases/KPIs, which never matched most roadmaps.
-// Framed around the business-operations transformation, not "AI" as the
-// subject — AI/automation is the mechanism, not the headline.
-const COVER_INTRO: Record<'en' | 'id', string> = {
-  en: 'This Transformation Roadmap translates the findings from your Business Operations Analysis and the architectural decisions captured in your Transformation Blueprint into a phased, milestone-driven execution plan. Use it to track deployment progress by checking off milestones, recording KPI actuals against targets, and exporting a snapshot at the end of each phase for stakeholder review.',
-  id: 'Roadmap Transformasi ini menerjemahkan temuan dari Analisis Operasional Bisnis Anda dan keputusan arsitektur yang tertuang dalam Blueprint Transformasi Anda menjadi rencana eksekusi bertahap berbasis milestone. Gunakan dokumen ini untuk melacak progres penerapan dengan mencentang milestone, mencatat KPI aktual terhadap target, dan mengekspor ringkasan pada akhir setiap fase untuk ditinjau pemangku kepentingan.',
-};
-
 // ─── Milestone resource links (Feature 4) ─────────────────────
 // labelKey references a key in the "roadmap" i18n namespace (translated at render time).
 const MILESTONE_RESOURCES: Record<string, { link: string; labelKey: string }> = {
@@ -94,23 +84,6 @@ function getResourceForMilestone(title: string): { link: string; labelKey: strin
 }
 
 // ─── KPI color indicator logic (Feature 2) ────────────────────
-function parseNumeric(v: string): number | null {
-  const cleaned = v.replace(/[^0-9.]/g, '');
-  const n = parseFloat(cleaned);
-  return isNaN(n) ? null : n;
-}
-
-function getKpiStatus(target: string, actual: string | undefined): 'green' | 'yellow' | 'red' | 'none' {
-  if (!actual || actual.trim() === '') return 'none';
-  const t = parseNumeric(target);
-  const a = parseNumeric(actual);
-  if (t === null || a === null || t === 0) return 'none';
-  const ratio = a / t;
-  if (ratio >= 1) return 'green';
-  if (ratio >= 0.5) return 'yellow';
-  return 'red';
-}
-
 const STATUS_COLORS = {
   green:  { bg: 'rgba(76,175,80,0.12)', border: 'rgba(76,175,80,0.35)', dot: '#4CAF50' },
   yellow: { bg: T.yellowDim, border: 'rgba(251,191,36,0.3)', dot: T.yellow },
@@ -459,7 +432,7 @@ function KpiCard({ kpi, actual, onActualChange }: {
   kpi: AiryRoadmapKpi; actual: string; onActualChange: (val: string) => void;
 }) {
   const t = useTranslations("roadmap");
-  const status = getKpiStatus(kpi.target, actual);
+  const status = getKpiStatus(kpi.target, actual, kpi.label);
   const colors = STATUS_COLORS[status];
   const [focused, setFocused] = useState(false);
 
@@ -761,188 +734,6 @@ function BtnSecondary({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-// ─── Export PDF (Feature 6) ───────────────────────────────────
-async function exportRoadmapPdf(
-  roadmap: AiryRoadmap,
-  allChecked: Record<string, Record<string, boolean>>,
-  kpiActuals: Record<string, string>,
-  phaseCompletes: Record<string, boolean>,
-  locale: 'en' | 'id' = 'en',
-  companyName: string = 'Company',
-) {
-  const { default: jsPDF } = await import('jspdf');
-  const { applyPremiumCovers, renderAivoryNote, loadManrope, pageBg, pageFooter, sectionLabel, renderNarrative, thinDiv, F, FB } = await import('@/lib/pdfExport');
-
-  const tr = (en: string, id: string) => locale === 'id' ? id : en
-
-  const doc = new jsPDF('p', 'mm', 'a4');
-  await loadManrope(doc);
-
-  const ML = 18;
-  const PAGE_W = 210;
-  const PAGE_H = 297;
-
-  // Overall stats
-  const totalMilestones = roadmap.phases.reduce((s, p) => s + p.milestones.length, 0);
-  const checkedMilestones = roadmap.phases.reduce((s, p) => {
-    const pc = allChecked[p.id] || {};
-    return s + Object.values(pc).filter(Boolean).length;
-  }, 0);
-  const overallPct = totalMilestones > 0 ? Math.round((checkedMilestones / totalMilestones) * 100) : 0;
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
-
-  // Cover — matches Blueprint's "Transformation\nBlueprint" branding (this
-  // used to say "AI Implementation Roadmap" and put `roadmap.title` — a
-  // generic roadmap title like "Transformation Roadmap", not the company —
-  // in the "company" slot, so the note on the next page literally read
-  // "Dear Transformation Roadmap,". Use the real company name instead.
-  await applyPremiumCovers(doc, 'front', tr('Transformation\nRoadmap', 'Roadmap\nTransformasi'), {
-    company: companyName,
-    date: dateStr,
-    reportId: `RM-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-001`
-  });
-
-  // ── A note from Aivory ───────────────────────────────────
-  renderAivoryNote(doc, {
-    greeting: tr(`Dear ${companyName},`, `Kepada ${companyName},`),
-    paragraphs: [
-      tr(
-        `This is your Transformation Roadmap: the phased, milestone-by-milestone plan that turns your blueprint into deployed, working systems. It sequences what to build, in what order, and how to measure that each phase is landing.`,
-        `Ini adalah Roadmap Transformasi Anda dalam rencana bertahap, milestone demi milestone, yang mengubah blueprint menjadi sistem yang benar-benar berjalan. Roadmap ini menyusun apa yang perlu dibangun, dalam urutan yang tepat, serta bagaimana mengukur keberhasilan di setiap fase.`
-      ),
-      tr(
-        `Use it as a living document. As your team checks off milestones and records KPI actuals, the roadmap tracks how far you have progressed toward a fully operational AI capability.`,
-        `Gunakan dokumen ini sebagai living document. Seiring tim Anda menyelesaikan setiap milestone dan mencatat KPI aktual, roadmap ini akan menunjukkan seberapa jauh Anda telah bergerak menuju kapabilitas tata kelola bisnis (Business Operation) yang lebih baik.`
-      ),
-    ],
-    footerStats: [
-      { label: tr('Overall Progress', 'Progres Keseluruhan'), value: `${overallPct}%` },
-      { label: tr('Milestones', 'Milestone'), value: `${checkedMilestones}/${totalMilestones}`, align: 'right' },
-    ],
-  }, locale);
-
-  // Cover page intro (first inner page)
-  doc.addPage();
-  pageBg(doc);
-  pageFooter(doc);
-  let y = ML;
-  y = sectionLabel(doc, y, tr('About This Roadmap', 'Tentang Roadmap Ini'));
-  y = renderNarrative(doc, y, COVER_INTRO[locale]);
-  y += 6;
-  thinDiv(doc, y);
-
-  // Inner pages
-
-  const checkPage = (need: number) => {
-    if (y + need > PAGE_H - 20) {
-      doc.addPage();
-      pageBg(doc);
-      pageFooter(doc);
-      y = ML;
-    }
-    return y;
-  };
-
-  for (let i = 0; i < roadmap.phases.length; i++) {
-    const phase = roadmap.phases[i];
-    doc.addPage();
-    pageBg(doc);
-    pageFooter(doc);
-    y = ML;
-
-    // Phase header
-    y = sectionLabel(doc, y, `${tr('Phase', 'Fase')} ${i + 1}: ${phase.name}`);
-    doc.setFontSize(9);
-    doc.setTextColor(136, 136, 136);
-    doc.text(phase.timeframe, ML, y);
-    y += 6;
-
-    if (phaseCompletes[phase.id]) {
-      doc.setFontSize(9);
-      doc.setTextColor(76, 175, 80);
-      doc.text(tr('• PHASE COMPLETE', '• FASE SELESAI'), PAGE_W - ML - 40, ML + 5);
-    }
-
-    // Description
-    const desc = phase.description;
-    if (desc) {
-      y = renderNarrative(doc, y, desc, checkPage);
-      y += 4;
-    }
-
-    // Milestones
-    checkPage(16);
-    doc.setFontSize(8);
-    doc.setFont(FB(), 'bold');
-    doc.setTextColor(136, 136, 136);
-    doc.text(tr('MILESTONES', 'MILESTONE'), ML, y);
-    y += 6;
-
-    const phaseChecked = allChecked[phase.id] || {};
-    for (const m of phase.milestones) {
-      checkPage(8);
-      const isChecked = !!phaseChecked[m.id];
-      doc.setFontSize(9.5);
-      doc.setFont(F(), 'normal');
-      doc.setTextColor(isChecked ? 136 : 30, isChecked ? 136 : 30, isChecked ? 136 : 30);
-      doc.text(`>  ${m.title}`, ML + 2, y);
-      y += 6;
-    }
-    y += 4;
-
-    // KPIs
-    if (phase.kpis.length > 0) {
-      checkPage(16);
-      doc.setFontSize(8);
-      doc.setFont(FB(), 'bold');
-      doc.setTextColor(136, 136, 136);
-      doc.text(tr('KPI TARGETS', 'TARGET KPI'), ML, y);
-      y += 6;
-
-      for (const k of phase.kpis) {
-        checkPage(24);
-        const actual = kpiActuals[k.id] || '—';
-        const status = getKpiStatus(k.target, kpiActuals[k.id]);
-        const statusLabel = status === 'green' ? tr('● On Track', '● Sesuai Target') : status === 'yellow' ? tr('● Progressing', '● Dalam Progres') : status === 'red' ? tr('● Below Target', '● Di Bawah Target') : '';
-
-        doc.setFontSize(9);
-        doc.setFont(FB(), 'bold');
-        doc.setTextColor(30, 30, 30);
-        // Wrap: a long label or target used to run off the page.
-        const labelLines: string[] = doc.splitTextToSize(k.label, PAGE_W - 2 * ML - 2);
-        doc.text(labelLines, ML + 2, y);
-        y += 5 * labelLines.length;
-
-        doc.setFont(F(), 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(80, 80, 80);
-        const targetActualLine = tr(`Target: ${k.target}  ·  Actual: ${actual}`, `Target: ${k.target}  ·  Aktual: ${actual}`);
-        const targetLines: string[] = doc.splitTextToSize(targetActualLine, PAGE_W - 2 * ML - 34);
-        doc.text(targetLines, ML + 4, y);
-        y += 5 * (targetLines.length - 1);
-
-        if (statusLabel) {
-          const sColor = status === 'green' ? [76, 175, 80] : status === 'yellow' ? [251, 191, 36] : [248, 113, 113];
-          doc.setTextColor(sColor[0], sColor[1], sColor[2]);
-          doc.text(`  ${statusLabel}`, ML + 4 + doc.getTextWidth(targetLines[targetLines.length - 1]), y);
-        }
-        y += 7;
-      }
-    }
-
-    thinDiv(doc, y);
-    y += 6;
-  }
-
-  // Back cover
-  doc.addPage();
-  await applyPremiumCovers(doc, 'back', '', {});
-
-  const safeCompany = companyName.replace(/[^a-zA-Z0-9-_]/g, '-').replace(/-+/g, '-').slice(0, 40);
-  doc.save(`Aivory-Roadmap-${safeCompany}-${now.toISOString().slice(0, 10)}.pdf`);
-}
-
 // ─── Empty state ──────────────────────────────────────────────
 function EmptyState({ generating, error, onGenerate, router }: {
   generating: boolean; error: string | null;
@@ -1190,8 +981,10 @@ export default function RoadmapPage() {
     // company — pull the real company name from the linked blueprint.
     const companyName = (() => {
       try { return JSON.parse(localStorage.getItem('aivory_blueprint') || '{}')?.organization?.name } catch { return undefined }
-    })() || 'Company';
-    exportRoadmapPdf(roadmap, allChecked, kpiActuals, phaseCompletes, locale, companyName);
+    })();
+    // Loaded on click, so jsPDF and the cover images stay out of the page bundle.
+    void import('@/lib/roadmapPdf').then(({ exportRoadmapPdf }) =>
+      exportRoadmapPdf(roadmap, { checked: allChecked, actuals: kpiActuals, completes: phaseCompletes }, locale, companyName));
   }, [roadmap, allChecked, kpiActuals, phaseCompletes, locale]);
 
   const font = "var(--font-manrope), 'Manrope', system-ui, sans-serif";
