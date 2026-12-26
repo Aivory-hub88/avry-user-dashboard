@@ -168,9 +168,8 @@ describe("Aivory's own apps", () => {
     expect(suite.priceBasis).toBe('team_size')
     expect(formatPick(suite, 'IDR', 16_000, 'id')).toBe('Per bulan: US$10 s.d. 5 orang · US$19 s.d. 10 · US$29 s.d. 15')
   })
-  it('shows the yearly Mail price, not a rounded monthly one', () => {
+  it('shows the regular yearly Mail prices, not the Early Access ones', () => {
     const mail = CATALOG_FOR_TESTS.find((e) => e.name === 'Aivory Mail')!
-    expect(formatPick(mail, 'USD', 1, 'en')).toBe('US$15/year for 15 mailboxes · Early Access until Feb 2027, regular US$69')
-    expect(mail.priceUSD * 12).toBe(15)
+    expect(formatPick(mail, 'USD', 1, 'en')).toBe('Per year: US$29 for 5 mailboxes · US$49 for 10 · US$69 for 15')
   })
 })

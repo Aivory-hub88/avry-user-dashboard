@@ -17,7 +17,6 @@
  */
 import type { CurrencyCode } from '@/lib/resultFormatters'
 import { formatCompactLocal } from '@/lib/currencyBands'
-import { MAIL_ANNUAL_PRICE_USD, MAIL_INCLUDED_MAILBOXES } from '@/lib/tiers'
 
 /**
  * Short signals ("pos", "form", "lead", "sku") must match as whole words —
@@ -38,7 +37,7 @@ export type Market = 'id' | 'sg' | 'my' | 'au' | 'ae' | 'sa' | 'om' | 'in' | 'jp
 export type PriceBasis =
   | 'per_user' | 'per_employee' | 'flat' | 'self_host'
   | 'per_location'     // per outlet/branch (POS)
-  | 'team_size'        // monthly price steps up with the number of people (priceNote)
+  | 'team_size'        // price steps up with the number of people or mailboxes (priceNote)
   | 'transaction_fee'  // no subscription; a fee per payment (priceNote)
   | 'usage'            // metered (per page/message) — priceNote
   | 'quote'            // no public price — sales quote (priceNote optional)
@@ -686,13 +685,13 @@ const CATALOG: CatalogEntry[] = [
   {
     name: 'Aivory Mail',
     category: { en: 'Business email', id: 'Email bisnis' },
-    priceUSD: MAIL_ANNUAL_PRICE_USD / 12,
-    priceBasis: 'flat',
-    // Early Access price; the regular one starts in February 2027 (aivory.uk/product/mail).
-    // Then: update lib/tiers.ts with avry-payments and drop the second half of this note.
+    // The regular price, not the Early Access one checkout still charges until
+    // February 2027 (lib/tiers.ts): a report is read long after it is made.
+    priceUSD: 29 / 12,
+    priceBasis: 'team_size',
     priceNote: {
-      en: `US$${MAIL_ANNUAL_PRICE_USD}/year for ${MAIL_INCLUDED_MAILBOXES} mailboxes · Early Access until Feb 2027, regular US$69`,
-      id: `US$${MAIL_ANNUAL_PRICE_USD}/tahun untuk ${MAIL_INCLUDED_MAILBOXES} mailbox · Early Access s.d. Feb 2027, harga normal US$69`,
+      en: 'Per year: US$29 for 5 mailboxes · US$49 for 10 · US$69 for 15',
+      id: 'Per tahun: US$29 untuk 5 mailbox · US$49 untuk 10 · US$69 untuk 15',
     },
     priceCheckedAt: '2026-12-26',
     regions: ['global'],
