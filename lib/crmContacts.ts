@@ -45,6 +45,15 @@ export function daysSince(iso: string | undefined | null, now: Date = new Date()
   return Math.max(0, Math.round((b - a) / DAY_MS))
 }
 
+/** When a deal was closed, for a list row: "today", "1 day ago", "last week", "3 weeks ago", "2 mo ago". */
+export function closedAgo(days: number | null): string {
+  if (days === null || days < 1) return "today"
+  if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`
+  if (days < 14) return "last week"
+  if (days < 30) return `${Math.floor(days / 7)} weeks ago`
+  return `${Math.floor(days / 30)} mo ago`
+}
+
 export function contactedLabel(days: number | null): string {
   if (days === null) return "Never"
   if (days === 0) return "Today"

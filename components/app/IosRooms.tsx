@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
+import { createPortal } from "react-dom"
 import { useRouter } from "next/navigation"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, Screen, Tile } from "@/components/app/iosUi"
@@ -49,6 +50,7 @@ function Body({ text }: { text: string }) {
 function Conversation({ room }: { room: Room }) {
   const timeline = useDiscussionResource<{ messages: TimelineMessage[]; tasks: SpaceAgentTask[] }>(`/api/workspace/${room.id}/timeline`, { cache: true })
   const [members, setMembers] = useState<RoomMembers | null>(null)
+  const [membersFailed, setMembersFailed] = useState(false)
   const [showMembers, setShowMembers] = useState(false)
   const [draft, setDraft] = useState("")
   const [pending, setPending] = useState<Pending[]>([])
@@ -56,11 +58,14 @@ function Conversation({ room }: { room: Room }) {
   const threadRef = useRef<HTMLDivElement>(null)
 
   const loadMembers = useCallback(async () => {
+    setMembersFailed(false)
     try {
       const r = await fetch(`/api/workspace/${room.id}/members`, { headers: collabAuthHeaders(), cache: "no-store" })
-      setMembers(r.ok ? await r.json() : null)
+      if (!r.ok) throw new Error(String(r.status))
+      setMembers(await r.json())
     } catch {
-      /* the list stays as it was */
+      // A list that is already there stays; the sheet says so only when it has nothing to show.
+      setMembersFailed(true)
     }
   }, [room.id])
   useEffect(() => {
@@ -81,6 +86,9 @@ function Conversation({ room }: { room: Room }) {
 
   const post = useCallback(
     async (p: Pending) => {
+      // A retry goes back to "sending", so a second tap cannot post the message twice.
+      setError(null)
+      setPending((cur) => cur.map((x) => (x.id === p.id ? { ...x, failed: false } : x)))
       try {
         const r = await fetch(`/api/workspace/${room.id}/messages`, {
           method: "POST",
@@ -103,7 +111,6 @@ function Conversation({ room }: { room: Room }) {
     if (!raw) return
     const p: Pending = { id: `p-${Date.now()}`, body: tokenizeMentions(raw, agents), failed: false }
     setDraft("")
-    setError(null)
     setPending((cur) => [...cur, p])
     followNewest()
     void post(p)
@@ -119,7 +126,9 @@ function Conversation({ room }: { room: Room }) {
           {members ? `${headcount} members` : "Members"}
         </button>
       </div>
-      <div ref={threadRef} className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-auto px-4 pb-3">
+      <div ref={threadRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pb-3">
+        {/* Pushes a short thread down to the composer. Not justify-end: that puts older messages out of reach of scrolling. */}
+        <div aria-hidden="true" className="mt-auto" />
         {timeline.error && !timeline.data ? (
           <Screen title="Can’t load this workspace" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
         ) : messages.length === 0 && pending.length === 0 && !timeline.loading ? (
@@ -143,7 +152,7 @@ function Conversation({ room }: { room: Room }) {
           )
         })}
         {pending.map((p) => (
-          <button key={p.id} type="button" onClick={() => p.failed && void post({ ...p, failed: false })} className="flex gap-2.5 text-left" style={{ opacity: p.failed ? 1 : 0.6 }}>
+          <button key={p.id} type="button" onClick={() => p.failed && void post(p)} className="flex gap-2.5 text-left" style={{ opacity: p.failed ? 1 : 0.6 }}>
             <Initials name="You" />
             <div className="min-w-0 flex-1">
               <div className="text-xs">
@@ -195,7 +204,7 @@ function Conversation({ room }: { room: Room }) {
           </button>
         </div>
       </div>
-      {showMembers && <IosRoomMembers roomId={room.id} roomTitle={room.title} members={members} onClose={() => setShowMembers(false)} onChanged={() => void loadMembers()} />}
+      {showMembers && <IosRoomMembers roomId={room.id} roomTitle={room.title} members={members} failed={membersFailed} onRetry={() => void loadMembers()} onClose={() => setShowMembers(false)} onChanged={() => void loadMembers()} />}
     </>
   )
 }
@@ -313,7 +322,8 @@ export default function IosRooms() {
           )}
         </>
       ) : null}
-      {creating && (
+      {/* On <body>: this screen is its own layer below the dock, so a dialog inside it would sit under the dock. */}
+      {creating && createPortal(
         <NewRoomDialog
           teams={teams}
           onClose={() => setCreating(false)}
@@ -322,7 +332,8 @@ export default function IosRooms() {
             void load().then(() => setPick(id))
             router.refresh()
           }}
-        />
+        />,
+        document.body,
       )}
     </div>
   )

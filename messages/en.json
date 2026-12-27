@@ -499,6 +499,7 @@
     "enterActual": "Enter actual"
   },
   "agentTeamsPage": {
+    "cancel": "Cancel",
     "title": "Agent teams",
     "intro": "Group agents that should work together, then connect the team to a room or chat.",
     "newTeam": "New team",
@@ -704,6 +705,11 @@
     "telegramScanPost": ".",
     "generateNewQr": "Generate new QR",
     "waitingScan": "Waiting for scan…",
+    "openAppToConnect": "Open {app} to connect",
+    "openApp": "Open {app}",
+    "telegramOpenPre": "Open Telegram and press Start to connect ",
+    "whatsappOpenPre": "Open WhatsApp and send the prepared message to connect ",
+    "waitingConnection": "Waiting for the connection…",
     "openInTelegramDevice": "Or open in Telegram on this device",
     "telegramTargetLabel": "Where to connect",
     "telegramTargetPrivate": "Private chat",
@@ -815,6 +821,7 @@
   "agents": {
     "breadcrumb": "Agents",
     "agentTeams": "Agent teams",
+    "tapAgain": "Tap again",
     "heroTitle": "Meet your team where they already work",
     "heroSubtitle": "Deploy any Aivory agent directly to your communication channels, no extra apps, no friction.",
     "availableAllTiers": "Available for all tiers",
@@ -872,7 +879,7 @@
       "SLA workflows"
     ],
     "leadsTitle": "Sales and Lead Agent",
-    "leadsDesc": "Qualify inbound leads with BANT and run outbound sales plays — ICP, copy, list quality — routed to sales.",
+    "leadsDesc": "Qualify inbound leads with BANT and run outbound sales plays (ICP, copy, list quality), routed to sales.",
     "leadsTools": [
       "BANT scoring",
       "Lead capture",

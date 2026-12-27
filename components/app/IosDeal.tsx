@@ -43,7 +43,9 @@ export default function IosDeal({ id }: { id: string }) {
       setActivities([...acts].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)))
       setState("ready")
     } catch (e) {
-      setState((e as { status?: number }).status === 404 ? "missing" : "failed")
+      // A failed refresh keeps the deal that is on screen; only an empty screen says it failed.
+      const missing = (e as { status?: number }).status === 404
+      setState((s) => (missing ? "missing" : s === "ready" ? s : "failed"))
     }
   }, [id])
   useEffect(() => {
@@ -146,7 +148,7 @@ export default function IosDeal({ id }: { id: string }) {
                   lead={<Initials name={p.name} />}
                   title={p.name}
                   sub={p.title || p.email || ""}
-                  right={
+                  actions={
                     <>
                       {tel && <RoundButton label={`Call ${p.name}`} href={tel}><CallIcon /></RoundButton>}
                       {wa && <RoundButton label={`WhatsApp ${p.name}`} href={wa}><WhatsappIcon size={20} brand /></RoundButton>}
@@ -167,7 +169,8 @@ export default function IosDeal({ id }: { id: string }) {
               <Row
                 key={a.id}
                 lead={a.owner_agent ? <AgentAvatar type={a.owner_agent} size={36} /> : <Initials name="You" />}
-                title={a.body?.split("\n")[0] || KIND_META[a.kind].label}
+                title={a.body?.trim() || KIND_META[a.kind].label}
+                wrap
                 sub={`${who(a)} · ${ago(a.occurred_at)}`}
               />
             ))}

@@ -851,7 +851,7 @@ export default function CustomizeAgentModal({
 
   const handleRevoke = async (conn: ConnectedApp) => {
     if (connectBusyId) return;
-    if (!(await askConfirm(t('revokeConfirm', { name: conn.displayName || conn.appName })))) return;
+    if (!(await askConfirm(t('revokeConfirm', { name: conn.displayName || conn.appName }), { yes: t('revoke'), no: t('scheduleCancel') }))) return;
     setConnectBusyId(conn.appId);
     setConnectFeedback(null);
     try {
@@ -1052,7 +1052,7 @@ export default function CustomizeAgentModal({
 
   const handleDeleteMcpServer = async (id: string, name: string) => {
     if (mcpBusyId) return;
-    if (!(await askConfirm(t('mcpRemoveConfirm', { name })))) return;
+    if (!(await askConfirm(t('mcpRemoveConfirm', { name }), { yes: t('mcpRemove'), no: t('scheduleCancel') }))) return;
     setMcpBusyId(id);
     setMcpListError(null);
     try {
@@ -1133,7 +1133,7 @@ export default function CustomizeAgentModal({
 
   const handleReset = async () => {
     if (!agentType || saving) return;
-    if (!(await askConfirm(t('resetConfirm')))) return;
+    if (!(await askConfirm(t('resetConfirm'), { yes: t('resetToDefault'), no: t('scheduleCancel') }))) return;
     setSaving(true);
     setError(null);
     try {
@@ -1219,7 +1219,7 @@ export default function CustomizeAgentModal({
                     <div className="flex items-baseline justify-between mb-1.5">
                       <label className="text-white/70 text-[12px] font-medium">{t('agentNameLabel')}</label>
                     </div>
-                    <div className={`${inputClass} flex items-center text-white/45 cursor-not-allowed`}>
+                    <div className={`${inputClass} flex items-center text-white/45 cursor-not-allowed ${ios ? 'text-[16px]!' : ''}`}>
                       {agentName || 'Aivory'}
                     </div>
                   </div>
@@ -1342,7 +1342,7 @@ export default function CustomizeAgentModal({
                   return (
                     <div key={slug} className="px-4 py-3 rounded-xl bg-white/[0.05]">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="flex items-center gap-2.5 text-white/80 text-[13px]">
+                        <span className="flex min-w-0 items-center gap-2.5 text-white/80 text-[13px]">
                           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.08]">
                             {iconPath ? (
                               <Image src={asset(iconPath)} alt="" width={18} height={18} className="object-contain" />
@@ -1350,9 +1350,11 @@ export default function CustomizeAgentModal({
                               <span className="text-[11px] font-semibold text-white/60">{label.slice(0, 1)}</span>
                             )}
                           </span>
-                          <span>{label}</span>
-                          <span className={`px-2 py-[2px] rounded-full text-[10.5px] font-medium ${style.className}`}>
-                            {connected ? t('connected') : conn?.status === 'needs_reauth' ? t('needsReconnect') : t('notConnected')}
+                          <span className={ios ? 'flex min-w-0 flex-col gap-0.5 text-[15px]' : 'flex items-center gap-2.5'}>
+                            <span>{label}</span>
+                            <span data-status={conn?.status === 'needs_reauth' ? 'warn' : 'ok'} className={`px-2 py-[2px] rounded-full text-[10.5px] font-medium ${style.className}`}>
+                              {connected ? t('connected') : conn?.status === 'needs_reauth' ? t('needsReconnect') : t('notConnected')}
+                            </span>
                           </span>
                         </span>
                         <span className="flex items-center gap-2 shrink-0">
@@ -1531,7 +1533,7 @@ export default function CustomizeAgentModal({
                                 {!expanded && <div className="text-white/35 text-[11px] truncate">{s.url}</div>}
                               </div>
                             </div>
-                            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium ${style.className}`}>
+                            <span data-status={s.status === 'verification_failed' ? 'warn' : 'ok'} className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium ${style.className}`}>
                               {style.label}
                             </span>
                           </button>
@@ -1571,7 +1573,7 @@ export default function CustomizeAgentModal({
                                   })}
                                 </div>
                               )}
-                              <div className="mt-2.5 flex items-center gap-3">
+                              <div className="ios-actions mt-2.5 flex items-center gap-3">
                                 <button
                                   type="button"
                                   disabled={mcpBusyId === s.id}
@@ -1924,7 +1926,7 @@ export default function CustomizeAgentModal({
                 )}
                 <div className="space-y-2">
                   {/* Built in for every agent (see withConsoleDeployments): nothing to connect, so a status row, not a button. */}
-                  <div className={`w-full flex items-center gap-4 p-4 rounded-xl text-left ${ios ? 'bg-[rgb(214_234_240/0.05)] border border-[rgb(214_234_240/0.09)]' : 'bg-white/[0.05]'}`}>
+                  <div className={`w-full flex items-center gap-4 p-4 rounded-xl text-left ${ios ? 'bg-[rgb(214_234_240/0.05)]' : 'bg-white/[0.05]'}`}>
                     <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5 text-white/80" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3M5.25 20.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
@@ -1973,7 +1975,7 @@ export default function CustomizeAgentModal({
                     </div>
                     <div>
                       <div className="text-white/90 font-medium text-[14px]">{t('telegram')}</div>
-                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'telegram' ? t('telegramGeneratingQr') : t('telegramConnectDesc')}</div>
+                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'telegram' ? t(ios ? 'generating' : 'telegramGeneratingQr') : ios ? t('openAppToConnect', { app: t('telegram') }) : t('telegramConnectDesc')}</div>
                     </div>
                     <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
                       {deployLoading && deployStarting === 'telegram' ? (
@@ -2041,7 +2043,7 @@ export default function CustomizeAgentModal({
                         {t('whatsapp')}
                         <span className={ios ? 'ml-2 align-middle text-xs text-[#9aabb1]' : 'ml-2 align-middle text-[11px] font-normal text-amber-warn/90'}>{t('whatsappAddonBadge')}</span>
                       </div>
-                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'whatsapp' ? t('whatsappGeneratingQr') : t('whatsappConnectDesc')}</div>
+                      <div className="text-white/40 text-[12px] mt-0.5">{deployLoading && deployStarting === 'whatsapp' ? t(ios ? 'generating' : 'whatsappGeneratingQr') : ios ? t('openAppToConnect', { app: t('whatsapp') }) : t('whatsappConnectDesc')}</div>
                     </div>
                     <div className="ml-auto shrink-0 pl-2 text-white/35 group-hover:text-white/75 transition-colors">
                       {deployLoading && deployStarting === 'whatsapp' ? (
@@ -2057,7 +2059,7 @@ export default function CustomizeAgentModal({
               </>
             ) : deployView === 'slack' && slackLink ? (
               <>
-                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
+                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="ios-back flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                   </svg>
@@ -2117,7 +2119,7 @@ export default function CustomizeAgentModal({
               </>
             ) : deployView === 'telegram' && deployLink ? (
               <>
-                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
+                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="ios-back flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                   </svg>
@@ -2131,8 +2133,8 @@ export default function CustomizeAgentModal({
                   {linkStatus === 'connected'
                     ? <>{t('telegramConnectedPre')}<strong className="text-white font-medium">{deployLink.agent_name}</strong>{t('telegramConnectedPost')}</>
                     : linkStatus === 'expired'
-                    ? t('telegramExpired')
-                    : <>{t('telegramScanPre')}<strong className="text-white font-medium">{deployLink.agent_name}</strong>{t('telegramScanPost')}</>}
+                    ? t(ios ? 'whatsappExpired' : 'telegramExpired')
+                    : <>{ios ? t('telegramOpenPre') : t('telegramScanPre')}<strong className="text-white font-medium">{deployLink.agent_name}</strong>{t('telegramScanPost')}</>}
                 </p>
 
                 {linkStatus !== 'connected' && (
@@ -2157,7 +2159,12 @@ export default function CustomizeAgentModal({
                 )}
 
                 <div className="flex flex-col items-center">
-                  {linkStatus !== 'connected' && (
+                  {ios && linkStatus === 'expired' && (
+                    <button onClick={() => startTelegramDeploy()} disabled={deployLoading} className="min-h-11 w-full rounded-[10px] text-[15px] font-medium disabled:opacity-50 bg-[#48484f] text-zinc-100">
+                      {deployLoading ? t('generating') : t('generateNewCode')}
+                    </button>
+                  )}
+                  {!ios && linkStatus !== 'connected' && (
                     <div className="relative">
                       <div className={`p-4 bg-white rounded-2xl ${linkStatus === 'expired' ? 'opacity-15' : ''}`}>
                         <QRCode value={deployLink.deep_link} size={184} level="M" />
@@ -2178,18 +2185,25 @@ export default function CustomizeAgentModal({
 
                   {linkStatus === 'pending' && (
                     <>
+                      {ios && (
+                        <a href={deployLink.deep_link} target="_blank" rel="noopener noreferrer" className="flex min-h-11 w-full items-center justify-center rounded-[10px] text-[15px] font-medium bg-[#48484f] text-zinc-100 no-underline">
+                          {t('openApp', { app: t('telegram') })}
+                        </a>
+                      )}
                       <div className="flex items-center gap-2 mt-5 text-white/50 text-[12px]">
                         <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
-                        {t('waitingScan')}
+                        {t(ios ? 'waitingConnection' : 'waitingScan')}
                       </div>
-                      <a
-                        href={deployLink.deep_link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
-                      >
-                        {t('openInTelegramDevice')}
-                      </a>
+                      {!ios && (
+                        <a
+                          href={deployLink.deep_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
+                        >
+                          {t('openInTelegramDevice')}
+                        </a>
+                      )}
                       {telegramTarget === 'group' && (
                         <p className="mt-4 text-white/40 text-[12px] leading-relaxed text-center">{t('telegramGroupHint')}</p>
                       )}
@@ -2199,7 +2213,7 @@ export default function CustomizeAgentModal({
               </>
             ) : deployView === 'whatsapp' && whatsappLink ? (
               <>
-                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
+                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="ios-back flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                   </svg>
@@ -2214,11 +2228,16 @@ export default function CustomizeAgentModal({
                     ? <>{t('whatsappConnectedPre')}<strong className="text-white font-medium">{whatsappLink.agent_name}</strong>{t('whatsappConnectedPost')}</>
                     : whatsappStatus === 'expired'
                     ? t('whatsappExpired')
-                    : <>{t('whatsappScanPre')}<strong className="text-white font-medium">{whatsappLink.agent_name}</strong>{t('whatsappScanPost')}</>}
+                    : <>{ios ? t('whatsappOpenPre') : t('whatsappScanPre')}<strong className="text-white font-medium">{whatsappLink.agent_name}</strong>{t('whatsappScanPost')}</>}
                 </p>
 
                 <div className="flex flex-col items-center">
-                  {whatsappStatus !== 'connected' && (
+                  {ios && whatsappStatus === 'expired' && (
+                    <button onClick={startWhatsappDeploy} disabled={deployLoading} className="min-h-11 w-full rounded-[10px] text-[15px] font-medium disabled:opacity-50 bg-[#48484f] text-zinc-100">
+                      {deployLoading ? t('generating') : t('generateNewCode')}
+                    </button>
+                  )}
+                  {!ios && whatsappStatus !== 'connected' && (
                     <div className="relative">
                       <div className={`p-4 bg-white rounded-2xl ${whatsappStatus === 'expired' ? 'opacity-15' : ''}`}>
                         <QRCode value={whatsappLink.deep_link} size={184} level="M" />
@@ -2239,29 +2258,40 @@ export default function CustomizeAgentModal({
 
                   {whatsappStatus === 'pending' && (
                     <>
-                      <div className="mt-4 px-3 py-1.5 rounded-lg bg-white/[0.07] text-white/85 text-[13px] font-mono tracking-wider">
-                        LINK-{whatsappLink.token}
-                      </div>
-                      <p className="mt-2 text-white/40 text-[12px] leading-relaxed text-center">{t('whatsappCodeHint', { phone: `+${whatsappLink.display_phone}` })}</p>
+                      {ios && (
+                        <a href={whatsappLink.deep_link} target="_blank" rel="noopener noreferrer" className="flex min-h-11 w-full items-center justify-center rounded-[10px] text-[15px] font-medium bg-[#48484f] text-zinc-100 no-underline">
+                          {t('openApp', { app: t('whatsapp') })}
+                        </a>
+                      )}
+                      {!ios && (
+                        <>
+                          <div className="mt-4 px-3 py-1.5 rounded-lg bg-white/[0.07] text-white/85 text-[13px] font-mono tracking-wider">
+                            LINK-{whatsappLink.token}
+                          </div>
+                          <p className="mt-2 text-white/40 text-[12px] leading-relaxed text-center">{t('whatsappCodeHint', { phone: `+${whatsappLink.display_phone}` })}</p>
+                        </>
+                      )}
                       <div className="flex items-center gap-2 mt-4 text-white/50 text-[12px]">
                         <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
-                        {t('waitingScan')}
+                        {t(ios ? 'waitingConnection' : 'waitingScan')}
                       </div>
-                      <a
-                        href={whatsappLink.deep_link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
-                      >
-                        {t('openInWhatsappDevice')}
-                      </a>
+                      {!ios && (
+                        <a
+                          href={whatsappLink.deep_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 text-white/70 hover:text-white text-[12px] underline underline-offset-2 transition-colors"
+                        >
+                          {t('openInWhatsappDevice')}
+                        </a>
+                      )}
                     </>
                   )}
                 </div>
               </>
             ) : deployView === 'discord' && discordLink ? (
               <>
-                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
+                <button onClick={() => { stopDeployPolling(); setDeployView('channels'); }} className="ios-back flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                   </svg>
@@ -2322,7 +2352,7 @@ export default function CustomizeAgentModal({
               </>
             ) : deployView === 'api' ? (
               <>
-                <button onClick={() => setDeployView('channels')} className="flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
+                <button onClick={() => setDeployView('channels')} className="ios-back flex items-center gap-1.5 text-white/40 hover:text-white text-[12px] transition-colors mb-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                   </svg>

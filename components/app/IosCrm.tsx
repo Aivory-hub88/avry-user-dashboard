@@ -10,7 +10,7 @@ import { readCached, writeCached } from "@/lib/swrCache"
 import { Initials, RoundButton, Row, Screen, Tile, CallIcon, card, money } from "@/components/app/iosUi"
 import { STAGE_LABEL, crmHref } from "@/components/crm/crmUi"
 import { crmApi, type Activity, type Company, type Contact, type Deal } from "@/lib/crmClient"
-import { daysSince } from "@/lib/crmContacts"
+import { closedAgo, daysSince } from "@/lib/crmContacts"
 import { telHref } from "@/lib/crmLabels"
 import { OPEN_STAGES } from "@/lib/crmPipeline"
 
@@ -35,7 +35,7 @@ function quiet(deal: Deal, last: Map<string, string>): string {
   const stage = STAGE_LABEL[deal.stage]
   const seen = last.get(deal.id) ?? deal.updated_at ?? deal.created_at
   const d = daysSince(seen)
-  if (deal.stage === "won" || deal.stage === "lost") return `${stage} · ${d === null || d < 1 ? "today" : d < 7 ? `${d} days ago` : d < 30 ? "last week" : `${Math.floor(d / 30)} mo ago`}`
+  if (deal.stage === "won" || deal.stage === "lost") return `${stage} · ${closedAgo(d)}`
   if (d === null || d < 1) return `${stage} · ${last.has(deal.id) ? "active today" : "new today"}`
   return `${stage} · quiet ${d} day${d === 1 ? "" : "s"}`
 }
@@ -169,7 +169,7 @@ export default function IosCrm() {
               lead={<Initials name={p.name} />}
               title={p.name}
               sub={(p.company_id && companyName.get(p.company_id)) || p.title || p.email || ""}
-              right={tel ? <RoundButton label={`Call ${p.name}`} href={tel}><CallIcon /></RoundButton> : null}
+              actions={tel ? <RoundButton label={`Call ${p.name}`} href={tel}><CallIcon /></RoundButton> : null}
             />
           )
         })}
@@ -231,14 +231,15 @@ export default function IosCrm() {
         </div>
       )}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 pb-4">
-        {failed ? (
+        {failed && loaded && <p role="alert" className="m-0 px-1 text-[13px] text-[#eea079]">Couldn’t refresh. Showing the last list.</p>}
+        {failed && !loaded ? (
           <Screen title="Can’t load your CRM" text="Your deals, companies and people are safe. Check your connection and try again." action={{ label: "Try again", run: () => void load() }} />
         ) : (
           list()
         )}
       </div>
       {adding && (
-        <div className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 rounded-t-[28px] border-t border-[rgb(214_234_240/0.12)] bg-[#141b1e] px-5 pb-8 pt-5 shadow-[0_-20px_40px_rgba(0,0,0,0.4)]">
+        <div data-ios-bottom-sheet data-no-swipe className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 rounded-t-[28px] border-t border-[rgb(214_234_240/0.12)] bg-[#141b1e] px-5 pb-8 pt-5 shadow-[0_-20px_40px_rgba(0,0,0,0.4)]">
           <p className="text-[17px] font-medium text-[#f3f5f5]">New {noun}</p>
           <input
             autoFocus

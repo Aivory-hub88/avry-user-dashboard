@@ -588,6 +588,9 @@ html[data-app="ios"] [data-ios-composer-wrap] { padding-bottom: 8px; }
 html[data-app="ios"][data-kbd] [data-ios-composer-wrap] { padding-bottom: 0; }
 html[data-app="ios"][data-kbd] [data-ios-composer] { padding: 6px 6px 6px 16px; border-radius: 999px; }
 
+/* The keyboard covers the page instead of resizing it, so a sheet with a field in it rests on the keyboard. */
+html[data-app="ios"][data-kbd] [data-ios-bottom-sheet] { bottom: max(var(--kbd, 0px), var(--native-kbd, 0px)); }
+
 /* Bottom sheet (room members): flat, over everything, dock included. */
 .ios-sheet { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; justify-content: flex-end; }
 .ios-sheet__scrim { position: absolute; inset: 0; border: 0; background: rgb(0 0 0 / 0.55); }
@@ -595,7 +598,7 @@ html[data-app="ios"][data-kbd] [data-ios-composer] { padding: 6px 6px 6px 16px; 
   position: relative;
   display: flex;
   flex-direction: column;
-  max-height: 80dvh;
+  max-height: min(80dvh, 100%);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   border-radius: 24px 24px 0 0;
   border-top: 1px solid rgb(214 234 240 / 0.09);
@@ -605,3 +608,45 @@ html[data-app="ios"][data-kbd] [data-ios-composer] { padding: 6px 6px 6px 16px; 
 /* The web sidebar is not part of the app: its places are the dock and Settings. Width alone does
    not hide it, because an iPhone in landscape is wider than the phone breakpoint. */
 html[data-app="ios"] #app-sidebar { display: none; }
+
+/* Agent dialog and Agent teams: the website's greys become the app's one control surface, status pills become
+   plain text, and small text actions get a finger-sized target. In the base layer on purpose: an !important
+   utility (`bg-[#3a3a40]!`) only loses to an !important rule in an earlier layer. */
+@layer base {
+  html[data-app="ios"] [data-ios-screen] :is(button, a, select):is([class*="bg-[#48484f]"], [class*="bg-[#3a3a40]"]) {
+    background-color: rgb(214 234 240 / 0.08) !important;
+    color: #f3f5f5 !important;
+    min-height: 36px !important;
+  }
+  html[data-app="ios"] [data-ios-screen] [data-status] {
+    padding: 0 !important;
+    background: none !important;
+    color: #9aabb1 !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+  }
+  html[data-app="ios"] [data-ios-screen] [data-status="warn"] { color: #eea079 !important; }
+  html[data-app="ios"] .ios-actions { margin-bottom: -8px !important; gap: 20px !important; }
+  html[data-app="ios"] .ios-actions button,
+  html[data-app="ios"] .ios-back,
+  html[data-app="ios"] .ios-tap { min-height: 44px !important; font-size: 14px !important; }
+  html[data-app="ios"] .ios-chip { min-height: 40px !important; }
+  /* WebKit sizes a native time field by its own rules, so it ran past the edge of its card. */
+  html[data-app="ios"] [data-ios-screen] input[type="time"] {
+    appearance: none !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    text-align: left;
+  }
+  html[data-app="ios"] [data-ios-screen] input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+  /* WebKit draws the native select arrow in black: draw our own. */
+  html[data-app="ios"] [data-ios-screen] select {
+    appearance: none !important;
+    min-height: 44px !important;
+    padding-right: 32px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aabb1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 6px center !important;
+  }
+}

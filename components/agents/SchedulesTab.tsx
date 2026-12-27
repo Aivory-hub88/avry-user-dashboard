@@ -257,7 +257,7 @@ export default function SchedulesTab({ agentType }: SchedulesTabProps) {
   }
 
   const handleDelete = async (run: ScheduledRun) => {
-    if (!(await askConfirm(t('scheduleRemoveConfirm', { name: run.name })))) return
+    if (!(await askConfirm(t('scheduleRemoveConfirm', { name: run.name }), { yes: t('scheduleRemove'), no: t('scheduleCancel') }))) return
     setBusyId(run.id)
     setListError(null)
     try {
@@ -604,7 +604,7 @@ function ScheduleRow({
             {cadence} · {run.timezone}
           </div>
         </div>
-        <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium ${pill.className}`}>
+        <span data-status={run.status === 'failed' ? 'warn' : 'ok'} className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium ${pill.className}`}>
           {pill.label}
         </span>
       </div>
@@ -643,7 +643,7 @@ function ScheduleRow({
 
       <div className="mt-2 line-clamp-2 text-white/45 text-[11.5px] leading-[1.5]">{run.prompt}</div>
 
-      <div className="mt-2.5 flex items-center gap-3">
+      <div className="ios-actions mt-2.5 flex items-center gap-3">
         <button
           type="button"
           disabled={busy}

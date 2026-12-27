@@ -7,6 +7,10 @@ describe("swipeTarget", () => {
     expect(swipeTarget("/inbox", 90, false)).toEqual({ kind: "tab", href: "/console" })
     expect(swipeTarget("/crm/123", -90, false)).toEqual({ kind: "tab", href: "/workspace" })
   })
+  it("goes back from a page inside a tab instead of to the neighbouring tab", () => {
+    expect(swipeTarget("/crm/deal/123", 90, true)).toEqual({ kind: "back" })
+    expect(swipeTarget("/crm/deal/123", 90, false)).toBeNull()
+  })
   it("stops at the first and last tab", () => {
     expect(swipeTarget("/console", 90, true)).toBeNull()
     expect(swipeTarget("/workspace", -90, false)).toBeNull()

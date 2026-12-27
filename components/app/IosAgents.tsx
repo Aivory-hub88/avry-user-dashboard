@@ -30,7 +30,7 @@ export interface IosAgentsProps {
   deployments: AgentDeployment[]
   /** "Credits: unlimited" / "Credits: 240", or null while unknown. */
   credits: string | null
-  labels: { configure: string; disconnect: string; consoleDeployment: string; teams: string; channel: Record<string, string> }
+  labels: { configure: string; disconnect: string; consoleDeployment: string; teams: string; settings: string; tapAgain: string; channel: Record<string, string> }
   onConfigure: (row: IosAgentRow) => void
   onDisconnect: (d: AgentDeployment) => Promise<void> | void
 }
@@ -46,7 +46,7 @@ export default function IosAgents(p: IosAgentsProps) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          Settings
+          {p.labels.settings}
         </Link>
         <h1 className="m-0 text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">{p.title}</h1>
         {p.credits && <p className="m-0 mt-0.5 text-xs text-[#9aabb1]">{p.credits}</p>}
@@ -92,7 +92,7 @@ export default function IosAgents(p: IosAgentsProps) {
                             }
                           }}
                         >
-                          {confirming === key ? "Tap again" : p.labels.disconnect}
+                          {confirming === key ? p.labels.tapAgain : p.labels.disconnect}
                         </button>
                       </div>
                     )
