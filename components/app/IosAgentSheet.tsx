@@ -6,6 +6,7 @@
  * conversation (or starts one), the same behaviour as the web's agent column, so moving between
  * agents is one tap instead of typing @Name or digging through the history.
  */
+import { useSay } from "@/hooks/useSay"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 
 export interface IosAgentOption {
@@ -39,6 +40,7 @@ export default function IosAgentSheet({
   onPick: (type: string | null) => void
   onClose: () => void
 }) {
+  const say = useSay()
   if (!open) return null
 
   const pick = (type: string | null) => {
@@ -49,7 +51,7 @@ export default function IosAgentSheet({
   const row = "flex min-h-[56px] w-full items-center gap-3 rounded-[14px] px-3 py-2 text-left active:bg-[#141b1e]"
 
   return (
-    <div data-no-swipe className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Switch agent">
+    <div data-no-swipe className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={say("Switch agent", "Ganti agen")}>
       <div className="absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         className="absolute left-3 right-3 max-h-[70vh] overflow-y-auto rounded-[20px] border border-[rgb(214_234_240/0.09)] bg-[#0f1518] p-2"
@@ -59,7 +61,7 @@ export default function IosAgentSheet({
           <AgentAvatar type={null} size={36} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-medium text-[#f3f5f5]">Console</span>
-            <span className="block truncate text-xs text-[#9aabb1]">Regular chat</span>
+            <span className="block truncate text-xs text-[#9aabb1]">{say("Regular chat", "Obrolan biasa")}</span>
           </span>
           {!inRoom && current === null && tick}
         </button>
@@ -82,7 +84,7 @@ export default function IosAgentSheet({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-medium text-[#f3f5f5]">Room</span>
-            <span className="block truncate text-xs text-[#9aabb1]">Group chat with all agents</span>
+            <span className="block truncate text-xs text-[#9aabb1]">{say("Group chat with all agents", "Obrolan grup dengan semua agen")}</span>
           </span>
           {inRoom && tick}
         </button>

@@ -7,8 +7,10 @@
  * The rail is only mounted while the panel is open, so it does not poll in the background.
  */
 import { useRef } from "react"
+import { useSay } from "@/hooks/useSay"
 
 export default function IosRailPanel({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  const say = useSay()
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const start = (e: React.TouchEvent) => {
     swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
@@ -26,7 +28,7 @@ export default function IosRailPanel({ open, onClose, children }: { open: boolea
   return (
     <div className="ios-panel ios-panel--right" data-open={open || undefined} aria-hidden={!open}>
       <div className="ios-panel__scrim" onClick={onClose} />
-      <aside className="ios-panel__sheet" data-no-swipe="" aria-label="Side panel" onTouchStart={start} onTouchMove={move}>
+      <aside className="ios-panel__sheet" data-no-swipe="" aria-label={say("Side panel", "Panel samping")} onTouchStart={start} onTouchMove={move}>
         {open && children}
       </aside>
     </div>

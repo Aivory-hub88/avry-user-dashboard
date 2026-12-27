@@ -6,6 +6,7 @@
  * The website's empty state links to Workflows, which is a Mac and web page, so it is plain text here.
  */
 import Link from "next/link"
+import { useSay } from "@/hooks/useSay"
 import { card } from "@/components/app/iosUi"
 import { formatDuration, formatWhen, type ActivityItem } from "@/lib/activity"
 
@@ -19,6 +20,8 @@ export interface IosLogsProps {
   locale: string
   loading: boolean
   failed: boolean
+  /** There is a list from an earlier load to keep on screen. */
+  stale: boolean
   items: ActivityItem[]
   filter: LogFilter
   onFilter: (f: LogFilter) => void
@@ -40,6 +43,7 @@ export interface IosLogsProps {
 const FILTERS: LogFilter[] = ["all", "run", "approval"]
 
 export default function IosLogs(p: IosLogsProps) {
+  const say = useSay()
   return (
     <div data-ios-screen className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
       <header className="px-5 pb-1.5" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
@@ -47,7 +51,7 @@ export default function IosLogs(p: IosLogsProps) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          Settings
+          {say("Settings", "Pengaturan")}
         </Link>
         <div className="flex items-center justify-between gap-3">
           <h1 className="m-0 text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">{p.title}</h1>
@@ -70,12 +74,12 @@ export default function IosLogs(p: IosLogsProps) {
           ))}
         </div>
 
-        {p.failed && <p className="m-0 px-1 text-[13px] text-[#eea079]" role="alert">{p.t.loadError}</p>}
+        {p.failed && <p className="m-0 px-1 text-[13px] text-[#eea079]" role="alert">{p.stale ? say("Couldn’t refresh. Showing the last list.", "Gagal memuat ulang. Menampilkan daftar terakhir.") : p.t.loadError}</p>}
         {!p.failed && p.notice && <p className="m-0 px-1 text-[13px] text-[#9aabb1]">{p.notice}</p>}
 
         {p.loading ? (
           <p className="m-0 px-1 text-sm text-[#9aabb1]">{p.t.loading}</p>
-        ) : p.failed ? null : p.items.length === 0 ? (
+        ) : p.failed && !p.stale ? null : p.items.length === 0 ? (
           <p className="m-0 px-1 text-sm text-[#9aabb1]">{p.t.noLogs}</p>
         ) : (
           <div className={`${card} px-4`}>
@@ -83,7 +87,7 @@ export default function IosLogs(p: IosLogsProps) {
               <div key={item.id} className="flex items-start justify-between gap-3 border-b py-3 last:border-b-0" style={{ borderColor: quiet }}>
                 <div className="min-w-0">
                   <div className="truncate text-[15px] text-[#f3f5f5]">{item.workflowTitle ?? p.t.unknownWorkflow}</div>
-                  <div className="truncate text-xs text-[#9aabb1]">
+                  <div className="text-xs leading-snug text-[#9aabb1]">
                     {p.t.kind[item.kind]} #{item.reference} · {formatWhen(item.at, p.locale)}
                   </div>
                 </div>

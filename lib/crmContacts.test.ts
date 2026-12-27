@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Activity } from "./crmClient"
 import { closedAgo, contactedLabel, contactNextStep, daysSince, findDuplicate, lastContactMap, matchesView, parseSavedViews } from "./crmContacts"
+import { sayId } from "./say"
 import { buildImportPlan } from "./crmOnboarding"
 
 const NOW = new Date(2026, 10, 16, 12, 0, 0)
@@ -70,6 +71,7 @@ describe("duplicates", () => {
 
 describe("closedAgo", () => {
   it("reads naturally at every distance", () => {
-    expect([null, 0, 1, 5, 10, 20, 65].map(closedAgo)).toEqual(["today", "today", "1 day ago", "5 days ago", "last week", "2 weeks ago", "2 mo ago"])
+    expect([null, 0, 1, 5, 10, 20, 65].map((d) => closedAgo(d))).toEqual(["today", "today", "1 day ago", "5 days ago", "last week", "2 weeks ago", "2 mo ago"])
+    expect([null, 1, 10, 20, 65].map((d) => closedAgo(d, sayId))).toEqual(["hari ini", "1 hari lalu", "minggu lalu", "2 minggu lalu", "2 bulan lalu"])
   })
 })

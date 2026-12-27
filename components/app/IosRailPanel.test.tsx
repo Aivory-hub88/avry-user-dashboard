@@ -2,7 +2,9 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render as mount, screen, fireEvent, cleanup } from "@testing-library/react"
+import { NextIntlClientProvider } from "next-intl"
+import type { ReactElement, ReactNode } from "react"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/components/office/AgentAvatar", () => ({ AgentAvatar: () => null }))
@@ -13,8 +15,14 @@ import IosRailPanel from "./IosRailPanel"
 
 afterEach(cleanup)
 
-const header = (onPanel?: () => void) =>
-  render(<IosConsoleHeader onNew={vi.fn()} onHistory={vi.fn()} onPickAgent={vi.fn()} onPanel={onPanel} agentType={null} agentName="Console" />)
+const wrapper = (locale: string) =>
+  function Language({ children }: { children: ReactNode }) {
+    return <NextIntlClientProvider locale={locale} messages={{}}>{children}</NextIntlClientProvider>
+  }
+const render = (ui: ReactElement, locale = "en") => mount(ui, { wrapper: wrapper(locale) })
+
+const header = (onPanel?: () => void, locale?: string) =>
+  render(<IosConsoleHeader onNew={vi.fn()} onHistory={vi.fn()} onPickAgent={vi.fn()} onPanel={onPanel} agentType={null} agentName="Console" />, locale)
 
 describe("Console side panel on iOS", () => {
   it("the header has a side panel button that opens it", () => {
@@ -22,6 +30,11 @@ describe("Console side panel on iOS", () => {
     header(onPanel)
     fireEvent.click(screen.getByRole("button", { name: "Open side panel" }))
     expect(onPanel).toHaveBeenCalledTimes(1)
+  })
+
+  it("speaks Indonesian when that language is chosen", () => {
+    header(vi.fn(), "id")
+    expect(screen.getByRole("button", { name: "Buka panel samping" })).toBeTruthy()
   })
 
   it("no button when the screen has no panel to open", () => {

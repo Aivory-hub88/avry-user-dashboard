@@ -216,6 +216,7 @@
     },
     "recentActivity": "Recent Activity",
     "ios": {
+      "title": "Overview",
       "scoreOf": "Score {score}/100",
       "notStarted": "Not started",
       "inProgress": "In progress",

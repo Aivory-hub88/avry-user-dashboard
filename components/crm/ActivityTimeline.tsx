@@ -127,7 +127,7 @@ export default function ActivityTimeline({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="flex items-center gap-2 text-[11px] text-white/50">
             Follow up
-            <input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Follow-up (optional)" className={`${fieldClass} py-1 text-[12px]`} />
+            <input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Follow-up (optional)" className={`${fieldClass} py-1 text-[12px] [color-scheme:dark]`} />
           </label>
           <span className="flex items-center gap-2">
             <span className="hidden text-[11px] text-white/35 sm:inline">Linked to {subjectName}</span>

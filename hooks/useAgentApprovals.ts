@@ -59,7 +59,7 @@ export function useAgentApprovals(excludeIds?: Iterable<string>) {
         setError(false)
       })
       .catch(() => {
-        setByAgent({})
+        // What was loaded before stays; `error` tells the caller it may be out of date.
         setError(true)
       })
       .finally(() => setLoaded(true))

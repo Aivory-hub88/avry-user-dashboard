@@ -13,9 +13,11 @@ import { Button, fieldClass } from "@/components/requests/requestUi"
 import { AGENT_ROSTER } from "@/lib/agentRoster"
 import { LIMITS } from "@/lib/projectRequests"
 import { roomsApi, type TeamSummary } from "@/lib/requestsClient"
+import { useSay } from "@/hooks/useSay"
 import ErrorNote from "@/components/shared/ErrorNote"
 
 export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: TeamSummary[]; onClose: () => void; onOpened: (roomId: string) => void }) {
+  const say = useSay()
   const [teamId, setTeamId] = useState(teams[0]?.id ?? "")
   const [title, setTitle] = useState("")
   const [goal, setGoal] = useState("")
@@ -35,7 +37,7 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
   const submit = async () => {
     if (busy) return
     if (title.trim().length < 2) {
-      setError("Give the room a name first.")
+      setError(say("Give the room a name first.", "Beri nama room-nya dulu."))
       titleRef.current?.focus()
       return
     }
@@ -63,17 +65,17 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div id="new-room-title" className="text-[17px] font-semibold text-white">New room</div>
-            <div className="mt-1 text-[12.5px] leading-relaxed text-white/50">A room for one project: chat, tasks and notes with your team and its agents. It opens right away.</div>
+            <div id="new-room-title" className="text-[17px] font-semibold text-white">{say("New room", "Room baru")}</div>
+            <div className="mt-1 text-[12.5px] leading-relaxed text-white/50">{say("A room for one project: chat, tasks and notes with your team and its agents. It opens right away.", "Room untuk satu proyek: chat, tugas, dan catatan bersama tim dan agennya. Langsung terbuka.")}</div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-white/40 hover:bg-white/[0.06] hover:text-white/80">
+          <button type="button" onClick={onClose} aria-label={say("Close", "Tutup")} className="rounded-full p-1.5 text-white/40 hover:bg-white/[0.06] hover:text-white/80">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="mt-5 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[12px] text-white/60">Name</span>
+            <span className="mb-1.5 block text-[12px] text-white/60">{say("Name", "Nama")}</span>
             <input
               ref={titleRef}
               value={title}
@@ -81,14 +83,14 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
                 setTitle(e.target.value)
                 setError(null)
               }}
-              placeholder="Website relaunch"
+              placeholder={say("Website relaunch", "Peluncuran ulang website")}
               maxLength={LIMITS.title}
               className={`w-full ${fieldClass}`}
             />
           </label>
           {teams.length > 1 && (
             <label className="block">
-              <span className="mb-1.5 block text-[12px] text-white/60">Team</span>
+              <span className="mb-1.5 block text-[12px] text-white/60">{say("Team", "Tim")}</span>
               <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className={`w-full ${fieldClass}`}>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -100,19 +102,19 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
           )}
           <label className="block">
             <span className="mb-1.5 block text-[12px] text-white/60">
-              Goal <span className="text-white/30">optional</span>
+              {say("Goal", "Tujuan")} <span className="text-white/30">{say("optional", "opsional")}</span>
             </span>
-            <textarea value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} placeholder="What should be done, and by when?" className={`w-full resize-none ${fieldClass}`} />
+            <textarea value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} placeholder={say("What should be done, and by when?", "Apa yang harus dikerjakan, dan kapan selesainya?")} className={`w-full resize-none ${fieldClass}`} />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-[12px] text-white/60">
-              Due date <span className="text-white/30">optional</span>
+              {say("Due date", "Tenggat")} <span className="text-white/30">{say("optional", "opsional")}</span>
             </span>
             <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className={`w-[180px] ${fieldClass} [color-scheme:dark]`} />
           </label>
           <div>
             <span className="mb-1.5 block text-[12px] text-white/60">
-              Agents <span className="text-white/30">optional</span>
+              {say("Agents", "Agen")} <span className="text-white/30">{say("optional", "opsional")}</span>
             </span>
             <div className="flex flex-wrap gap-2">
               {AGENT_ROSTER.map((a) => {
@@ -140,10 +142,10 @@ export default function NewRoomDialog({ teams, onClose, onOpened }: { teams: Tea
 
         <div className="mt-6 flex items-center justify-end gap-2">
           <Button type="button" onClick={onClose} disabled={busy}>
-            Cancel
+            {say("Cancel", "Batal")}
           </Button>
           <Button tone="primary" type="submit" disabled={busy}>
-            {busy ? "Opening…" : "Open room"}
+            {busy ? say("Opening…", "Membuka…") : say("Open room", "Buka room")}
           </Button>
         </div>
       </form>

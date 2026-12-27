@@ -10,6 +10,8 @@ import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, ago, useAccount } from "@/components/app/iosUi"
+import { useSay } from "@/hooks/useSay"
+import type { Say } from "@/lib/say"
 import type { ChatSession } from "@/hooks/useChat"
 import { useTaskBoard } from "@/hooks/useTaskBoard"
 import { splitTasks } from "@/lib/iosTasks"
@@ -30,11 +32,11 @@ function groupOf(ts: number): Group {
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const
 
-const SHORTCUTS = [
-  { href: "/tasks", label: "Tasks", path: "M9 6h11M9 12h11M9 18h11M3.500 6l1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2" },
-  { href: "/agents", label: "Agents", path: "M12 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM5 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500" },
-  { href: "/integrations", label: "Integrations", path: "M9 3v5M15 3v5M6.500 8h11v3a5.500 5.500 0 01-11 0zM12 16.500V21" },
-  { href: "/overview", label: "Overview", path: "M5 20v-7M12 20V4M19 20v-11" },
+const shortcuts = (say: Say) => [
+  { href: "/tasks", label: say("Tasks", "Tugas"), path: "M9 6h11M9 12h11M9 18h11M3.500 6l1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2" },
+  { href: "/agents", label: say("Agents", "Agen"), path: "M12 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM5 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500" },
+  { href: "/integrations", label: say("Integrations", "Integrasi"), path: "M9 3v5M15 3v5M6.500 8h11v3a5.500 5.500 0 01-11 0zM12 16.500V21" },
+  { href: "/overview", label: say("Overview", "Ringkasan"), path: "M5 20v-7M12 20V4M19 20v-11" },
 ]
 
 function GroupGlyph() {
@@ -66,6 +68,8 @@ export default function IosHistoryPanel({
   onOpen: (id: string) => void
   onDelete: (id: string) => void
 }) {
+  const say = useSay()
+  const groupLabel: Record<Group, string> = { Today: say("Today", "Hari ini"), Yesterday: say("Yesterday", "Kemarin"), Earlier: say("Earlier", "Sebelumnya") }
   const who = useAccount()
   const [query, setQuery] = useState("")
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -121,14 +125,14 @@ export default function IosHistoryPanel({
   return (
     <div className="ios-panel" data-open={open || undefined} aria-hidden={!open}>
       <div className="ios-panel__scrim" onClick={close} />
-      <aside className="ios-panel__sheet" data-no-swipe="" aria-label="Side panel" onTouchStart={swipeStart} onTouchMove={swipeMove}>
+      <aside className="ios-panel__sheet" data-no-swipe="" aria-label={say("Side panel", "Panel samping")} onTouchStart={swipeStart} onTouchMove={swipeMove}>
         <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={asset("/Aivory_logo_2026.svg?v=20261104")} alt="Aivory" className="h-[13px] w-auto" />
           <div className="flex rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] text-[#f3f5f5]">
             <button
               type="button"
-              aria-label="Search conversations"
+              aria-label={say("Search conversations", "Cari percakapan")}
               aria-pressed={searching}
               onClick={() => {
                 setSearching((v) => !v)
@@ -141,7 +145,7 @@ export default function IosHistoryPanel({
                 <path d="M16 16l4.500 4.500" />
               </svg>
             </button>
-            <button type="button" aria-label="Close panel" onClick={close} className="flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.95]">
+            <button type="button" aria-label={say("Close panel", "Tutup panel")} onClick={close} className="flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.95]">
               <svg width="18" height="18" viewBox="0 0 24 24" {...stroke}>
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
@@ -155,8 +159,8 @@ export default function IosHistoryPanel({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search conversations"
-            aria-label="Search conversations"
+            placeholder={say("Search conversations", "Cari percakapan")}
+            aria-label={say("Search conversations", "Cari percakapan")}
             className="h-11 w-full rounded-[14px] border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-3.5 text-[16px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
           </div>
@@ -164,8 +168,8 @@ export default function IosHistoryPanel({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
           {!searching && (
-            <nav aria-label="Quick access" className="pb-2 pt-1">
-              {SHORTCUTS.map((item) => (
+            <nav aria-label={say("Quick access", "Akses cepat")} className="pb-2 pt-1">
+              {shortcuts(say).map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -180,7 +184,7 @@ export default function IosHistoryPanel({
                   </span>
                   <span className="flex-1">{item.label}</span>
                   {item.href === "/tasks" && attention > 0 && (
-                    <span aria-label={`${attention} need attention`} className="min-w-6 rounded-full bg-[rgb(196_86_42/0.25)] px-2 py-0.5 text-center text-xs font-bold text-[#eea079]">
+                    <span aria-label={say(`${attention} need attention`, `${attention} perlu dicek`)} className="min-w-6 rounded-full bg-[rgb(196_86_42/0.25)] px-2 py-0.5 text-center text-xs font-bold text-[#eea079]">
                       {attention}
                     </span>
                   )}
@@ -201,10 +205,10 @@ export default function IosHistoryPanel({
                 <path d="M12 5.500v13M5.500 12h13" />
               </svg>
             </span>
-            New conversation
+            {say("New conversation", "Percakapan baru")}
           </button>
           {kinds.length > 1 && (
-            <div role="group" aria-label="Filter by agent" className="-mx-2 flex gap-2.5 overflow-x-auto px-3 py-1">
+            <div role="group" aria-label={say("Filter by agent", "Saring menurut agen")} className="-mx-2 flex gap-2.5 overflow-x-auto px-3 py-1">
               {kinds.map((k) => {
                 const on = filter === k
                 return (
@@ -212,7 +216,7 @@ export default function IosHistoryPanel({
                     key={k}
                     type="button"
                     aria-pressed={on}
-                    aria-label={k === "room" ? "Group chats" : k === "console" ? "Console" : `${PREBUILT_AGENTS.find((x) => x.type === k)?.name ?? k}`}
+                    aria-label={k === "room" ? say("Group chats", "Obrolan grup") : k === "console" ? "Console" : `${PREBUILT_AGENTS.find((x) => x.type === k)?.name ?? k}`}
                     onClick={() => setPicked(on ? null : k)}
                     className="shrink-0 rounded-full p-[3px] active:scale-[0.95]"
                     style={{ boxShadow: on ? "0 0 0 2px #f3f5f5" : "none", opacity: filter && !on ? 0.45 : 1 }}
@@ -224,20 +228,20 @@ export default function IosHistoryPanel({
             </div>
           )}
           {rows.length === 0 ? (
-            <p className="px-3 pt-8 text-center text-sm text-[#9aabb1]">{query || filter ? "No conversations match." : "No conversations yet."}</p>
+            <p className="px-3 pt-8 text-center text-sm text-[#9aabb1]">{query || filter ? say("No conversations match.", "Tidak ada percakapan yang cocok.") : say("No conversations yet.", "Belum ada percakapan.")}</p>
           ) : (
             GROUPS.map((g) => {
               const list = rows.filter((s) => groupOf(s.updatedAt) === g)
               if (list.length === 0) return null
               return (
-                <section key={g} aria-label={g}>
-                  <h2 className="px-3 pb-1 pt-3 text-xs font-medium text-[#9aabb1]">{g}</h2>
+                <section key={g} aria-label={groupLabel[g]}>
+                  <h2 className="px-3 pb-1 pt-3 text-xs font-medium text-[#9aabb1]">{groupLabel[g]}</h2>
                   {list.map((s) =>
                     confirming === s.id ? (
                       <div key={s.id} className="flex min-h-[56px] items-center gap-2 rounded-[14px] bg-[#141b1e] px-3 text-sm text-[#f3f5f5]">
-                        <span className="min-w-0 flex-1 truncate">Delete this conversation?</span>
+                        <span className="min-w-0 flex-1 truncate">{say("Delete this conversation?", "Hapus percakapan ini?")}</span>
                         <button type="button" onClick={() => setConfirming(null)} className="h-9 rounded-full px-3 text-[13px] font-semibold text-[#9aabb1]">
-                          Cancel
+                          {say("Cancel", "Batal")}
                         </button>
                         <button
                           type="button"
@@ -247,7 +251,7 @@ export default function IosHistoryPanel({
                           }}
                           className="h-9 rounded-full bg-[rgb(196_86_42/0.2)] px-3 text-[13px] font-semibold text-[#eea079]"
                         >
-                          Delete
+                          {say("Delete", "Hapus")}
                         </button>
                       </div>
                     ) : (
@@ -266,13 +270,13 @@ export default function IosHistoryPanel({
                         >
                           {isRoomThread(s) ? <GroupGlyph /> : <AgentAvatar type={s.agentType} size={32} />}
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{s.title || "New conversation"}</span>
-                            <span className="block truncate text-xs text-[#9aabb1]">{ago(new Date(s.updatedAt).toISOString())}</span>
+                            <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{s.title || say("New conversation", "Percakapan baru")}</span>
+                            <span className="block truncate text-xs text-[#9aabb1]">{ago(new Date(s.updatedAt).toISOString(), say)}</span>
                           </span>
                         </button>
                         <button
                           type="button"
-                          aria-label={`Delete ${s.title || "conversation"}`}
+                          aria-label={say(`Delete ${s.title || "conversation"}`, `Hapus ${s.title || "percakapan"}`)}
                           onClick={() => setConfirming(s.id)}
                           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#9aabb1] active:scale-[0.95]"
                         >
@@ -298,7 +302,7 @@ export default function IosHistoryPanel({
           <Initials name={who.name} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{who.name}</span>
-            <span className="block text-xs text-[#9aabb1]">Settings</span>
+            <span className="block text-xs text-[#9aabb1]">{say("Settings", "Pengaturan")}</span>
           </span>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="text-[#9aabb1]" {...stroke}>
             <circle cx="12" cy="12" r="3" />

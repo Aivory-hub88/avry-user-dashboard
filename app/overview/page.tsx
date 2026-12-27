@@ -88,7 +88,7 @@ export default function DashboardPage() {
       : ti("notStarted")
     return (
       <IosOverview
-        title={t("title")}
+        title={ti("title")}
         state={loading ? "loading" : data ? "ready" : "error"}
         data={data}
         onRetry={fetchDashboardData}

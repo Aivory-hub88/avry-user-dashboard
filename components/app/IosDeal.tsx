@@ -8,21 +8,28 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
-import { CallIcon, Initials, RoundButton, Row, Screen, Tile, ago, card, money } from "@/components/app/iosUi"
+import { CallIcon, Initials, RoundButton, Row, Screen, Tile, ago, card, money, stageLabel } from "@/components/app/iosUi"
 import WhatsappIcon from "@/components/crm/WhatsappIcon"
-import { STAGE_LABEL, crmHref } from "@/components/crm/crmUi"
+import { crmHref } from "@/components/crm/crmUi"
+import { useSay } from "@/hooks/useSay"
+import type { Say } from "@/lib/say"
 import ErrorNote from "@/components/shared/ErrorNote"
-import { agentLabel, KIND_META, type SubjectType } from "@/lib/crmActivity"
+import { agentLabel, type ActivityKind, type SubjectType } from "@/lib/crmActivity"
 import { crmApi, type Activity, type Contact, type Deal, type DealStage } from "@/lib/crmClient"
 import { telHref, whatsappHref } from "@/lib/crmLabels"
 
 const TRACK: DealStage[] = ["lead", "qualified", "proposal", "won"]
 
-function who(a: Activity): string {
-  return a.owner_agent ? agentLabel(a.owner_agent).replace(/ \(agent\)$/, "") : "You"
+function kindLabel(kind: ActivityKind, say: Say): string {
+  return { note: say("Note", "Catatan"), call: say("Call", "Telepon"), email: "Email", meeting: say("Meeting", "Rapat"), task: say("Task", "Tugas") }[kind]
+}
+
+function who(a: Activity, say: Say): string {
+  return a.owner_agent ? agentLabel(a.owner_agent).replace(/ \(agent\)$/, "") : say("You", "Anda")
 }
 
 export default function IosDeal({ id }: { id: string }) {
+  const say = useSay()
   const [deal, setDeal] = useState<Deal | null>(null)
   const [people, setPeople] = useState<Contact[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
@@ -62,7 +69,7 @@ export default function IosDeal({ id }: { id: string }) {
       setDeal(await crmApi.deals.setStage(deal.id, stage))
     } catch {
       setDeal(before)
-      setError("The stage didn’t change. Check your connection and try again.")
+      setError(say("The stage didn’t change. Check your connection and try again.", "Tahapnya belum berubah. Periksa koneksi Anda, lalu coba lagi."))
     }
   }
 
@@ -76,7 +83,7 @@ export default function IosDeal({ id }: { id: string }) {
       setNote("")
       await load()
     } catch {
-      setError("The note wasn’t saved. Check your connection and try again.")
+      setError(say("The note wasn’t saved. Check your connection and try again.", "Catatan belum tersimpan. Periksa koneksi Anda, lalu coba lagi."))
     } finally {
       setBusy(false)
     }
@@ -98,9 +105,9 @@ export default function IosDeal({ id }: { id: string }) {
       <div className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
         {back}
         {state === "loading" ? null : state === "missing" ? (
-          <Screen title="Deal not found" text="It may have been archived or deleted." />
+          <Screen title={say("Deal not found", "Deal tidak ditemukan")} text={say("It may have been archived or deleted.", "Mungkin sudah diarsipkan atau dihapus.")} />
         ) : (
-          <Screen title="Can’t load this deal" text="Check your connection and try again." action={{ label: "Try again", run: () => { setState("loading"); void load() } }} />
+          <Screen title={say("Can’t load this deal", "Deal ini belum bisa dimuat")} text={say("Check your connection and try again.", "Periksa koneksi Anda, lalu coba lagi.")} action={{ label: say("Try again", "Coba lagi"), run: () => { setState("loading"); void load() } }} />
         )}
       </div>
     )
@@ -121,19 +128,19 @@ export default function IosDeal({ id }: { id: string }) {
           </Tile>
           <div className="min-w-0">
             <p className="truncate text-[20px] font-medium text-[#f3f5f5]">{deal.title}</p>
-            <p className="text-[30px] font-light leading-tight tracking-[-0.02em] text-[#f3f5f5]">{deal.value != null ? money(deal.value, deal.currency) : "No value"}</p>
+            <p className="text-[30px] font-light leading-tight tracking-[-0.02em] text-[#f3f5f5]">{deal.value != null ? money(deal.value, deal.currency) : say("No value", "Belum ada nilai")}</p>
           </div>
         </div>
 
-        <div className="flex gap-1.5 px-1" role="group" aria-label="Stage">
+        <div className="flex gap-1.5 px-1" role="group" aria-label={say("Stage", "Tahap")}>
           {TRACK.map((s, i) => (
             <button key={s} type="button" aria-pressed={deal.stage === s} onClick={() => void setStage(s)} className="flex min-h-11 flex-1 flex-col items-stretch justify-center gap-1.5 text-left">
               <span className="h-1 rounded-[9px]" style={{ background: i <= reached ? "#e49a3a" : "#26343a" }} />
-              <span className="text-[11px]" style={{ color: i <= reached ? "#f3f5f5" : "#9aabb1" }}>{STAGE_LABEL[s]}</span>
+              <span className="text-[11px]" style={{ color: i <= reached ? "#f3f5f5" : "#9aabb1" }}>{stageLabel(s, say)}</span>
             </button>
           ))}
         </div>
-        {deal.stage === "lost" && <p className="px-1 text-[13px] text-[#9aabb1]">This deal was marked Lost.</p>}
+        {deal.stage === "lost" && <p className="px-1 text-[13px] text-[#9aabb1]">{say("This deal was marked Lost.", "Deal ini ditandai Kalah.")}</p>}
         {error && <ErrorNote>{error}</ErrorNote>}
 
         {people.length > 0 && (
@@ -150,7 +157,7 @@ export default function IosDeal({ id }: { id: string }) {
                   sub={p.title || p.email || ""}
                   actions={
                     <>
-                      {tel && <RoundButton label={`Call ${p.name}`} href={tel}><CallIcon /></RoundButton>}
+                      {tel && <RoundButton label={say(`Call ${p.name}`, `Telepon ${p.name}`)} href={tel}><CallIcon /></RoundButton>}
                       {wa && <RoundButton label={`WhatsApp ${p.name}`} href={wa}><WhatsappIcon size={20} brand /></RoundButton>}
                     </>
                   }
@@ -160,18 +167,18 @@ export default function IosDeal({ id }: { id: string }) {
           </div>
         )}
 
-        <p className="px-1 text-xs text-[#9aabb1]">Timeline</p>
+        <p className="px-1 text-xs text-[#9aabb1]">{say("Timeline", "Riwayat")}</p>
         {activities.length === 0 ? (
-          <p className="px-1 text-[14px] text-[#9aabb1]">Nothing logged yet. Add a note below.</p>
+          <p className="px-1 text-[14px] text-[#9aabb1]">{say("Nothing logged yet. Add a note below.", "Belum ada catatan. Tambahkan di bawah.")}</p>
         ) : (
           <div className={`${card} px-4`}>
             {activities.map((a) => (
               <Row
                 key={a.id}
-                lead={a.owner_agent ? <AgentAvatar type={a.owner_agent} size={36} /> : <Initials name="You" />}
-                title={a.body?.trim() || KIND_META[a.kind].label}
+                lead={a.owner_agent ? <AgentAvatar type={a.owner_agent} size={36} /> : <Initials name={say("You", "Anda")} />}
+                title={a.body?.trim() || kindLabel(a.kind, say)}
                 wrap
-                sub={`${who(a)} · ${ago(a.occurred_at)}`}
+                sub={`${who(a, say)} · ${ago(a.occurred_at, say)}`}
               />
             ))}
           </div>
@@ -183,14 +190,14 @@ export default function IosDeal({ id }: { id: string }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && void addNote()}
-            aria-label="Add a note"
-            placeholder="Add a note"
+            aria-label={say("Add a note", "Tambah catatan")}
+            placeholder={say("Add a note", "Tambah catatan")}
             className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
           <button
             type="button"
             data-ios-composer-send
-            aria-label="Save note"
+            aria-label={say("Save note", "Simpan catatan")}
             onClick={() => void addNote()}
             disabled={!note.trim() || busy}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full active:scale-[0.97] disabled:opacity-40"

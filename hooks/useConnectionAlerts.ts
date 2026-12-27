@@ -7,9 +7,10 @@
  * lived inside Customise agent, where nobody looks until the agent fails.
  *
  * Errors are swallowed on purpose, same as useScheduleAlerts: a missing
- * alert must never break the rail.
+ * alert must never break the rail. `failed` is there for the Inbox, which
+ * would otherwise say "All clear" when the check did not run.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { afterFirstPaint } from '@/lib/afterFirstPaint'
 import { credentialDaysLeft, listAllTenantMcpServers, type TenantMcpServer } from '@/lib/tenantMcpServers'
 
@@ -40,28 +41,40 @@ export function connectionAlertsFrom(servers: TenantMcpServer[], now = Date.now(
   return out
 }
 
-export function useConnectionAlerts(): { alertsByAgent: Record<string, ConnectionAlert[]> } {
+export function useConnectionAlerts(): { alertsByAgent: Record<string, ConnectionAlert[]>; failed: boolean; loaded: boolean; refetch: () => void } {
   const [alerts, setAlerts] = useState<ConnectionAlert[]>([])
+  const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const cancelled = useRef(false)
+
+  const refetch = useCallback(() => {
+    listAllTenantMcpServers()
+      .then((servers) => {
+        if (cancelled.current) return
+        setAlerts(connectionAlertsFrom(servers))
+        setFailed(false)
+      })
+      .catch(() => {
+        if (!cancelled.current) setFailed(true)
+      })
+      .finally(() => {
+        if (!cancelled.current) setLoaded(true)
+      })
+  }, [])
 
   useEffect(() => {
-    let cancelled = false
-    const load = () =>
-      listAllTenantMcpServers()
-        .then((servers) => {
-          if (!cancelled) setAlerts(connectionAlertsFrom(servers))
-        })
-        .catch(() => {})
+    cancelled.current = false
     let t: ReturnType<typeof setInterval> | undefined
     const cancelDefer = afterFirstPaint(() => {
-      load()
-      t = setInterval(load, POLL_MS)
+      refetch()
+      t = setInterval(refetch, POLL_MS)
     })
     return () => {
-      cancelled = true
+      cancelled.current = true
       cancelDefer()
       if (t) clearInterval(t)
     }
-  }, [])
+  }, [refetch])
 
   const alertsByAgent = useMemo(
     () =>
@@ -71,5 +84,5 @@ export function useConnectionAlerts(): { alertsByAgent: Record<string, Connectio
       }, {}),
     [alerts],
   )
-  return { alertsByAgent }
+  return { alertsByAgent, failed, loaded, refetch }
 }

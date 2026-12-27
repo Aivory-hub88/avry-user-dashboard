@@ -25,12 +25,18 @@ const POLL_MS = 10_000
 export function useActiveRuns() {
   const [runs, setRuns] = useState<ActiveAgentRun[]>([])
 
+  const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+
   const refetch = useCallback(() => {
     listActiveRuns()
-      .then(setRuns)
-      .catch(() => {
-        // Deliberately swallowed — see the module doc.
+      .then((next) => {
+        setRuns(next)
+        setFailed(false)
       })
+      // Badges ignore this (see the module doc); the Inbox uses it so a failure does not read as "nothing running".
+      .catch(() => setFailed(true))
+      .finally(() => setLoaded(true))
   }, [])
 
   useEffect(() => {
@@ -45,5 +51,5 @@ export function useActiveRuns() {
     return map
   }, [runs])
 
-  return { runs, byAgentType }
+  return { runs, byAgentType, failed, loaded, refetch }
 }

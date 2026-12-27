@@ -9,6 +9,8 @@ import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { asset } from "@/lib/asset"
+import { useSay } from "@/hooks/useSay"
+import type { Say } from "@/lib/say"
 import { card } from "@/components/app/iosUi"
 import type { AivoryApp, AivoryConnection } from "@/types/integrations"
 
@@ -29,11 +31,11 @@ function Label({ children }: { children: ReactNode }) {
   return <div className="px-1 pt-2 text-xs text-[#9aabb1]">{children}</div>
 }
 
-const STATUS: Record<AivoryConnection["status"], { label: string; color: string }> = {
-  connected: { label: "Connected", color: "#9aabb1" },
-  needs_reauth: { label: "Needs re-auth", color: "#eea079" },
-  revoked: { label: "Revoked", color: "#9aabb1" },
-}
+const statusFor = (say: Say): Record<AivoryConnection["status"], { label: string; color: string }> => ({
+  connected: { label: say("Connected", "Terhubung"), color: "#9aabb1" },
+  needs_reauth: { label: say("Needs re-auth", "Perlu masuk ulang"), color: "#eea079" },
+  revoked: { label: say("Revoked", "Dicabut"), color: "#9aabb1" },
+})
 
 export interface IosIntegrationsProps {
   title: string
@@ -53,6 +55,8 @@ export interface IosIntegrationsProps {
 }
 
 export default function IosIntegrations(p: IosIntegrationsProps) {
+  const say = useSay()
+  const statuses = statusFor(say)
   // Revoke asks first via askConfirm (window.confirm does not work in the app); the page owns that.
   const action = "inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] text-[#f3f5f5] bg-[rgb(214_234_240/0.08)] active:opacity-70"
 
@@ -63,7 +67,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          Settings
+          {say("Settings", "Pengaturan")}
         </Link>
         <h1 className="m-0 text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">{p.title}</h1>
       </header>
@@ -72,7 +76,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
         {p.feedback && (
           <div className="flex items-start justify-between gap-3 px-1 text-[13px]" style={{ color: p.feedback.type === "error" ? "#eea079" : "#9aabb1" }} role="status">
             <span>{p.feedback.message}</span>
-            <button type="button" onClick={p.onDismissFeedback} aria-label="Dismiss" className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center text-lg text-[#9aabb1]">
+            <button type="button" onClick={p.onDismissFeedback} aria-label={say("Dismiss", "Tutup")} className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center text-lg text-[#9aabb1]">
               ×
             </button>
           </div>
@@ -88,7 +92,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
             {p.connections.map((c) => {
               const app = p.apps.find((a) => a.id === c.appId)
               const who = c.authType === "oauth" && c.accountIdentifier ? c.accountIdentifier : c.displayName
-              const st = STATUS[c.status] ?? STATUS.connected
+              const st = statuses[c.status] ?? statuses.connected
               const reauth = c.status === "needs_reauth"
               return (
                 <div key={c.id} className="border-b py-3 last:border-b-0" style={{ borderColor: quiet }}>
@@ -102,7 +106,7 @@ export default function IosIntegrations(p: IosIntegrationsProps) {
                   </div>
                   <div className="mt-2.5 flex gap-2 pl-[52px]">
                     <button type="button" className={action} style={reauth ? { fontWeight: 600 } : undefined} onClick={() => p.onReconnect(c)}>
-                      {reauth ? "Re-authenticate" : p.labels.reconnect}
+                      {reauth ? say("Re-authenticate", "Masuk ulang") : p.labels.reconnect}
                     </button>
                     <button type="button" className={action} onClick={() => p.onRevoke(c)}>{p.labels.revoke}</button>
                   </div>

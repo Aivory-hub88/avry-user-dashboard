@@ -21,6 +21,8 @@ describe('activity feed', () => {
     const b = fromRun({ id: '2', status: 'success', startedAt: '2026-12-02T00:00:00Z' }, 'b')!
     expect(sortFeed([a, b]).map((i) => i.reference)).toEqual(['2', '1'])
     expect(formatDuration(65000)).toBe('1 m 5 s')
+    expect(formatDuration(3_600_000)).toBe('1 h 0 m')
+    expect(formatDuration(180_000_000)).toBe('2 d 2 h')
     expect(formatDuration(null)).toBe('–')
   })
 })

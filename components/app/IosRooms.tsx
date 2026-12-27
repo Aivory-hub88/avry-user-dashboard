@@ -13,6 +13,7 @@ import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials, Screen, Tile } from "@/components/app/iosUi"
 import IosRoomMembers, { type RoomMembers } from "@/components/app/IosRoomMembers"
 import NewRoomDialog from "@/components/workspace/NewRoomDialog"
+import { useSay } from "@/hooks/useSay"
 import ErrorNote from "@/components/shared/ErrorNote"
 import { readCached, writeCached } from "@/lib/swrCache"
 import { useOpenAtBottom } from "@/hooks/useOpenAtBottom"
@@ -48,6 +49,7 @@ function Body({ text }: { text: string }) {
 }
 
 function Conversation({ room }: { room: Room }) {
+  const say = useSay()
   const timeline = useDiscussionResource<{ messages: TimelineMessage[]; tasks: SpaceAgentTask[] }>(`/api/workspace/${room.id}/timeline`, { cache: true })
   const [members, setMembers] = useState<RoomMembers | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
@@ -100,10 +102,10 @@ function Conversation({ room }: { room: Room }) {
         await timeline.refresh()
       } catch {
         setPending((cur) => cur.map((x) => (x.id === p.id ? { ...x, failed: true } : x)))
-        setError("That message wasn’t sent. Tap it to try again.")
+        setError(say("That message wasn’t sent. Tap it to try again.", "Pesan itu belum terkirim. Ketuk pesannya untuk mencoba lagi."))
       }
     },
-    [room.id, timeline],
+    [room.id, timeline, say],
   )
 
   const send = () => {
@@ -123,16 +125,16 @@ function Conversation({ room }: { room: Room }) {
       <div className="flex items-center justify-between px-4 pb-1">
         <span className="truncate text-[15px] font-bold text-[#f3f5f5]">{room.title}</span>
         <button type="button" onClick={() => setShowMembers(true)} className="h-11 shrink-0 rounded-full px-3 text-[13px] font-bold text-[#9aabb1] active:opacity-60">
-          {members ? `${headcount} members` : "Members"}
+          {members ? say(`${headcount} member${headcount === 1 ? "" : "s"}`, `${headcount} anggota`) : say("Members", "Anggota")}
         </button>
       </div>
       <div ref={threadRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pb-3">
         {/* Pushes a short thread down to the composer. Not justify-end: that puts older messages out of reach of scrolling. */}
         <div aria-hidden="true" className="mt-auto" />
         {timeline.error && !timeline.data ? (
-          <Screen title="Can’t load this workspace" text="Check your connection and try again." action={{ label: "Try again", run: () => void timeline.refresh() }} />
+          <Screen title={say("Can’t load this workspace", "Workspace ini belum bisa dimuat")} text={say("Check your connection and try again.", "Periksa koneksi Anda, lalu coba lagi.")} action={{ label: say("Try again", "Coba lagi"), run: () => void timeline.refresh() }} />
         ) : messages.length === 0 && pending.length === 0 && !timeline.loading ? (
-          <p className="pb-4 text-center text-[15px] text-[#9aabb1]">No messages yet. Say something, or @ an agent.</p>
+          <p className="pb-4 text-center text-[15px] text-[#9aabb1]">{say("No messages yet. Say something, or @ an agent.", "Belum ada pesan. Tulis sesuatu, atau panggil agen dengan @.")}</p>
         ) : null}
         {messages.map((m) => {
           const agent = m.author.actingMode === "agent" && m.author.agentType
@@ -153,10 +155,10 @@ function Conversation({ room }: { room: Room }) {
         })}
         {pending.map((p) => (
           <button key={p.id} type="button" onClick={() => p.failed && void post(p)} className="flex gap-2.5 text-left" style={{ opacity: p.failed ? 1 : 0.6 }}>
-            <Initials name="You" />
+            <Initials name={say("You", "Anda")} />
             <div className="min-w-0 flex-1">
               <div className="text-xs">
-                <span className="font-bold text-[#f3f5f5]">You</span> <span className="text-[#9aabb1]">{p.failed ? "not sent" : "sending"}</span>
+                <span className="font-bold text-[#f3f5f5]">{say("You", "Anda")}</span> <span className="text-[#9aabb1]">{p.failed ? say("not sent", "belum terkirim") : say("sending", "mengirim")}</span>
               </div>
               <div className="whitespace-pre-wrap break-words text-[15px] leading-[1.6] text-[#f3f5f5]">
                 <Body text={p.body} />
@@ -167,13 +169,13 @@ function Conversation({ room }: { room: Room }) {
         {tasks.map((t) => (
           <div key={t.task.id} className="ml-[42px] text-[13px] text-[#9aabb1]">
             {t.kind === "thinking" ? (
-              `${agentDisplayName(t.task.agentType)} is working…`
+              say(`${agentDisplayName(t.task.agentType)} is working…`, `${agentDisplayName(t.task.agentType)} sedang bekerja…`)
             ) : t.kind === "approval" ? (
               <Link href="/inbox" className="text-[#f3f5f5]" style={{ textDecoration: "none" }}>
-                {agentDisplayName(t.task.agentType)} is waiting for your approval. Open Inbox
+                {say(`${agentDisplayName(t.task.agentType)} is waiting for your approval. Open Inbox`, `${agentDisplayName(t.task.agentType)} menunggu persetujuan Anda. Buka Inbox`)}
               </Link>
             ) : (
-              `${agentDisplayName(t.task.agentType)} couldn’t finish this.`
+              say(`${agentDisplayName(t.task.agentType)} couldn’t finish this.`, `${agentDisplayName(t.task.agentType)} tidak bisa menyelesaikan ini.`)
             )}
           </div>
         ))}
@@ -185,15 +187,15 @@ function Conversation({ room }: { room: Room }) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
-            aria-label={`Message ${room.title}`}
-            placeholder={`Message ${room.title}`}
+            aria-label={say(`Message ${room.title}`, `Pesan ke ${room.title}`)}
+            placeholder={say(`Message ${room.title}`, `Pesan ke ${room.title}`)}
             enterKeyHint="send"
             className="min-w-0 flex-1 border-0 bg-transparent py-1 text-[16px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
           <button
             type="button"
             data-ios-composer-send
-            aria-label="Send"
+            aria-label={say("Send", "Kirim")}
             onClick={send}
             disabled={!draft.trim()}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(214_234_240/0.08)] text-[#f3f5f5] active:scale-[0.97] disabled:opacity-40"
@@ -210,6 +212,7 @@ function Conversation({ room }: { room: Room }) {
 }
 
 export default function IosRooms() {
+  const say = useSay()
   const router = useRouter()
   // Drawn from the last list at once, then reconciled: nothing appears or moves when the fetch lands.
   const [rooms, setRooms] = useState<Room[] | null>(() => readCached<Room[]>("ios-rooms"))
@@ -264,7 +267,7 @@ export default function IosRooms() {
           <h1>Workspace</h1>
         </div>
         <div className="ios-header__actions">
-          <button type="button" aria-label="Search workspaces" onClick={() => { setSearching((s) => !s); setQ("") }} className="ios-header__btn">
+          <button type="button" aria-label={say("Search workspaces", "Cari workspace")} onClick={() => { setSearching((s) => !s); setQ("") }} className="ios-header__btn">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" strokeWidth="2.200" />
               <path d="M16 16l4.500 4.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" />
@@ -278,14 +281,14 @@ export default function IosRooms() {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search workspaces"
-            aria-label="Search workspaces"
+            placeholder={say("Search workspaces", "Cari workspace")}
+            aria-label={say("Search workspaces", "Cari workspace")}
             className="h-11 w-full rounded-full border border-[rgb(214_234_240/0.09)] bg-[#141b1e] px-5 text-[15px] text-[#f3f5f5] outline-none placeholder:text-[#9aabb1]"
           />
         </div>
       )}
       {failed && !rooms ? (
-        <Screen title="Can’t load your workspaces" text="Your workspaces are safe. Check your connection and try again." action={{ label: "Try again", run: () => void load() }} />
+        <Screen title={say("Can’t load your workspaces", "Workspace Anda belum bisa dimuat")} text={say("Your workspaces are safe. Check your connection and try again.", "Workspace Anda aman. Periksa koneksi Anda, lalu coba lagi.")} action={{ label: say("Try again", "Coba lagi"), run: () => void load() }} />
       ) : rooms ? (
         <>
           <div className="mb-1.5 flex gap-1 overflow-x-auto border-b border-[rgb(214_234_240/0.09)] px-2.5 pb-2" role="tablist" aria-label="Workspaces">
@@ -306,19 +309,19 @@ export default function IosRooms() {
                 </button>
               )
             })}
-            <button type="button" aria-label="New workspace" onClick={() => void openNew()} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 pt-1 text-[#9aabb1]">
+            <button type="button" aria-label={say("New workspace", "Workspace baru")} onClick={() => void openNew()} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 pt-1 text-[#9aabb1]">
               <span className="flex h-[42px] w-[42px] items-center justify-center rounded-[32%] border border-[rgb(214_234_240/0.09)] bg-[rgb(214_234_240/0.05)]">
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" d="M12 5.500v13M5.500 12h13" />
                 </svg>
               </span>
-              <span className="text-[11px]">New</span>
+              <span className="text-[11px]">{say("New", "Baru")}</span>
             </button>
           </div>
           {current ? (
             <Conversation key={current.id} room={current} />
           ) : (
-            <Screen title={q ? "No matches" : "No workspaces yet"} text={q ? "No workspace matches that." : "A workspace is where a team and its agents work on one project. Start one with New."} />
+            <Screen title={q ? say("No matches", "Tidak ada yang cocok") : say("No workspaces yet", "Belum ada workspace")} text={q ? say("No workspace matches that.", "Tidak ada workspace yang cocok.") : say("A workspace is where a team and its agents work on one project. Start one with New.", "Workspace adalah tempat tim dan agennya mengerjakan satu proyek. Mulai dengan Baru.")} />
           )}
         </>
       ) : null}

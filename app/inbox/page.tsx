@@ -6,8 +6,12 @@
  * Approve, and the rest as a grouped list with the tool's badge on each avatar.
  * Approvals read the same data as Console's rail (`useAgentApprovals`).
  */
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
+import { useSay } from "@/hooks/useSay"
+import { asset } from "@/lib/asset"
+import type { Say } from "@/lib/say"
+import { ago } from "@/components/app/iosUi"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
 import { useActiveRuns } from "@/hooks/useActiveRuns"
 import { useConnectionAlerts } from "@/hooks/useConnectionAlerts"
@@ -15,17 +19,6 @@ import { describeTool, toolkitIconPath, type PendingApproval } from "@/lib/agent
 import { PREBUILT_AGENTS } from "@/lib/agentChat"
 
 type Tab = "approvals" | "missions" | "alerts"
-
-function ago(iso: string | null): string {
-  if (!iso) return ""
-  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
-  if (!Number.isFinite(min)) return ""
-  if (min < 1) return "just now"
-  if (min < 60) return `${min} min ago`
-  const h = Math.round(min / 60)
-  if (h < 24) return `${h} h ago`
-  return `${Math.round(h / 24)} d ago`
-}
 
 const nameOf = (type?: string) => PREBUILT_AGENTS.find((p) => p.type === type)?.name ?? "Agent"
 
@@ -48,7 +41,7 @@ function Badge({ tool }: { tool: string }) {
   return (
     <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-[6px] border-2 border-[#141b1e] bg-white">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={icon} alt="" className="h-3 w-3 object-contain" />
+      <img src={asset(icon)} alt="" className="h-3 w-3 object-contain" />
     </span>
   )
 }
@@ -76,8 +69,8 @@ function Row({ avatar, title, sub, right, onClick }: { avatar: React.ReactNode; 
     <Tag type={onClick ? "button" : undefined} onClick={onClick} className="flex w-full items-center gap-3 border-b border-[rgb(214_234_240/0.09)] py-[13px] text-left last:border-b-0">
       {avatar}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{title}</span>
-        <span className="block truncate text-xs text-[#9aabb1]">{sub}</span>
+        <span className="block text-[14px] font-medium leading-snug text-[#f3f5f5]">{title}</span>
+        <span className="block text-xs leading-snug text-[#9aabb1]">{sub}</span>
       </span>
       {right}
     </Tag>
@@ -98,7 +91,14 @@ function Empty({ title, text, action }: { title: string; text: string; action?: 
   )
 }
 
+/** Said above a list that is still the last good one. */
+function StaleNote() {
+  const say = useSay()
+  return <p role="alert" className="m-0 px-1 text-[13px] text-[#eea079]">{say("Couldn’t refresh. Showing the last list.", "Gagal memuat ulang. Menampilkan daftar terakhir.")}</p>
+}
+
 function Approvals() {
+  const say = useSay()
   const { byAgent, total, error, loaded, refetch, resolve } = useAgentApprovals()
   const [pickId, setPickId] = useState<string | null>(null)
   const [busy, setBusy] = useState<"approve" | "deny" | null>(null)
@@ -115,8 +115,8 @@ function Approvals() {
   const rest = all.filter((a) => a.id !== current?.id)
 
   if (!loaded) return null
-  if (error) return <Empty title="Can’t load your Inbox" text="Nothing was approved or denied. Check your connection and try again." action={{ label: "Try again", run: refetch }} />
-  if (total === 0 || !current) return <Empty title="Nothing waiting" text="When an agent needs a decision from you, it shows up here." />
+  if (error && !current) return <Empty title={say("Can’t load your Inbox", "Inbox Anda belum bisa dimuat")} text={say("Nothing was approved or denied. Check your connection and try again.", "Tidak ada yang disetujui atau ditolak. Periksa koneksi Anda, lalu coba lagi.")} action={{ label: say("Try again", "Coba lagi"), run: refetch }} />
+  if (total === 0 || !current) return <Empty title={say("Nothing waiting", "Tidak ada yang menunggu")} text={say("When an agent needs a decision from you, it shows up here.", "Kalau agen butuh keputusan Anda, muncul di sini.")} />
 
   const decide = async (target: PendingApproval, decision: "approve" | "deny") => {
     setBusy(decision)
@@ -125,7 +125,7 @@ function Approvals() {
       await resolve(target, decision)
       if (target.id === current.id) setPickId(null)
     } catch {
-      setFailed("That didn’t go through, so nothing was sent. Check your connection and try again.")
+      setFailed(say("That didn’t go through, so nothing was sent. Check your connection and try again.", "Belum berhasil, jadi tidak ada yang dikirim. Periksa koneksi Anda, lalu coba lagi."))
     } finally {
       setBusy(null)
     }
@@ -136,11 +136,12 @@ function Approvals() {
 
   return (
     <>
+      {error && <StaleNote />}
       <article className={`${card} flex flex-col gap-3 rounded-[20px] p-4 shadow-[0_8px_24px_rgb(0_0_0/0.24)]`}>
         <div className="flex items-center gap-2.5">
           <AgentAvatar type={current._agent_type} size={32} />
           <span className="flex-1 text-xs text-[#9aabb1]">
-            {nameOf(current._agent_type)} · {ago(current.requested_at)}
+            {nameOf(current._agent_type)} · {ago(current.requested_at, say)}
           </span>
           <Pill>{describeTool(current.tool_name)}</Pill>
         </div>
@@ -149,9 +150,9 @@ function Approvals() {
           <div className="flex items-center gap-2 text-xs text-[#9aabb1]">
             {icon && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={icon} alt="" className="h-[18px] w-[18px] object-contain" />
+              <img src={asset(icon)} alt="" className="h-[18px] w-[18px] object-contain" />
             )}
-            To {to}
+            {say("To", "Kepada")} {to}
           </div>
         )}
         {failed && (
@@ -162,7 +163,7 @@ function Approvals() {
         <div className="flex gap-2">
           <button
             type="button"
-            aria-label="Reject"
+            aria-label={say("Reject", "Tolak")}
             disabled={busy !== null}
             onClick={() => decide(current, "deny")}
             className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl border border-[rgb(214_234_240/0.09)] bg-[#1c262a] text-[rgb(235_243_245/0.74)] active:scale-[0.96] disabled:opacity-50"
@@ -181,7 +182,7 @@ function Approvals() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12.500l4.500 4.500L19 7.500" />
             </svg>
-            {busy === "approve" ? "Approving…" : "Approve"}
+            {busy === "approve" ? say("Approving…", "Menyetujui…") : say("Approve", "Setujui")}
           </button>
         </div>
       </article>
@@ -201,13 +202,13 @@ function Approvals() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{describeTool(a.tool_name)}</span>
-                  <span className="block truncate text-xs text-[#9aabb1]">{`${nameOf(a._agent_type)} · ${ago(a.requested_at)}`}</span>
+                  <span className="block truncate text-xs text-[#9aabb1]">{`${nameOf(a._agent_type)} · ${ago(a.requested_at, say)}`}</span>
                 </span>
               </button>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
-                  aria-label={`Reject ${describeTool(a.tool_name)}`}
+                  aria-label={say(`Reject ${describeTool(a.tool_name)}`, `Tolak ${describeTool(a.tool_name)}`)}
                   disabled={busy !== null}
                   onClick={() => void decide(a, "deny")}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white/75 active:scale-[0.96] disabled:opacity-50"
@@ -222,7 +223,7 @@ function Approvals() {
                   onClick={() => void decide(a, "approve")}
                   className="h-9 rounded-xl border border-white/[0.14] bg-white/[0.12] px-3 text-xs font-semibold text-white hover:bg-white/[0.18] active:scale-[0.96] disabled:opacity-50"
                 >
-                  Approve
+                  {say("Approve", "Setujui")}
                 </button>
               </div>
             </div>
@@ -234,45 +235,66 @@ function Approvals() {
 }
 
 function Missions() {
-  const { runs } = useActiveRuns()
-  if (runs.length === 0) return <Empty title="Nothing running" text="Work your agents are doing right now shows up here." />
+  const say = useSay()
+  const { runs, failed, loaded, refetch } = useActiveRuns()
+  if (failed && runs.length === 0) return <Empty title={say("Can’t load your missions", "Tugas berjalan belum bisa dimuat")} text={say("Check your connection and try again.", "Periksa koneksi Anda, lalu coba lagi.")} action={{ label: say("Try again", "Coba lagi"), run: refetch }} />
+  if (!loaded) return null
+  if (runs.length === 0) return <Empty title={say("Nothing running", "Tidak ada yang berjalan")} text={say("Work your agents are doing right now shows up here.", "Pekerjaan yang sedang dilakukan agen Anda muncul di sini.")} />
   return (
+    <>
+    {failed && <StaleNote />}
     <div className={`${card} px-4`}>
       {runs.map((r, i) => (
         <Row
           key={`${r.agent_type}-${i}`}
           avatar={<AgentAvatar type={r.agent_type} size={36} />}
-          title={`${nameOf(r.agent_type)} is working`}
-          sub={`Started ${ago(r.started_at) || "just now"}${r.channel ? ` · ${r.channel}` : ""}`}
-          right={<Pill tone="ok">Running</Pill>}
+          title={say(`${nameOf(r.agent_type)} is working`, `${nameOf(r.agent_type)} sedang bekerja`)}
+          sub={`${say("Started", "Mulai")} ${ago(r.started_at, say) || say("just now", "baru saja")}${r.channel ? ` · ${r.channel}` : ""}`}
+          right={<Pill tone="ok">{say("Running", "Berjalan")}</Pill>}
         />
       ))}
     </div>
+    </>
   )
 }
 
+function daysLeft(days: number | null, say: Say): string {
+  if (days === null || days < 0) return say("replace the key", "ganti kuncinya")
+  if (days === 0) return say("less than a day left", "sisa kurang dari sehari")
+  return say(`${days} day${days === 1 ? "" : "s"} left`, `sisa ${days} hari`)
+}
+
 function Alerts() {
-  const { alertsByAgent } = useConnectionAlerts()
+  const say = useSay()
+  const { alertsByAgent, failed, loaded, refetch } = useConnectionAlerts()
+  // The hook waits a moment for the rail's sake; here the list is the screen, so ask at once.
+  useEffect(() => refetch(), [refetch])
   const list = Object.values(alertsByAgent).flat()
-  if (list.length === 0) return <Empty title="All clear" text="Problems with your connected tools show up here." />
+  if (failed && list.length === 0) return <Empty title={say("Can’t check your tools", "Tool Anda belum bisa dicek")} text={say("Check your connection and try again.", "Periksa koneksi Anda, lalu coba lagi.")} action={{ label: say("Try again", "Coba lagi"), run: refetch }} />
+  if (!loaded) return null
+  if (list.length === 0) return <Empty title={say("All clear", "Semua aman")} text={say("Problems with your connected tools show up here.", "Masalah pada tool yang terhubung muncul di sini.")} />
   return (
+    <>
+    {failed && <StaleNote />}
     <div className={`${card} px-4`}>
       {list.map((a) => (
         <Row
           key={a.id}
           avatar={<AgentAvatar type={a.agentType} size={36} />}
-          title={a.state === "failed" ? `${a.serverName} needs reconnecting` : `${a.serverName} key ends soon`}
-          sub={a.state === "failed" ? `${nameOf(a.agentType)} needs you to reconnect on your Mac` : `${nameOf(a.agentType)} · ${a.daysLeft} day${a.daysLeft === 1 ? "" : "s"} left`}
-          right={<Pill tone="warn">{a.state === "failed" ? "Error" : "Expiring"}</Pill>}
+          title={a.state === "failed" ? say(`${a.serverName} needs reconnecting`, `${a.serverName} perlu dihubungkan ulang`) : (a.daysLeft ?? 0) < 0 ? say(`${a.serverName} key has ended`, `Kunci ${a.serverName} sudah berakhir`) : say(`${a.serverName} key ends soon`, `Kunci ${a.serverName} segera berakhir`)}
+          sub={a.state === "failed" ? say(`${nameOf(a.agentType)} needs you to reconnect on your Mac`, `Hubungkan ulang untuk ${nameOf(a.agentType)} di Mac Anda`) : `${nameOf(a.agentType)} · ${daysLeft(a.daysLeft, say)}`}
+          right={<Pill tone="warn">{a.state === "failed" ? say("Error", "Bermasalah") : (a.daysLeft ?? 0) < 0 ? say("Ended", "Berakhir") : say("Expiring", "Segera berakhir")}</Pill>}
         />
       ))}
     </div>
+    </>
   )
 }
 
 export default function InboxPage() {
+  const say = useSay()
   const [tab, setTab] = useState<Tab>("approvals")
-  const tabs: [Tab, string][] = [["approvals", "Approvals"], ["missions", "Missions"], ["alerts", "Alerts"]]
+  const tabs: [Tab, string][] = [["approvals", say("Approvals", "Persetujuan")], ["missions", say("Missions", "Berjalan")], ["alerts", say("Alerts", "Peringatan")]]
 
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
@@ -287,7 +309,7 @@ export default function InboxPage() {
           <h1>Inbox</h1>
         </div>
       </header>
-      <div role="group" aria-label="Inbox view" className="ios-glass-seg mx-5 mb-3.5 flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
+      <div role="group" aria-label={say("Inbox view", "Tampilan Inbox")} className="ios-glass-seg mx-5 mb-3.5 flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
         {tabs.map(([id, label]) => (
           <button
             key={id}
