@@ -765,7 +765,9 @@ export default function AgentsPage() {
             configure: t('configure'),
             disconnect: tInt('disconnect'),
             consoleDeployment: t('consoleDeployment'),
-            teams: 'Agent teams',
+            teams: t('agentTeams'),
+            settings: tNav('settings'),
+            tapAgain: t('tapAgain'),
             channel: { telegram: t('channelTelegram'), whatsapp: t('channelWhatsapp'), slack: t('channelSlack'), api: 'API' },
           }}
           onConfigure={(row) => setCustomizingAgent({ title: row.title, agentType: row.agentType as TelegramAgentType })}

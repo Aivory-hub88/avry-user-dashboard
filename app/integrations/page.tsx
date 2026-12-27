@@ -331,18 +331,25 @@ function IntegrationsContent() {
     try {
       // Fetch OAuth connections from Next.js API (Composio)
       const oauthRes = await fetch(asset(`/api/integrations/oauth?action=status`))
-      const oauthConns = oauthRes.ok ? await oauthRes.json() : []
+      const oauthConns: AivoryConnection[] | null = oauthRes.ok ? await oauthRes.json() : null
 
       // Fetch manual (API key/basic) connections from Next.js API
       const manualRes = await authedFetch(asset('/api/integrations/connections'))
-      const manualConns = manualRes.ok ? await manualRes.json() : []
+      const manualConns: AivoryConnection[] | null = manualRes.ok ? await manualRes.json() : null
 
       // Merge: manual connections + OAuth connections
-      const manualOnly = manualConns.filter((c: AivoryConnection) => c.authType !== 'oauth')
-      const merged = [...manualOnly, ...oauthConns]
+      // A source that failed keeps what is on screen: an empty list would say "nothing is connected".
+      const merge = (prev: AivoryConnection[]) => [
+        ...(manualConns ?? prev).filter((c) => c.authType !== 'oauth'),
+        ...(oauthConns ?? prev.filter((c) => c.authType === 'oauth')),
+      ]
+      setConnections(merge)
+      if (!oauthConns || !manualConns) {
+        setFeedback({ type: 'error', message: 'Could not refresh your connections. Try again in a moment.' })
+        return
+      }
       // The vault reference stays out of storage; the screen does not use it.
-      writeCached('ios-integrations-conns', merged.map((c: AivoryConnection) => ({ ...c, storageRef: '' })))
-      setConnections(merged)
+      writeCached('ios-integrations-conns', merge([]).map((c) => ({ ...c, storageRef: '' })))
     } finally {
       setLoadingConns(false)
     }

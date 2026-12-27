@@ -50,7 +50,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
 
 export const useMobileNav = () => useContext(Ctx)
 
-/** Dock tabs draw their own headers; every other page in the iOS app is reached from Settings. */
+/** Dock tabs draw their own headers; every other page in the iOS app gets a back bar. */
 const DOCK_EXACT_ROUTES = ["/crm", "/workspace"]
 const DOCK_PREFIX_ROUTES = ["/console", "/inbox", "/settings"]
 
@@ -65,11 +65,15 @@ export function MobileTopBar() {
       DOCK_EXACT_ROUTES.includes(pathname) ||
       DOCK_PREFIX_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))
     ) return null
+    // Companies and people open from the CRM tab, so back goes there and not to Settings.
+    const back = pathname?.startsWith("/crm/")
+      ? { href: `/crm`, label: "CRM" }
+      : { href: "/settings", label: "Settings" }
     return (
       <div data-mobile-topbar className="flex shrink-0 items-center px-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
-        <Link href="/settings" className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: "none" }}>
+        <Link href={back.href} className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: "none" }}>
           <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
-          Settings
+          {back.label}
         </Link>
       </div>
     )

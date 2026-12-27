@@ -32,6 +32,8 @@ function belongsToSomethingElse(el: EventTarget | null): boolean {
 export function swipeTarget(pathname: string, dx: number, fromEdge: boolean): { kind: "tab"; href: string } | { kind: "back" } | null {
   const i = SWIPE_TABS.findIndex((t) => pathname === t || pathname.startsWith(`${t}/`))
   if (i === -1) return dx > 0 && fromEdge ? { kind: "back" } : null
+  // A page inside a tab (a deal in CRM) goes back to its tab, not on to the neighbouring one.
+  if (dx > 0 && pathname !== SWIPE_TABS[i]) return fromEdge ? { kind: "back" } : null
   const next = dx > 0 ? i - 1 : i + 1
   return SWIPE_TABS[next] ? { kind: "tab", href: SWIPE_TABS[next] } : null
 }

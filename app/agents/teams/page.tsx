@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import GlassSwitch from '@/components/shared/GlassSwitch'
+import { useIosApp } from '@/components/app/IosDock'
 import { askConfirm } from '@/lib/askConfirm'
 import { AGENT_ROSTER } from '@/lib/agentRoster'
 import { collabAuthHeaders } from '@/lib/collabClient'
@@ -59,7 +60,7 @@ function AgentChips({
             disabled={disabled}
             aria-pressed={on}
             onClick={() => onToggle(a.type)}
-            className={`rounded-full px-3 py-1.5 text-[12.5px] transition-colors disabled:opacity-50 ${
+            className={`ios-chip rounded-full px-3 py-1.5 text-[12.5px] transition-colors disabled:opacity-50 ${
               on
                 ? 'bg-white/[0.17] text-white'
                 : 'bg-white/[0.05] text-white/60 hover:bg-white/[0.09] hover:text-white/85'
@@ -137,13 +138,13 @@ function TeamCard({
           type="button"
           disabled={busy}
           onClick={async () => {
-            if (!(await askConfirm(t('deleteConfirm', { name: team.name })))) return
+            if (!(await askConfirm(t('deleteConfirm', { name: team.name }), { yes: t('delete'), no: t('cancel') }))) return
             void run(async () => {
               await deleteAgentTeam(team.id)
               onDeleted(team.id)
             })
           }}
-          className="-mr-3 rounded-lg px-3 py-1.5 text-[12px] text-red-300/80 transition-colors hover:bg-white/[0.07] hover:text-red-300 disabled:opacity-50"
+          className="ios-tap -mr-3 rounded-lg px-3 py-1.5 text-[12px] text-red-300/80 transition-colors hover:bg-white/[0.07] hover:text-red-300 disabled:opacity-50"
         >
           {t('delete')}
         </button>
@@ -184,7 +185,7 @@ function TeamCard({
                   type="button"
                   disabled={busy}
                   onClick={() => void run(() => detachTeamChannel(team.id, c))}
-                  className="text-[12px] text-white/55 transition-colors hover:text-white disabled:opacity-50"
+                  className="ios-tap text-[12px] text-white/55 transition-colors hover:text-white disabled:opacity-50"
                 >
                   {t('remove')}
                 </button>
@@ -219,6 +220,7 @@ function TeamCard({
 export default function AgentTeamsPage() {
   const t = useTranslations('agentTeamsPage')
   const tNav = useTranslations('agents')
+  const ios = useIosApp()
   const [teams, setTeams] = useState<AgentTeam[] | null>(null)
   const [options, setOptions] = useState<ChannelOption[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -277,15 +279,30 @@ export default function AgentTeamsPage() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-y-auto bg-[var(--bg-main)] text-white">
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 px-6 py-8">
-        <div className="flex items-center gap-2 text-[14px]">
-          <Link href="/agents" className="text-white/50 transition-colors hover:text-white">
-            {tNav('breadcrumb')}
-          </Link>
-          <span className="text-white/25">/</span>
-          <span className="text-white/90">{t('title')}</span>
-        </div>
+    <div data-ios-screen={ios ? '' : undefined} className="min-h-screen w-full overflow-y-auto bg-[var(--bg-main)] text-white">
+      <div
+        className={`mx-auto flex w-full max-w-[760px] flex-col ${ios ? 'gap-4 px-5 pb-28' : 'gap-5 px-6 py-8'}`}
+        style={ios ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 6px)' } : undefined}
+      >
+        {ios ? (
+          <div>
+            <Link href="/agents" className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: 'none' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+              {tNav('breadcrumb')}
+            </Link>
+            <div className="text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">{t('title')}</div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-[14px]">
+            <Link href="/agents" className="text-white/50 transition-colors hover:text-white">
+              {tNav('breadcrumb')}
+            </Link>
+            <span className="text-white/25">/</span>
+            <span className="text-white/90">{t('title')}</span>
+          </div>
+        )}
         <div className="text-[13.5px] leading-relaxed text-white/60">{t('intro')}</div>
 
         {error && (

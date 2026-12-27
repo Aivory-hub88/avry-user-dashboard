@@ -78,31 +78,44 @@ export function Row({
   title,
   sub,
   right,
+  actions,
   href,
+  wrap,
 }: {
   lead: React.ReactNode
   title: string
   sub: string
+  /** Plain content at the end of the row; part of the link. */
   right?: React.ReactNode
+  /** Buttons at the end of the row. Kept outside the link: a link inside a link never opens (the outer one cancels it). */
+  actions?: React.ReactNode
   href?: string
+  /** Show the whole title instead of cutting it to one line. */
+  wrap?: boolean
 }) {
   const body = (
     <>
       {lead}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-medium text-[#f3f5f5]">{title}</span>
+        <span className={`block text-[14px] font-medium text-[#f3f5f5] ${wrap ? "whitespace-pre-wrap break-words leading-snug" : "truncate"}`}>{title}</span>
         <span className="block truncate text-xs text-[#9aabb1]">{sub}</span>
       </span>
       {right}
     </>
   )
-  const cls = "flex w-full items-center gap-3 border-b border-[rgb(214_234_240/0.09)] py-[13px] text-left text-[#f3f5f5] last:border-b-0"
-  return href ? (
-    <Link href={href} className={cls} style={{ textDecoration: "none" }}>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls}>{body}</div>
+  const line = "border-b border-[rgb(214_234_240/0.09)] last:border-b-0"
+  const inner = `flex min-w-0 flex-1 gap-3 py-[13px] text-left text-[#f3f5f5] ${wrap ? "items-start" : "items-center"}`
+  return (
+    <div className={`flex w-full items-center gap-3 ${line}`}>
+      {href ? (
+        <Link href={href} className={inner} style={{ textDecoration: "none" }}>
+          {body}
+        </Link>
+      ) : (
+        <div className={inner}>{body}</div>
+      )}
+      {actions}
+    </div>
   )
 }
 

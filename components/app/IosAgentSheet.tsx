@@ -49,7 +49,7 @@ export default function IosAgentSheet({
   const row = "flex min-h-[56px] w-full items-center gap-3 rounded-[14px] px-3 py-2 text-left active:bg-[#141b1e]"
 
   return (
-    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Switch agent">
+    <div data-no-swipe className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Switch agent">
       <div className="absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         className="absolute left-3 right-3 max-h-[70vh] overflow-y-auto rounded-[20px] border border-[rgb(214_234_240/0.09)] bg-[#0f1518] p-2"

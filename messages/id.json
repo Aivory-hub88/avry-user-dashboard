@@ -499,6 +499,7 @@
     "enterActual": "Masukkan nilai aktual"
   },
   "agentTeamsPage": {
+    "cancel": "Batal",
     "title": "Tim agen",
     "intro": "Kelompokkan agen yang perlu bekerja bersama, lalu hubungkan timnya ke room atau chat.",
     "newTeam": "Tim baru",
@@ -704,6 +705,11 @@
     "telegramScanPost": ".",
     "generateNewQr": "Buat QR baru",
     "waitingScan": "Menunggu pindaian…",
+    "openAppToConnect": "Buka {app} untuk menghubungkan",
+    "openApp": "Buka {app}",
+    "telegramOpenPre": "Buka Telegram dan tekan Start untuk menghubungkan ",
+    "whatsappOpenPre": "Buka WhatsApp dan kirim pesan yang sudah terisi untuk menghubungkan ",
+    "waitingConnection": "Menunggu koneksi…",
     "openInTelegramDevice": "Atau buka di Telegram di perangkat ini",
     "telegramTargetLabel": "Tujuan koneksi",
     "telegramTargetPrivate": "Chat pribadi",
@@ -815,6 +821,7 @@
   "agents": {
     "breadcrumb": "Agen",
     "agentTeams": "Tim agen",
+    "tapAgain": "Ketuk lagi",
     "heroTitle": "Temui tim Anda di tempat mereka biasa bekerja",
     "heroSubtitle": "Deploy agen Aivory langsung ke saluran komunikasi Anda, tanpa aplikasi tambahan, tanpa ribet.",
     "availableAllTiers": "Tersedia untuk semua paket",
@@ -872,7 +879,7 @@
       "Alur kerja SLA"
     ],
     "leadsTitle": "Sales and Lead Agent",
-    "leadsDesc": "Kualifikasi lead masuk dengan BANT dan jalankan playbook outbound sales — ICP, copy, kualitas list — ke sales.",
+    "leadsDesc": "Kualifikasi lead masuk dengan BANT dan jalankan playbook outbound sales (ICP, copy, kualitas list), lalu teruskan ke sales.",
     "leadsTools": [
       "Skor BANT",
       "Penangkapan lead",

@@ -8,6 +8,7 @@
  * Aivory account (the endpoint answers 404 otherwise); there is no email invitation for strangers.
  */
 import { useState } from "react"
+import { createPortal } from "react-dom"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { Initials } from "@/components/app/iosUi"
 import ErrorNote from "@/components/shared/ErrorNote"
@@ -27,7 +28,7 @@ const ROLES = ["viewer", "editor", "admin"] as const
 const label = (p: RoomPerson) => p.name || p.email || p.id
 const status = (r: Response) => (r.status === 404 ? "No Aivory account uses that email." : r.status === 403 ? "You can’t manage this room." : r.status === 400 ? "That person already has access." : "Couldn’t do that. Try again.")
 
-export default function IosRoomMembers({ roomId, roomTitle, members, onClose, onChanged }: { roomId: string; roomTitle: string; members: RoomMembers | null; onClose: () => void; onChanged: () => void }) {
+export default function IosRoomMembers({ roomId, roomTitle, members, failed, onRetry, onClose, onChanged }: { roomId: string; roomTitle: string; members: RoomMembers | null; failed: boolean; onRetry: () => void; onClose: () => void; onChanged: () => void }) {
   const [email, setEmail] = useState("")
   const [role, setRole] = useState<(typeof ROLES)[number]>("editor")
   const [busy, setBusy] = useState(false)
@@ -79,8 +80,9 @@ export default function IosRoomMembers({ roomId, roomTitle, members, onClose, on
     </li>
   )
 
-  return (
-    <div className="ios-sheet" data-open role="dialog" aria-modal="true" aria-label={`${roomTitle} members`}>
+  // On <body>: the Workspace screen is its own layer below the dock, so a sheet inside it was covered by the dock.
+  return createPortal(
+    <div className="ios-sheet" data-open data-no-swipe data-ios-bottom-sheet role="dialog" aria-modal="true" aria-label={`${roomTitle} members`}>
       <button type="button" className="ios-sheet__scrim" aria-label="Close" onClick={onClose} />
       <div className="ios-sheet__body">
         <div className="flex items-center justify-between px-4 pb-2 pt-4">
@@ -90,7 +92,14 @@ export default function IosRoomMembers({ roomId, roomTitle, members, onClose, on
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto px-4 pb-4">
-          {!members ? (
+          {!members && failed ? (
+            <div className="flex flex-col items-center gap-3 py-6">
+              <p className="text-[15px] text-[#9aabb1]">Couldn’t load the members.</p>
+              <button type="button" onClick={onRetry} className="h-11 rounded-full bg-[rgb(214_234_240/0.08)] px-6 text-[15px] font-medium text-[#f3f5f5]">
+                Try again
+              </button>
+            </div>
+          ) : !members ? (
             <p className="py-6 text-center text-[15px] text-[#9aabb1]">Loading…</p>
           ) : (
             <ul>
@@ -99,7 +108,7 @@ export default function IosRoomMembers({ roomId, roomTitle, members, onClose, on
               {members.team.filter((p) => p.id !== members.owner?.id && !members.users.some((u) => u.id === p.id)).map((p) => row(p, `Team ${p.role ?? "member"}`))}
               {members.agents.map((a) => (
                 <li key={a.type} className="flex items-center gap-3 py-2">
-                  <AgentAvatar type={a.type} size={32} />
+                  <AgentAvatar type={a.type} size={36} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[15px] font-bold text-[#f3f5f5]">{agentDisplayName(a.type)}</div>
                     <div className="text-[13px] text-[#9aabb1]">Agent</div>
@@ -137,7 +146,7 @@ export default function IosRoomMembers({ roomId, roomTitle, members, onClose, on
                   </button>
                 ))}
               </div>
-              <button type="submit" disabled={!email.trim() || busy} className="h-11 rounded-full bg-[#f3f5f5] text-[15px] font-bold text-[#0e1315] disabled:opacity-40 active:scale-[0.99]">
+              <button type="submit" disabled={!email.trim() || busy} className="h-11 rounded-full bg-[rgb(214_234_240/0.08)] text-[15px] font-semibold text-[#f3f5f5] disabled:opacity-40 active:scale-[0.99]">
                 {busy ? "Inviting…" : "Invite"}
               </button>
             </form>
@@ -145,6 +154,7 @@ export default function IosRoomMembers({ roomId, roomTitle, members, onClose, on
           {error && <ErrorNote className="mt-3">{error}</ErrorNote>}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
