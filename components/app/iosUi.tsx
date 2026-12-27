@@ -3,6 +3,8 @@
 import Link from "next/link"
 import { useSyncExternalStore } from "react"
 import { AuthManager } from "@/lib/authManager"
+import { sayEn, type Say } from "@/lib/say"
+import type { DealStage } from "@/lib/crmClient"
 
 export type Account = { name: string; email: string; company: string }
 
@@ -171,15 +173,28 @@ export function money(v: number, currency: string | null): string {
   }
 }
 
+/** A deal stage in the chosen language. */
+export function stageLabel(stage: DealStage, say: Say): string {
+  return {
+    lead: say("Lead", "Prospek"),
+    qualified: say("Qualified", "Terkualifikasi"),
+    proposal: say("Proposal", "Penawaran"),
+    won: say("Won", "Menang"),
+    lost: say("Lost", "Kalah"),
+  }[stage]
+}
+
 /** "4 min ago", "9 d ago". */
-export function ago(iso: string): string {
+export function ago(iso: string | null, say: Say = sayEn): string {
+  if (!iso) return ""
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
   if (!Number.isFinite(min)) return ""
-  if (min < 1) return "just now"
-  if (min < 60) return `${min} min ago`
+  if (min < 1) return say("just now", "baru saja")
+  if (min < 60) return say(`${min} min ago`, `${min} mnt lalu`)
   const h = Math.round(min / 60)
-  if (h < 24) return `${h} h ago`
-  return `${Math.round(h / 24)} d ago`
+  if (h < 24) return say(`${h} h ago`, `${h} jam lalu`)
+  const d = Math.round(h / 24)
+  return say(`${d} d ago`, `${d} hari lalu`)
 }
 
 /** The design's switch (Settings.html): a 51×31 track in a 44pt-high touch target. */

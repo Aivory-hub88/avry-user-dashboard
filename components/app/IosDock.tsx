@@ -10,6 +10,7 @@
  */
 import { useIosSwipeNav } from "@/components/app/useIosSwipeNav"
 import Link from "next/link"
+import { useSay } from "@/hooks/useSay"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useAgentApprovals } from "@/hooks/useAgentApprovals"
@@ -93,9 +94,10 @@ export function useIosApp(): boolean {
 
 /** Pending approvals, polled only inside the app (the hook starts its own poll). */
 function ApprovalsBadge() {
+  const say = useSay()
   const { total } = useAgentApprovals()
   if (total <= 0) return null
-  return <span className="ios-dock__badge" aria-label={`${total} waiting`}>{total > 9 ? "9+" : total}</span>
+  return <span className="ios-dock__badge" aria-label={say(`${total} waiting`, `${total} menunggu`)}>{total > 9 ? "9+" : total}</span>
 }
 
 /**

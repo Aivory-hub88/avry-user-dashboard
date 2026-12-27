@@ -9,6 +9,7 @@
 import { useRouter } from "next/navigation"
 import { useSyncExternalStore } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
+import { useSay } from "@/hooks/useSay"
 import { AuthManager } from "@/lib/authManager"
 
 const noSubscribe = () => () => {}
@@ -41,13 +42,14 @@ export default function IosConsoleHeader({
   agentName: string
   inRoom?: boolean
 }) {
+  const say = useSay()
   const router = useRouter()
   const who = useSyncExternalStore(noSubscribe, initials, () => "")
 
   return (
     <header className="ios-header">
       <div className="ios-header__title">
-        <button type="button" onClick={onHistory} aria-label="Open conversation history" className="ios-header__btn">
+        <button type="button" onClick={onHistory} aria-label={say("Open conversation history", "Buka riwayat percakapan")} className="ios-header__btn">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" d="M4 7h16M4 12h16M4 17h10" />
           </svg>
@@ -55,7 +57,7 @@ export default function IosConsoleHeader({
         <button
           type="button"
           onClick={onPickAgent}
-          aria-label={`Talking to ${agentName}. Switch agent`}
+          aria-label={say(`Talking to ${agentName}. Switch agent`, `Berbicara dengan ${agentName}. Ganti agen`)}
           aria-haspopup="dialog"
           className="ios-header__who"
         >
@@ -77,19 +79,19 @@ export default function IosConsoleHeader({
       </div>
       <div className="ios-header__actions">
         {onPanel && (
-          <button type="button" onClick={onPanel} aria-label="Open side panel" aria-haspopup="dialog" className="ios-header__btn">
+          <button type="button" onClick={onPanel} aria-label={say("Open side panel", "Buka panel samping")} aria-haspopup="dialog" className="ios-header__btn">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3.500" y="4.500" width="17" height="15" rx="3.500" fill="none" stroke="currentColor" strokeWidth="2.200" />
               <path fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" d="M15 5v14" />
             </svg>
           </button>
         )}
-        <button type="button" onClick={onNew} aria-label="New conversation" className="ios-header__btn">
+        <button type="button" onClick={onNew} aria-label={say("New conversation", "Percakapan baru")} className="ios-header__btn">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M12 5.500v13M5.500 12h13" />
           </svg>
         </button>
-        <button type="button" onClick={() => router.push("/settings")} aria-label="Settings and account" className="ios-header__btn ios-header__btn--account">
+        <button type="button" onClick={() => router.push("/settings")} aria-label={say("Settings and account", "Pengaturan dan akun")} className="ios-header__btn ios-header__btn--account">
           {who || (
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <circle fill="currentColor" cx="12" cy="8" r="4" />

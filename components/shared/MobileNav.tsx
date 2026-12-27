@@ -11,6 +11,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronLeft, Menu } from "lucide-react"
 import { useIosApp } from "@/components/app/IosDock"
+import { useSay } from "@/hooks/useSay"
 import { asset } from "@/lib/asset"
 
 type MobileNav = { open: boolean; setOpen: (open: boolean) => void }
@@ -57,6 +58,7 @@ const DOCK_PREFIX_ROUTES = ["/console", "/inbox", "/settings"]
 export function MobileTopBar() {
   const { open, setOpen } = useMobileNav()
   const ios = useIosApp()
+  const say = useSay()
   const pathname = usePathname()
   if (ios) {
     // "/" only exists for the instant before it redirects to the Console: no back bar over it.
@@ -68,7 +70,7 @@ export function MobileTopBar() {
     // Companies and people open from the CRM tab, so back goes there and not to Settings.
     const back = pathname?.startsWith("/crm/")
       ? { href: `/crm`, label: "CRM" }
-      : { href: "/settings", label: "Settings" }
+      : { href: "/settings", label: say("Settings", "Pengaturan") }
     return (
       <div data-mobile-topbar className="flex shrink-0 items-center px-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
         <Link href={back.href} className="inline-flex min-h-11 items-center gap-1 text-sm text-[#9aabb1]" style={{ textDecoration: "none" }}>

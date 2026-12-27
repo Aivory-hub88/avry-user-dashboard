@@ -5,6 +5,8 @@ import Link from "next/link"
 import { useState } from "react"
 import { AgentAvatar } from "@/components/office/AgentAvatar"
 import { ago, card } from "@/components/app/iosUi"
+import { useSay } from "@/hooks/useSay"
+import type { Say } from "@/lib/say"
 import { useTaskBoard } from "@/hooks/useTaskBoard"
 import { stopTaskOnServer } from "@/hooks/useStuckTasks"
 import { splitTasks, type TaskTab } from "@/lib/iosTasks"
@@ -14,13 +16,15 @@ import { formatDuration } from "@/lib/activity"
 const quiet = "rgb(214 234 240 / 0.09)"
 const pill = "inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[13px] font-semibold active:opacity-70 disabled:opacity-50"
 
-const TABS: { id: TaskTab; label: string; empty: string }[] = [
-  { id: "running", label: "Running", empty: "Nothing is running right now." },
-  { id: "attention", label: "Needs attention", empty: "Nothing is stuck." },
-  { id: "done", label: "Done", empty: "No tasks finished in the last 14 days." },
+const tabsFor = (say: Say): { id: TaskTab; label: string; empty: string }[] => [
+  { id: "running", label: say("Running", "Berjalan"), empty: say("Nothing is running right now.", "Tidak ada yang sedang berjalan.") },
+  { id: "attention", label: say("Needs attention", "Perlu dicek"), empty: say("Nothing is stuck.", "Tidak ada yang macet.") },
+  { id: "done", label: say("Done", "Selesai"), empty: say("No tasks finished in the last 14 days.", "Tidak ada tugas yang selesai dalam 14 hari terakhir.") },
 ]
 
 export default function IosTasks() {
+  const say = useSay()
+  const labels = tabsFor(say)
   const { tasks, failed, reload } = useTaskBoard(true)
   const [tab, setTab] = useState<TaskTab>("running")
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -38,7 +42,7 @@ export default function IosTasks() {
       await stopTaskOnServer(id)
       await reload()
     } catch (e) {
-      setStopError(e instanceof Error ? e.message : "Stop failed")
+      setStopError(say(e instanceof Error ? e.message : "Stop failed", "Tugas gagal dihentikan. Coba lagi."))
     } finally {
       setStopping(null)
     }
@@ -53,12 +57,12 @@ export default function IosTasks() {
           </svg>
           Console
         </Link>
-        <h1 className="m-0 text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">Tasks</h1>
+        <h1 className="m-0 text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">{say("Tasks", "Tugas")}</h1>
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-auto px-4 pb-28 pt-2">
-        <div role="group" aria-label="Task state" className="ios-glass-seg flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
-          {TABS.map((t) => (
+        <div role="group" aria-label={say("Task state", "Status tugas")} className="ios-glass-seg flex gap-1 rounded-full border border-[rgb(214_234_240/0.09)] bg-black/30 p-[3px]">
+          {labels.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -74,35 +78,35 @@ export default function IosTasks() {
 
         {failed && (
           <p role="alert" className="m-0 px-1 text-[13px] text-[#eea079]">
-            {tasks ? "Couldn't refresh. Showing the last list." : "Couldn't load your tasks. Trying again."}
+            {tasks ? say("Couldn’t refresh. Showing the last list.", "Gagal memuat ulang. Menampilkan daftar terakhir.") : say("Couldn’t load your tasks. Trying again.", "Tugas Anda gagal dimuat. Mencoba lagi.")}
           </p>
         )}
         {stopError && <p role="alert" className="m-0 px-1 text-[13px] text-[#eea079]">{stopError}</p>}
 
         {!tasks ? (
-          failed ? null : <p className="m-0 px-1 text-sm text-[#9aabb1]">Loading…</p>
+          failed ? null : <p className="m-0 px-1 text-sm text-[#9aabb1]">{say("Loading…", "Memuat…")}</p>
         ) : rows.length === 0 ? (
-          <p className="m-0 px-1 text-sm text-[#9aabb1]">{TABS.find((t) => t.id === tab)?.empty}</p>
+          <p className="m-0 px-1 text-sm text-[#9aabb1]">{labels.find((t) => t.id === tab)?.empty}</p>
         ) : (
           <div className={`${card} px-4`}>
             {rows.map((t) => {
               const agent = PREBUILT_AGENTS.find((a) => a.type === t.agent_type)?.name ?? t.agent_type
               const state =
                 t.status === "done"
-                  ? `Done ${ago(t.updated_at)}`
+                  ? say(`Done ${ago(t.updated_at)}`, `Selesai ${ago(t.updated_at, say)}`)
                   : t.status === "blocked"
-                    ? "Blocked"
+                    ? say("Blocked", "Terhambat")
                     : t.overdue
-                      ? "Overdue"
+                      ? say("Overdue", "Terlambat")
                       : t.status === "todo"
-                        ? "Queued"
-                        : "Running"
+                        ? say("Queued", "Antre")
+                        : say("Running", "Berjalan")
               const note = t.status === "done" ? t.result_summary : t.blocked_reason
               return (
                 <div key={t.task_id} className="flex items-start gap-3 border-b py-3 last:border-b-0" style={{ borderColor: quiet }}>
                   <AgentAvatar type={t.agent_type} size={32} />
                   <div className="min-w-0 flex-1">
-                    <div className="line-clamp-2 text-[15px] text-[#f3f5f5]">{t.title || "Untitled task"}</div>
+                    <div className="line-clamp-2 text-[15px] text-[#f3f5f5]">{t.title || say("Untitled task", "Tugas tanpa judul")}</div>
                     <div className="text-xs text-[#9aabb1]">
                       {agent} · <span style={{ color: tab === "attention" ? "#eea079" : undefined }}>{state}</span> · {formatDuration(t.elapsed_ms)}
                     </div>
@@ -111,12 +115,12 @@ export default function IosTasks() {
                   {t.status !== "done" &&
                     (confirming === t.task_id ? (
                       <div className="flex gap-1">
-                        <button type="button" onClick={() => setConfirming(null)} className={`${pill} text-[#9aabb1]`}>Keep</button>
-                        <button type="button" onClick={() => void stop(t.task_id)} className={`${pill} bg-[rgb(196_86_42/0.2)] text-[#eea079]`}>Stop</button>
+                        <button type="button" onClick={() => setConfirming(null)} className={`${pill} text-[#9aabb1]`}>{say("Keep", "Biarkan")}</button>
+                        <button type="button" onClick={() => void stop(t.task_id)} className={`${pill} bg-[rgb(196_86_42/0.2)] text-[#eea079]`}>{say("Stop", "Hentikan")}</button>
                       </div>
                     ) : (
                       <button type="button" disabled={stopping === t.task_id} onClick={() => setConfirming(t.task_id)} className={`${pill} bg-[rgb(214_234_240/0.08)] text-[#f3f5f5]`}>
-                        {stopping === t.task_id ? "Stopping…" : "Stop"}
+                        {stopping === t.task_id ? say("Stopping…", "Menghentikan…") : say("Stop", "Hentikan")}
                       </button>
                     ))}
                 </div>

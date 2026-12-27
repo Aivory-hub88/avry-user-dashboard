@@ -42,8 +42,8 @@ export default function LogsPage() {
       writeCached("ios-logs", next)
       setFeed(next)
     } catch {
-      // A failed refresh keeps what is on screen; only an empty screen says it failed.
-      if (!hasFeed.current) setFailed(true)
+      // A failed refresh keeps the list on screen and says so.
+      setFailed(true)
     } finally {
       setLoading(false)
     }
@@ -63,6 +63,7 @@ export default function LogsPage() {
         locale={locale}
         loading={loading}
         failed={failed}
+        stale={feed !== null}
         items={items}
         filter={filter}
         onFilter={setFilter}
@@ -116,7 +117,7 @@ export default function LogsPage() {
 
       {loading ? (
         <p className={styles.empty}>{t("loading")}</p>
-      ) : failed ? null : items.length === 0 ? (
+      ) : failed && !feed ? null : items.length === 0 ? (
         <div className={styles.empty} data-tour="logs-empty">
           <p>{t("noLogs")}</p>
           <Link href="/workflows" className={styles.button}>{t("openWorkflows")}</Link>

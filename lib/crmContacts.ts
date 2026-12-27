@@ -4,6 +4,7 @@
  */
 import type { Activity, Contact } from "./crmClient"
 import { whatsappDigits } from "./crmLabels"
+import { sayEn, type Say } from "./say"
 import { isWhatsappNote } from "./crmWhatsapp"
 
 /** Activity kinds that count as having actually spoken to the person (plain notes and tasks don't; WhatsApp messages, stored as notes, do). */
@@ -46,12 +47,14 @@ export function daysSince(iso: string | undefined | null, now: Date = new Date()
 }
 
 /** When a deal was closed, for a list row: "today", "1 day ago", "last week", "3 weeks ago", "2 mo ago". */
-export function closedAgo(days: number | null): string {
-  if (days === null || days < 1) return "today"
-  if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`
-  if (days < 14) return "last week"
-  if (days < 30) return `${Math.floor(days / 7)} weeks ago`
-  return `${Math.floor(days / 30)} mo ago`
+export function closedAgo(days: number | null, say: Say = sayEn): string {
+  if (days === null || days < 1) return say("today", "hari ini")
+  if (days < 7) return say(`${days} day${days === 1 ? "" : "s"} ago`, `${days} hari lalu`)
+  if (days < 14) return say("last week", "minggu lalu")
+  const weeks = Math.floor(days / 7)
+  if (days < 30) return say(`${weeks} weeks ago`, `${weeks} minggu lalu`)
+  const months = Math.floor(days / 30)
+  return say(`${months} mo ago`, `${months} bulan lalu`)
 }
 
 export function contactedLabel(days: number | null): string {

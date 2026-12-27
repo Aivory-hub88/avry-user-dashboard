@@ -3,6 +3,8 @@ import { asset } from "@/lib/asset";
 
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useSay } from "@/hooks/useSay"
+import type { Say } from "@/lib/say"
 import { useState, useRef, useEffect, useCallback, useMemo, cloneElement, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
@@ -185,16 +187,17 @@ function RoomMembers({ candidates }: { candidates: MentionCandidate[] }) {
 }
 
 /** The phone has no agent list: agents are called with @. */
-const IOS_PLACEHOLDER = "Message, or @ an agent"
+const iosPlaceholder = (say: Say) => say("Message, or @ an agent", "Tulis pesan, atau @ agen")
 
 /** The app greets in two words, by the hour. */
-function greeting(): string {
+function greeting(say: Say): string {
   const h = new Date().getHours()
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
+  return h < 12 ? say("Good morning", "Selamat pagi") : h < 18 ? say("Good afternoon", h < 15 ? "Selamat siang" : "Selamat sore") : say("Good evening", "Selamat malam")
 }
 
 export default function ConsolePage() {
   const t = useTranslations('console')
+  const say = useSay()
   const router = useRouter()
   const { openSettingsModal } = useSettingsModal()
   const { agentTarget, setAgentTarget } = useMode()
@@ -912,7 +915,7 @@ export default function ConsolePage() {
                     margin: 0,
                   }}
                 >
-                  {ios ? (agentTarget ? `Ask ${activeAgentName}` : greeting()) : t(welcomeKey)}
+                  {ios ? (agentTarget ? say(`Ask ${activeAgentName}`, `Tanya ${activeAgentName}`) : greeting(say)) : t(welcomeKey)}
                 </h1>
               </div>
 
@@ -954,7 +957,7 @@ export default function ConsolePage() {
                         setAgentTarget(null)
                       }}
                     >
-                      {tab === "chat" ? "Chat" : "Agents"}
+                      {tab === "chat" ? say("Chat", "Obrolan") : say("Agents", "Agen")}
                     </button>
                   ))}
                 </div>
@@ -1027,7 +1030,7 @@ export default function ConsolePage() {
                       e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`
                     }}
                     onKeyDown={handleEmptyKeyDown}
-                    placeholder={ios ? (agentTarget ? `Message ${activeAgentName}` : IOS_PLACEHOLDER) : inRoom ? t('sendPlaceholderRoom') : t('sendPlaceholder')}
+                    placeholder={ios ? (agentTarget ? say(`Message ${activeAgentName}`, `Pesan ke ${activeAgentName}`) : iosPlaceholder(say)) : inRoom ? t('sendPlaceholderRoom') : t('sendPlaceholder')}
                     className="console-textarea w-full"
                     disabled={isStreaming}
                   />
@@ -1276,7 +1279,7 @@ export default function ConsolePage() {
                   onRemoveAttachment={(i) => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
                   enableMentions={inRoom || ios}
                   mentionCandidates={mentionCandidates}
-                  placeholder={ios ? (agentTarget ? `Message ${activeAgentName}` : IOS_PLACEHOLDER) : inRoom ? t('sendPlaceholderRoom') : undefined}
+                  placeholder={ios ? (agentTarget ? say(`Message ${activeAgentName}`, `Pesan ke ${activeAgentName}`) : iosPlaceholder(say)) : inRoom ? t('sendPlaceholderRoom') : undefined}
                   isStreaming={isStreaming}
                   onStop={stopStreaming}
                   replyTo={replyTo}

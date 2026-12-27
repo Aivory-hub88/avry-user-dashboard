@@ -216,11 +216,12 @@
     },
     "recentActivity": "Aktivitas Terbaru",
     "ios": {
+      "title": "Ringkasan",
       "scoreOf": "Skor {score}/100",
       "notStarted": "Belum dimulai",
       "inProgress": "Sedang berjalan",
       "completed": "Selesai",
-      "noBlueprint": "Belum ada blueprint",
+      "noBlueprint": "Belum ada cetak biru",
       "workflowsLine": "{active} aktif · {total} total",
       "recent": "Aktivitas terbaru",
       "noActivity": "Belum ada aktivitas",

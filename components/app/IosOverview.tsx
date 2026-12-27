@@ -7,6 +7,7 @@
  * The data stays loaded by app/overview/page.tsx.
  */
 import Link from "next/link"
+import { useSay } from "@/hooks/useSay"
 import { card } from "@/components/app/iosUi"
 import type { DashboardData } from "@/types/dashboard"
 
@@ -49,6 +50,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 export default function IosOverview({ title, state, data, onRetry, s }: IosOverviewProps) {
+  const say = useSay()
   return (
     <div data-ios-screen className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col">
       <header className="px-5 pb-1.5" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 6px)" }}>
@@ -56,7 +58,7 @@ export default function IosOverview({ title, state, data, onRetry, s }: IosOverv
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          Settings
+          {say("Settings", "Pengaturan")}
         </Link>
         <h1 className="m-0 text-[24px] font-light tracking-[-0.02em] text-[#f3f5f5]">{title}</h1>
       </header>
