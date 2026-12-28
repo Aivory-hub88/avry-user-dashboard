@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic'
 import MessageActions from './chat/MessageActions'
 import ApprovalCard from './chat/ApprovalCard'
 import SandboxArtifactCard from './chat/SandboxArtifactCard'
+import SuiteDownloadCard from './chat/SuiteDownloadCard'
 import { RoutingSuggestBanner } from './chat/RoutingSuggestBanner'
 import { AttachmentCard } from '@/components/AttachmentCard'
 import type { Attachment } from '@/components/UploadMenu'
@@ -439,6 +440,9 @@ export default memo(function ChatMessage({ role, content, isStreaming = false, s
                 activity={activity}
                 agentName={agentName}
               />
+
+              {/* Direct download cards for Aivory Suite generated files (.xlsx, .docx, .pdf, etc.) */}
+              <SuiteDownloadCard content={content} />
 
               {/* Rendered markdown content */}
               {hasTextContent && (
