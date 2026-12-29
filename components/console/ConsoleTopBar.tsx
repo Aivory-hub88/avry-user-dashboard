@@ -113,24 +113,24 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
   const inRoom = chatMode === "room"
 
   return (
-    <div data-console-topbar className="flex h-12 shrink-0 items-center justify-between border-b border-transparent bg-surface-1/70 px-6 sticky top-0 z-10 backdrop-blur-xl">
+    <div data-console-topbar className="@container flex h-12 shrink-0 items-center justify-between border-b border-transparent bg-surface-1/70 px-3 sm:px-6 sticky top-0 z-10 backdrop-blur-xl">
       <div className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-medium text-white/80">
         {inRoom ? (
           <span className="hidden shrink-0 whitespace-nowrap text-[13px] font-medium text-white/80 2xl:inline">Mission Control Room</span>
         ) : (
-          <span data-console-title className="contents">
+          <span data-console-title className="hidden @[480px]:contents">
             {activeAgent ? <Bot className="w-3.5 h-3.5 text-white/60" /> : <Terminal className="w-3.5 h-3.5 text-white/60" />}
             <span className="whitespace-nowrap">{activeAgent ? activeAgent.name : "Aivory Console"}</span>
           </span>
         )}
         {agentTarget && !inRoom && (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.06] text-white/70 border border-white/10 uppercase tracking-wider">
+          <span className="hidden @[480px]:inline px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.06] text-white/70 border border-white/10 uppercase tracking-wider">
             Agent
           </span>
         )}
         {onChatModeChange && (
           <span
-            className="relative ml-2 grid shrink-0 grid-cols-3 items-center rounded-full border border-white/[0.06] bg-white/[0.04] p-[3px]"
+            className="relative @[480px]:ml-2 grid shrink-0 grid-cols-3 items-center rounded-full border border-white/[0.06] bg-white/[0.04] p-[3px]"
             role="tablist"
             aria-label="Chat mode"
           >
@@ -146,13 +146,14 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
                 aria-selected={chatMode === m.key}
                 onClick={() => onChatModeChange(m.key)}
                 title={m.title}
-                className={`relative z-10 whitespace-nowrap rounded-full px-3.5 py-1 text-center text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
+                className={`relative z-10 whitespace-nowrap rounded-full px-2 @[480px]:px-3.5 py-1 text-center text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
                   chatMode === m.key
                     ? "text-white"
                     : "text-white/50 hover:text-white/80"
                 }`}
               >
-                {m.key === "direct" ? "Direct" : m.key === "agents" ? "Agents" : `Group${roomCount > 0 ? ` · ${roomCount}` : ""}`}
+                {m.key === "direct" ? "Direct" : m.key === "agents" ? "Agents" : "Group"}
+                {m.key === "room" && roomCount > 0 && <span className="hidden @[480px]:inline">{` · ${roomCount}`}</span>}
               </button>
             ))}
           </span>
@@ -161,7 +162,7 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
           <GroupBar teams={teams} teamId={teamId} onTeamChange={onTeamChange} onNewGroup={onNewGroup} onEditGroup={onEditGroup} />
         )}
       </div>
-      <div className="ml-3 flex shrink-0 items-center">
+      <div className="ml-2 @[480px]:ml-3 flex shrink-0 items-center">
         <button
           type="button"
           onClick={onNewChat}
@@ -170,7 +171,7 @@ export default function ConsoleTopBar({ onNewChat, chatMode, onChatModeChange, r
           className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12.5px] font-medium text-white/75 transition-[background-color,color,transform] duration-150 ease-out hover:bg-white/[0.08] hover:text-white active:scale-[0.97]"
         >
           <Plus size={15} strokeWidth={2} />
-          New
+          <span className="hidden @[480px]:inline">New</span>
         </button>
       </div>
     </div>
