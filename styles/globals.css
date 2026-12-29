@@ -81,8 +81,8 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Real font files for literal font-family: 'Manrope'/'Doto' lookups — needed
-   both by the many hardcoded `font-family: 'Manrope'` rules below (next/font
+/* Real font files for literal font-family: var(--font-manrope), 'Manrope'/'Doto' lookups — needed
+   both by the many hardcoded `font-family: var(--font-manrope), 'Manrope'` rules below (next/font
    only exposes a scoped class name, not the literal family) and by the PDF
    export's canvas-rendered text (title/date/score numbers in lib/pdfExport.ts
    use ctx.font = '... "Manrope"/"Doto" ...', which only resolves against
@@ -104,6 +104,11 @@
   src: url('/dashboard/fonts/Doto-Regular.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
+}
+
+/* The interface is set in Aivory Sans. The literal Manrope faces above stay for the PDF exports. */
+:root {
+  --font-manrope: 'Aivory Sans', 'Manrope';
 }
 
 :root {

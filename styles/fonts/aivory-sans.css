@@ -1,0 +1,21 @@
+/* Aivory Sans (OFL, see OFL.txt beside the files). The browser fetches only the weights in use. */
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:100;font-display:swap;src:url('./aivory-sans/AivorySans-Thin.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:100;font-display:swap;src:url('./aivory-sans/AivorySans-ThinItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:200;font-display:swap;src:url('./aivory-sans/AivorySans-UltraLight.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:200;font-display:swap;src:url('./aivory-sans/AivorySans-UltraLightItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:300;font-display:swap;src:url('./aivory-sans/AivorySans-Light.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:300;font-display:swap;src:url('./aivory-sans/AivorySans-LightItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:400;font-display:swap;src:url('./aivory-sans/AivorySans-Regular.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:400;font-display:swap;src:url('./aivory-sans/AivorySans-Italic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:500;font-display:swap;src:url('./aivory-sans/AivorySans-Medium.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:500;font-display:swap;src:url('./aivory-sans/AivorySans-MediumItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:600;font-display:swap;src:url('./aivory-sans/AivorySans-Semibold.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:600;font-display:swap;src:url('./aivory-sans/AivorySans-SemiboldItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:700;font-display:swap;src:url('./aivory-sans/AivorySans-Bold.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:700;font-display:swap;src:url('./aivory-sans/AivorySans-BoldItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:800;font-display:swap;src:url('./aivory-sans/AivorySans-ExtraBold.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:800;font-display:swap;src:url('./aivory-sans/AivorySans-ExtraBoldItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:900;font-display:swap;src:url('./aivory-sans/AivorySans-Black.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:900;font-display:swap;src:url('./aivory-sans/AivorySans-BlackItalic.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:normal;font-weight:950;font-display:swap;src:url('./aivory-sans/AivorySans-ExtraBlack.woff2') format('woff2')}
+@font-face{font-family:'Aivory Sans';font-style:italic;font-weight:950;font-display:swap;src:url('./aivory-sans/AivorySans-ExtraBlackItalic.woff2') format('woff2')}

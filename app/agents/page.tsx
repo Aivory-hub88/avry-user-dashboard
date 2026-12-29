@@ -392,14 +392,14 @@ function AgentCard({ agent, deployments, onConfigure, onDisconnect }: { agent: t
             {name && (
               <div
                 className="text-white font-bold text-[15px] leading-snug tracking-wide drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)] truncate"
-                style={{ fontFamily: "'Manrope', sans-serif" }}
+                style={{ fontFamily: "var(--font-manrope), sans-serif" }}
               >
                 {name}
               </div>
             )}
             <div
               className="text-white/60 text-[10px] font-medium uppercase tracking-[0.1em] truncate"
-              style={{ fontFamily: "'Manrope', sans-serif" }}
+              style={{ fontFamily: "var(--font-manrope), sans-serif" }}
             >
               {title}
             </div>
@@ -409,7 +409,7 @@ function AgentCard({ agent, deployments, onConfigure, onDisconnect }: { agent: t
 
       {/* Bottom Half: Content */}
       <div className="p-5 flex flex-col flex-1">
-        <div className="text-white/70 text-[12px] leading-relaxed font-light" style={{ fontFamily: "'Manrope', sans-serif" }}>
+        <div className="text-white/70 text-[12px] leading-relaxed font-light" style={{ fontFamily: "var(--font-manrope), sans-serif" }}>
           {description}
         </div>
 

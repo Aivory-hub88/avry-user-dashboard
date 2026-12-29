@@ -17,7 +17,7 @@
   height: 100vh;
   overflow: hidden;
   background: var(--bg-main);
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
 }
 
 /* ── Empty state ────────────────────────────────────────── */
@@ -48,7 +48,7 @@
 .emptyTitle {
   font-size: 20px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #e8e6e1;
   margin: 0 0 10px;
   letter-spacing: -0.3px;
@@ -328,7 +328,7 @@
 .canvasTitle {
   font-size: 14px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #e8e6e1;
   margin: 0;
   cursor: pointer;
@@ -350,7 +350,7 @@
 .titleInput {
   font-size: 14px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #e8e6e1;
   background: rgba(255,255,255,0.06);
   border: 1px solid #52525b;
@@ -912,7 +912,7 @@
 .rightPanelTitle {
   font-size: 13px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #d4d2ce;
 }
 .rightPanelClose {
@@ -1050,7 +1050,7 @@
 .aiModalTitle {
   font-size: 15px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #e8e6e1;
   display: flex;
   align-items: center;
@@ -1171,7 +1171,7 @@
 .saveModalTitle {
   font-size: 16px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #e8e6e1;
   margin: 0;
   letter-spacing: -0.2px;
@@ -1815,7 +1815,7 @@
 .onboardingTitle {
   font-size: 22px;
   font-weight: 300;
-  font-family: 'Manrope', 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
   color: #e8e6e1;
   margin: 0 0 12px;
   letter-spacing: -0.4px;
