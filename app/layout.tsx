@@ -1,6 +1,6 @@
 import SessionKeepAlive from "@/components/auth/SessionKeepAlive"
 import type { Metadata } from "next"
-import { Inter_Tight, Nunito, Manrope } from "next/font/google"
+import { Inter_Tight, Nunito } from "next/font/google"
 import Sidebar from "@/components/shared/Sidebar"
 import { MobileNavProvider, MobileTopBar } from "@/components/shared/MobileNav"
 import ClientShell from "@/components/ClientShell"
@@ -17,6 +17,7 @@ import { ModeProvider } from "@/contexts/ModeContext"
 import { RouterProvider } from "@/contexts/RouterContext"
 import { SettingsModalProvider } from "@/contexts/SettingsModalContext"
 import { WorkspaceProvider } from "@/contexts/WorkspaceContext"
+import "@/styles/fonts/aivory-sans.css"
 import "@/styles/globals.css"
 import "@/styles/workflow-nodes.css"
 import "@/styles/ios-app.css"
@@ -30,13 +31,6 @@ const nunito = Nunito({
   variable: "--font-nunito",
 })
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800"],
-  display: "swap",
-  variable: "--font-manrope",
-})
-
 export const metadata: Metadata = {
   title: "Aivory Dashboard",
   description: "AI-powered workflow automation dashboard",
@@ -48,14 +42,14 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${nunito.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${nunito.variable}`} suppressHydrationWarning>
       <head>
         {/* Before hydration: drop another account's browser caches (lib/storageOwnerGuard). */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_OWNER_GUARD_JS }} />
         {/* The iOS shell sets window.__AIVORY_APP__ before the page loads; mark <html> at once so the app layout never flashes the desktop one. */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(window.__AIVORY_APP__&&window.__AIVORY_APP__.platform==='ios')document.documentElement.dataset.app='ios'}catch(e){}" }} />
       </head>
-      <body className={`flex h-screen bg-[var(--bg-main)] overflow-hidden ${manrope.className}`}>
+      <body className={`flex h-screen bg-[var(--bg-main)] overflow-hidden`}>
         <TokenInitializer />
         <SessionKeepAlive />
         <LocaleWrapper>

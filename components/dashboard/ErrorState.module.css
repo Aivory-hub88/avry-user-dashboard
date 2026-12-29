@@ -33,7 +33,7 @@
   border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-manrope), sans-serif;
   background: var(--bg-soft);
   color: var(--text-primary);
   border: 1px solid var(--border-soft);

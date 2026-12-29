@@ -50,7 +50,7 @@ export default function GrainHeader({
   return (
     <div
       className={`relative isolate overflow-hidden rounded-2xl border border-white/[0.09] bg-[#121316] text-white ${className}`}
-      style={{ fontFamily: "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif", ...style }}
+      style={{ fontFamily: "var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif", ...style }}
     >
       {/* 3D Obsidian Studio Glass artwork */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
