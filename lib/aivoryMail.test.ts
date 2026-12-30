@@ -20,7 +20,7 @@ import {
 
 describe('Mail prices come from lib/tiers', () => {
   it('labels the plan, the extras and the assistant', () => {
-    expect(mailPlanPriceLabel()).toBe('$15/year')
+    expect(mailPlanPriceLabel()).toBe('$35/year')
     expect(mailAssistantPriceLabel()).toBe('$5/month')
     expect(mailExtraOffers().map((o) => [o.productId, o.title, o.priceLabel])).toEqual([
       ['mail_extra_1', '+1 mailbox', '$1/year'],

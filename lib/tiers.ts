@@ -104,7 +104,7 @@ export const TIER_ANNUAL_PRODUCT: Readonly<Record<string, string>> = Object.free
  * the id, so a figure here that differs from the server's is advertised and
  * never collected. USD, annual unless noted.
  */
-export const MAIL_ANNUAL_PRICE_USD = 15
+export const MAIL_ANNUAL_PRICE_USD = 35
 export const MAIL_INCLUDED_MAILBOXES = 15
 export const MAIL_ASSISTANT_MONTHLY_PRICE_USD = 5
 /** Extra mailboxes, bought per year: product id -> mailboxes added and price. */
